@@ -1,0 +1,2 @@
+# Machine_Web-Develop
+マシンエコノミクスのWebサイトを開発する。このWebサイトはサークル内に向けたWebサイトである。

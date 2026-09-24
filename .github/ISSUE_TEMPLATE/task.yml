@@ -1,0 +1,32 @@
+name: 開発・運用タスク
+description: 作業の目的と完了条件を記録する
+title: "[Task] "
+body:
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 目的・対象範囲
+      description: 何を解決するか、対象外は何か
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件
+      placeholder: "- [ ] 確認可能な完了条件"
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: 依存・確認事項
+      description: 依存Issue、運用担当に確認する事項。個人情報や秘密値は記載しない
+  - type: textarea
+    id: management
+    attributes:
+      label: 管理項目
+      value: |
+        - 開発担当：Yoshiharu23
+        - 運用確認担当：必要時に指定
+        - Projectsへ追加し、Status / Priority / Due date / Deadline statusを設定
+        - 期限が未合意の場合はDeadline statusをUnsetにする

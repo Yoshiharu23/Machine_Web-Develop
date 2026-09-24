@@ -34,7 +34,8 @@ jobs:
       - name: Check documents and local links
         run: node scripts/check-project.mjs
       - name: Validate GitHub YAML files
-        run: ruby -e 'require "yaml"; Dir.glob(".github/**/*.{yml,yaml}").each { |path| YAML.parse_file(path); puts "Valid YAML - #{path}" }'
+        run: |
+          ruby -e 'require "yaml"; Dir.glob(".github/**/*.{yml,yaml}").each { |path| YAML.parse_file(path); puts "Valid YAML - #{path}" }'
       - name: Detect application
         id: application
         shell: bash

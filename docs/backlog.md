@@ -82,3 +82,4 @@ B15の素材収集や文案作成は初期版の開発と並行できる。公�
 | G01 | [#21 運用責任者・運用担当者と担当範囲を確定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/21) |
 | G02 | [#22 初期版の目標日とIssueごとの期限を確定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/22) |
 | G03 | [#23 本番サービスの所有者・費用・復旧窓口を確定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23) |
+| B21 | [#25 GitHub Actions CIを導入する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/25) |

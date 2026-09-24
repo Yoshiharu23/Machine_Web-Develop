@@ -20,6 +20,8 @@
 | --- | --- |
 | [運用権限・開発権限](docs/access-control.md) | 一人開発と複数名運用の役割・操作範囲 |
 | [Issue・Projects管理](docs/project-management.md) | ステータス、期限、担当、完了の判断 |
+| [マイルストーン](docs/milestones.md) | M0〜M5の到達目標と対象Issue |
+| [CI](docs/ci.md) | GitHub Actionsの検証内容と実行方法 |
 | [技術選定](docs/technology.md) | 採用構成、選定理由、構成案、学習順序 |
 | [プロジェクト計画](docs/project-plan.md) | 目的、初期提供範囲、段階的な開発、担当の記録 |
 | [機能・画面・権限](docs/requirements.md) | 公開／会員向け画面、資料ライブラリ、予定・出席、データの整理 |

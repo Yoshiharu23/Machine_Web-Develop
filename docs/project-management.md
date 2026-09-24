@@ -6,7 +6,7 @@
 
 - 作業内容・完了条件・判断の記録：GitHub Issue。
 - ステータス・優先度・開始日・期限：GitHub Projects。
-- 初期版などの到達目標：Milestone。個別Issueの期限とは区別する。
+- 初期版などの到達目標：[6段階のMilestone](milestones.md)。個別Issueの期限とは区別する。
 - 実装差分・検証結果：Issueを参照するPull Request。
 - [バックログ](backlog.md) はIssueへの索引。進捗や期限をMarkdownと二重管理しない。
 
@@ -67,4 +67,4 @@ Project：[Machine_Web-Develop | 開発・運用管理](https://github.com/users
 
 優先度の正本はProjectsのPriorityとし、変更時にはIssueのpriorityラベルも合わせる。今後作成するIssueは手動でProject #2に追加する。自動追加のワークフローは未設定。
 
-登録済み：開発計画20件（B01〜B20）と管理事項3件（G01〜G03）、計23件。期限確定は [G02 / #22](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/22) で追跡する。
+登録済み：開発計画20件（B01〜B20）と管理事項3件（G01〜G03）、計23件。追加のCI導入B21を含めると計24件。期限確定は [G02 / #22](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/22) で追跡する。

@@ -1,6 +1,6 @@
 # Issue・Projects・期限管理
 
-更新日：2026-09-24。開発担当はYoshiharu23一人。運用担当はGitHubの利用を必須にしない。
+更新日：2026-09-25。開発担当はYoshiharu23一人。運用担当はGitHubの利用を必須にしない。
 
 ## 管理する場所
 
@@ -20,7 +20,7 @@ Project：[Machine_Web-Develop | 開発・運用管理](https://github.com/users
 | Ready | 着手可能 | 範囲・完了条件・依存関係・担当・期限を確認済み |
 | In progress | 作業中 | 開発者が着手。原則同時に1件 |
 | Review | 実装・文書が揃い、確認中 | PRと検証結果があり、セルフチェックまたは運用者の受け入れ待ち |
-| Blocked | 作業を進められない | 理由、必要な回答、次回確認日をIssueに記録 |
+| Blocked | 作業を進められない | 理由、必要な回答、次回確認日または再確認の条件をIssueに記録 |
 | Done | 完了 | 完了条件を満たした根拠を記録し、必要なPRがマージ済み |
 
 一人開発のReviewはセルフチェックを含む。運用者の画面確認は開発レビューと分ける。Issueを「対応しない」で閉じた場合は完了扱いの誤解を避け、結論を明記する。
@@ -67,4 +67,4 @@ Project：[Machine_Web-Develop | 開発・運用管理](https://github.com/users
 
 優先度の正本はProjectsのPriorityとし、変更時にはIssueのpriorityラベルも合わせる。今後作成するIssueは手動でProject #2に追加する。自動追加のワークフローは未設定。
 
-登録済み：開発計画20件（B01〜B20）と管理事項3件（G01〜G03）、計23件。追加のCI導入B21を含めると計24件。期限確定は [G02 / #22](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/22) で追跡する。
+登録済み：開発計画26件（B01〜B26）と管理事項3件（G01〜G03）、計29件。完了済みのIssueも含む。2026-09-25の[計画点検](plan-audit.md)で不足分5件を追加し、完了条件・依存関係を更新した。期限確定は [G02 / #22](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/22) で追跡する。

@@ -74,10 +74,12 @@ jobs:
         run: npm run typecheck
       - name: Lint
         run: npm run lint
-      - name: Test
-        run: npm run test:ci
       - name: Production build
         run: npm run build
+      - name: Install test browser
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Test production application
+        run: npm run test:ci
 
   ci-result:
     name: CI result

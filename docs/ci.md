@@ -8,7 +8,7 @@
 - mainまたはcodex/配下のブランチへのpush。
 - mainに取り込まれた後は手動実行も可能。
 
-GitHub Actions自体はリポジトリで有効になっている。権限・計画のPR #24はマージ済み。ワークフローは追加のCI導入PRでmainへ反映する。
+GitHub Actionsは有効で、CI導入PR #26はmainへマージ済み。B01でアプリを追加したため、Application checksも実行する。
 
 ## 現在のチェック
 
@@ -18,18 +18,19 @@ GitHub Actions自体はリポジトリで有効になっている。権限・計
 
 外部URLの到達性、Markdownの見出しアンカー、YAMLの全GitHub仕様まではローカルチェック対象にしない。workflowの受理と実行はGitHub上でも確認する。
 
-## Next.js導入後のチェック
+## アプリのチェック
 
-ルートにpackage.jsonが追加されたら、Application checksも必須で実行する。
+ルートのpackage.jsonを検出し、Application checksも必須で実行する。
 
 1. package-lock.jsonと必須scriptの存在を確認。
 2. `npm ci`。
 3. `npm run typecheck`。
 4. `npm run lint`。
-5. `npm run test:ci`（監視モードを使わず、一度実行して終了するテスト）。
-6. `npm run build`。
+5. `npm run build`。
+6. PlaywrightのChromiumとOS依存をインストール。
+7. `npm run test:ci`（本番ビルドを起動し、PC・スマートフォンの画面・導線を検証して終了）。
 
-scriptの不足を `--if-present` で成功扱いにしない。アプリが存在しない現在はApplication checksを明示的にスキップする。アプリができた後に失敗した場合、最終ジョブも失敗する。
+scriptの不足を `--if-present` で成功扱いにしない。アプリ検証が失敗した場合は最終ジョブも失敗する。以前のアプリ未作成時のスキップ分岐は残しているが、B01以降は適用されない。
 
 Node.jsは [.node-version](../.node-version) の24系に揃える。公式Actionは確認したリリースのコミットSHAに固定する。依存更新時はCIの成功も確認する。
 
@@ -37,7 +38,7 @@ Node.jsは [.node-version](../.node-version) の24系に揃える。公式Action
 
 CIのGitHubトークンは `contents: read` のみ。デプロイ、マージ、Issue・Projects更新は行わない。本番Supabaseの管理用キーやDrive・Slackの秘密値をこのCIに渡さない。
 
-アプリ導入時は外部サービスをモックまたは専用テスト環境へ切り替え、本番データへの接続なしにテスト・ビルドできる設計にする。必要なテスト用設定はB03で用意する。
+B01はローカルの架空データのみでテスト・ビルドできる。外部サービス接続が必要になるB03以降は、モックまたは専用テスト環境を用意し、本番データへの接続なしに検証する。
 
 ## 手元での確認
 
@@ -46,6 +47,6 @@ node scripts/check-project.mjs
 ruby -e 'require "yaml"; Dir.glob(".github/**/*.{yml,yaml}").each { |path| YAML.parse_file(path) }'
 ```
 
-アプリ導入後は `node scripts/check-app-scripts.mjs` と上記のnpmコマンドも実行する。
+`node scripts/check-app-scripts.mjs` と上記のnpmコマンドも実行する。初回のブラウザ取得とテストの前提は[開発手順](development.md)を参照する。
 
 GitHubのプラン制約により、CI resultの成功をブランチ保護で強制する設定は未導入。Yoshiharu23がPR上でCI成功を確認してからマージする。

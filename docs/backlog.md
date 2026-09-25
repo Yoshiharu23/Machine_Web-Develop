@@ -1,84 +1,74 @@
 # 開発バックログ
 
-更新日：2026-09-24。GitHub Issueを作業内容の正本、Projectsをステータス・期限の正本とする。Issueリンクは下段の索引を参照。
-開発担当は全タスクYoshiharu23。運用担当は別の数名を選定する。期限は合意後にProjectsで設定する。新規開発の方針はユーザー確認済み。アプリ実装は未着手で、各タスクの完了状態は実装・検証後に更新する。
+更新日：2026-09-25。開発計画26件と管理事項3件、計29件のIssueへの索引。作業内容・完了条件・依存関係はGitHub Issue、ステータス・優先度・期限は[Projects](https://github.com/users/Yoshiharu23/projects/2)を正本とする。
 
-優先度は、P0＝着手の前提、P1＝初期版、P2＝次段階、P3＝将来候補。優先度と範囲は今回の提案。
+開発・調整担当はYoshiharu23。日常運用は本人以外の数名。期限はG02で合意後に設定する。優先度はP0＝着手の前提、P1＝初期版、P2＝次段階、P3＝将来候補。
 
-## P0：新規開発と前提の確認
+[計画点検](plan-audit.md)に、議事録・権限設計とIssueの対応を記録した。
 
-| ID | 作業 | 開発担当 | 依存 | 完了条件 |
-| --- | --- | --- | --- | --- |
-| B01 | TypeScript / Next.jsの雛形作成 | Yoshiharu23 | なし | App Routerの構成で起動し、型チェック・lint・buildが成功。依存バージョンとロックファイルを管理 |
-| B02 | 初期版の範囲、権限、担当を確定 | Yoshiharu23 | なし | 一般会員・役職者・管理者、所属外閲覧、機密資料、公開プロフィールの扱いと担当・レビュー担当を合意 |
-| B03 | 開発用Supabase・検証環境・起動手順 | Yoshiharu23 | B01 | 開発用DB・Authへ接続でき、秘密値なしの設定例・SQLマイグレーション・起動手順を用意。CIで型チェック・lint・buildを実行 |
+## M0：運用・開発の方針確定
 
-## P1：会員が資料を利用できる初期版
+| ID | Issue | 優先度 |
+| --- | --- | --- |
+| B02 | [#2 初期版の範囲、権限、担当を確定](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/2) | P0 |
+| G01 | [#21 運用責任者・運用担当者と担当範囲を確定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/21) | P0 |
+| G02 | [#22 初期版の目標日とIssueごとの期限を確定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/22) | P0 |
+| G03 | [#23 本番サービスの所有者・費用・復旧窓口を確定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23) | P0 |
 
-| ID | 作業 | 開発担当 | 依存 | 完了条件 |
-| --- | --- | --- | --- | --- |
-| B04 | Supabase Auth・認可・RLSの実装 | Yoshiharu23 | B02, B03 | ログイン・ログアウト・会員失効を確認。未認証アクセスと権限外の直接API操作が拒否される |
-| B05 | 共通画面・ダッシュボード・部門導線 | Yoshiharu23 | B04 | 3部門、資料、イベント等へ到達でき、権限に沿って表示される。スマートフォンで操作できる |
-| B06 | 資料メタデータと分類を整える | Yoshiharu23 | B02, B03 | 新規DBで種類・分類・タグ・年度・閲覧範囲を扱える。データ変更の戻し方も記録 |
-| B07 | Drive連携・役職者による資料更新 | Yoshiharu23 | B04, B06 | 許可された担当者が登録・編集・削除できる。Driveの共有権限も確認し、失敗時に不整合を残さない |
-| B08 | 一覧・検索・フィルタ・閲覧 | Yoshiharu23 | B05, B06, B07 | 部門・年度・分類・タグ・キーワードで探せる。並び替え、空結果、PDF・Colab・動画、権限不足を確認 |
-| B09 | 既存資料の試験移行・会員試用 | Yoshiharu23 | B07, B08 | 少量の承認済み資料で移行と会員試用が完了。旧リンク、機密資料、更新手順を確認してから全体移行を判断 |
-| B10 | 活動・出席の既存フォームへの導線 | Yoshiharu23 | B04, B05 | 対象イベントに対応するフォームへ進める。回答データの閲覧先は会員向けリンクと分離 |
-| B11 | 試験提供・運用手順を整える | Yoshiharu23 | B09, B10 | 提供先、費用上限、バックアップ・復旧、問い合わせ先を確定。会員による受け入れ確認が完了 |
+## M1：開発基盤・認証・CI
 
-## P2：内部の運用機能・公開サイトの充実
+| ID | Issue | 優先度 |
+| --- | --- | --- |
+| B01 | [#1 TypeScript / Next.jsの雛形作成](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/1) | P0 |
+| B03 | [#3 開発用Supabase・検証環境・起動手順](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/3) | P0 |
+| B04 | [#4 Supabase Auth・認可・RLSの実装](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/4) | P1 |
+| B05 | [#5 共通画面・ダッシュボード・部門導線](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/5) | P1 |
+| B21 | [#25 GitHub Actions CIを導入する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/25) | P0 |
 
-| ID | 作業 | 開発担当 | 依存 | 完了条件 |
-| --- | --- | --- | --- | --- |
-| B12 | 活動予定の登録・編集・キャンセル | Yoshiharu23 | B04, B11 | 予定の正本を決め、次回活動・一覧に反映。JSTの日付境界とキャンセル表示を確認 |
-| B13 | 部屋予約後のSlack通知 | Yoshiharu23 | B12 | 通知先・条件を確定。7日前通知、重複防止、失敗・再送、変更・キャンセル時の挙動をテスト環境で確認 |
-| B14 | 内部プロフィール・マイページ | Yoshiharu23 | B02, B04, B11 | 本人編集、内部公開範囲、他人の編集拒否、退会者の扱いを確認 |
-| B15 | 公開コンテンツ・紹介画面 | Yoshiharu23 | B02, B05 | 概要・部門・沿革・公開メンバー・問い合わせ先が確認済み。写真等の公開可否を確認 |
-| B16 | 活動紹介・note連携 | Yoshiharu23 | B15 | 活動紹介の管理元と記事連携方式を確定。表示・更新・取得失敗時の挙動を確認 |
-| B17 | 公開サイトのアクセス解析 | Yoshiharu23 | B15 | 計測範囲・利用者への説明・保持方針を確定し、内部情報や個人情報を送らず公開ページを計測できる |
+## M2：初期版・資料ライブラリ
 
-B15の素材収集や文案作成は初期版の開発と並行できる。公開機能のリリース時期は新しい日程の合意時に決める。
+| ID | Issue | 優先度 |
+| --- | --- | --- |
+| B06 | [#6 資料メタデータと分類を整える](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/6) | P1 |
+| B07 | [#7 Drive連携・運用担当による資料更新](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/7) | P1 |
+| B08 | [#8 一覧・検索・フィルタ・閲覧](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/8) | P1 |
+| B09 | [#9 既存資料の試験移行・会員試用](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/9) | P1 |
+| B10 | [#10 活動・出席の既存フォームへの導線](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/10) | P1 |
+| B11 | [#11 試験提供・運用手順を整える](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/11) | P1 |
+| B22 | [#27 会員招待・所属・利用停止の運用管理画面を実装する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/27) | P1 |
+| B23 | [#28 監査ログとデータの保持・削除方針を実装する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/28) | P1 |
+| B24 | [#29 本番環境・監視・バックアップ復旧を整える](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29) | P1 |
+| B26 | [#31 初期版の結合・権限・操作テストを整える](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/31) | P1 |
 
-## P3：運用を見て判断する機能
+## M3：内部運用機能
 
-| ID | 作業 | 開発担当 | 前提 | 完了条件 |
-| --- | --- | --- | --- | --- |
-| B18 | RAGチャットボット | Yoshiharu23 | B11＋導入合意 | 対象文書・回答範囲・費用・更新者・合格基準を決め、根拠提示、不明回答、権限分離を評価 |
-| B19 | 出席DB統合・個人向け履歴 | Yoshiharu23 | B10, B12＋移行合意 | 参加希望と出席実績を区別して移行し、個人別閲覧と整合性を確認 |
-| B20 | 追加ストレージ・通知拡張 | Yoshiharu23 | 利用量・運用課題の確認 | R2、Firebase、前日通知、カレンダー連携等を個別に採否判断し、必要なものだけタスク化 |
+| ID | Issue | 優先度 |
+| --- | --- | --- |
+| B12 | [#12 活動予定の登録・編集・キャンセル](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/12) | P2 |
+| B13 | [#13 部屋予約後のSlack通知](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/13) | P2 |
+| B14 | [#14 内部プロフィール・マイページ](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/14) | P2 |
 
-## タスクの更新ルール
+## M4：公開サイトの充実
 
-開発担当はYoshiharu23。運用者による受け入れが必要な場合は、確認担当と確認内容をIssueに記録する。
-ステータスと期限は [Projects運用](project-management.md) に従う。権限は [権限管理](access-control.md) を正本とする。
-新規実装のコミットと検証結果を根拠に完了へ変更する。議事録の旧実装の完了報告を引き継がない。
+| ID | Issue | 優先度 |
+| --- | --- | --- |
+| B15 | [#15 公開コンテンツ・紹介画面](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/15) | P2 |
+| B16 | [#16 活動紹介・note連携](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/16) | P2 |
+| B17 | [#17 公開サイトのアクセス解析](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/17) | P2 |
+| B25 | [#30 お知らせ・公開情報の更新と承認を実装する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/30) | P2 |
 
-## GitHub Issue索引
+## M5：将来拡張
 
-[Project #2](https://github.com/users/Yoshiharu23/projects/2) でステータス・期限を管理する。
+| ID | Issue | 優先度 |
+| --- | --- | --- |
+| B18 | [#18 RAGチャットボット](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/18) | P3 |
+| B19 | [#19 出席DB統合・個人向け履歴](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/19) | P3 |
+| B20 | [#20 追加ストレージ・通知拡張](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/20) | P3 |
 
-| ID | Issue |
-| --- | --- |
-| B01 | [#1 TypeScript / Next.jsの雛形作成](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/1) |
-| B02 | [#2 初期版の範囲、権限、担当を確定](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/2) |
-| B03 | [#3 開発用Supabase・検証環境・起動手順](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/3) |
-| B04 | [#4 Supabase Auth・認可・RLSの実装](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/4) |
-| B05 | [#5 共通画面・ダッシュボード・部門導線](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/5) |
-| B06 | [#6 資料メタデータと分類を整える](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/6) |
-| B07 | [#7 Drive連携・役職者による資料更新](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/7) |
-| B08 | [#8 一覧・検索・フィルタ・閲覧](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/8) |
-| B09 | [#9 既存資料の試験移行・会員試用](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/9) |
-| B10 | [#10 活動・出席の既存フォームへの導線](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/10) |
-| B11 | [#11 試験提供・運用手順を整える](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/11) |
-| B12 | [#12 活動予定の登録・編集・キャンセル](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/12) |
-| B13 | [#13 部屋予約後のSlack通知](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/13) |
-| B14 | [#14 内部プロフィール・マイページ](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/14) |
-| B15 | [#15 公開コンテンツ・紹介画面](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/15) |
-| B16 | [#16 活動紹介・note連携](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/16) |
-| B17 | [#17 公開サイトのアクセス解析](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/17) |
-| B18 | [#18 RAGチャットボット](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/18) |
-| B19 | [#19 出席DB統合・個人向け履歴](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/19) |
-| B20 | [#20 追加ストレージ・通知拡張](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/20) |
-| G01 | [#21 運用責任者・運用担当者と担当範囲を確定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/21) |
-| G02 | [#22 初期版の目標日とIssueごとの期限を確定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/22) |
-| G03 | [#23 本番サービスの所有者・費用・復旧窓口を確定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23) |
+## 着手と完了の判断
+
+各Issueの「依存Issue」と「着手条件・確認待ち」を確認してから着手する。B01とB21の基盤作業は、運用担当者・期限・サービス所有者の調整と並行できる。M2の試験提供はB11に集約し、会員管理・監査・本番復旧・結合テストも完了条件に含める。
+
+B15の素材収集や文案作成は初期版と並行できる。公開情報の編集・承認はB25、note連携はB16が担当する。B18〜B20は採用判断を経て進める将来候補で、初期版の必須機能にはしない。
+
+権限は[権限管理](access-control.md)、状態と期限は[Projects運用](project-management.md)、段階の完了は[マイルストーン](milestones.md)に従う。運用者の受け入れ担当と検証結果をIssueに残し、必要なPRのマージ後にIssueとProjectsを完了へ更新する。議事録の旧実装報告を新規実装の完了証拠として扱わない。

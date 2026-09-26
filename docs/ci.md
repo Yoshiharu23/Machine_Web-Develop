@@ -14,7 +14,7 @@ GitHub Actionsは有効で、CI導入PR #26はmainへマージ済み。B01でア
 
 - Markdownの相対ファイルリンク、行末空白、コードブロックの閉じ忘れ。
 - GitHubのworkflowとIssueテンプレートのYAML構文。
-- 最終ジョブ `CI result` による必要なジョブの成功確認。
+- 最終ジョブ `CI result` による文書・アプリ・Supabaseジョブの成功確認。
 
 外部URLの到達性、Markdownの見出しアンカー、YAMLの全GitHub仕様まではローカルチェック対象にしない。workflowの受理と実行はGitHub上でも確認する。
 
@@ -28,7 +28,7 @@ GitHub Actionsは有効で、CI導入PR #26はmainへマージ済み。B01でア
 4. `npm run lint`。
 5. `npm run build`。
 6. PlaywrightのChromiumとOS依存をインストール。
-7. `npm run test:ci`（本番ビルドを起動し、PC・スマートフォンの画面・導線を検証して終了）。
+7. `npm run test:ci`（設定の単体テスト後、本番ビルドを起動しPC・スマートフォンの画面・導線を検証して終了）。
 
 scriptの不足を `--if-present` で成功扱いにしない。アプリ検証が失敗した場合は最終ジョブも失敗する。以前のアプリ未作成時のスキップ分岐は残しているが、B01以降は適用されない。
 
@@ -38,7 +38,9 @@ Node.jsは [.node-version](../.node-version) の24系に揃える。公式Action
 
 CIのGitHubトークンは `contents: read` のみ。デプロイ、マージ、Issue・Projects更新は行わない。本番Supabaseの管理用キーやDrive・Slackの秘密値をこのCIに渡さない。
 
-B01はローカルの架空データのみでテスト・ビルドできる。外部サービス接続が必要になるB03以降は、モックまたは専用テスト環境を用意し、本番データへの接続なしに検証する。
+画面デモは架空データだけでテスト・ビルドできる。B03で追加した`Supabase checks`は独立したUbuntuランナーのDocker上でSupabaseを起動し、空DBへのSQL適用・架空ユーザー作成・Auth/DB/RLS検証・再seedの再現確認を行う。最後に必ずローカルスタックを停止する。
+
+Supabase CLIとSDKはnpmのロックファイルで固定する。クラウドのSupabaseプロジェクトや本番秘密値を使わない。ローカル管理用キーはCLIの状態からテストプロセス内へ取得し、CIログや成果物へ出力しない。`Supabase checks`に失敗した場合も`CI result`は失敗する。詳しくは[開発用Supabase](supabase-development.md)を参照。
 
 ## 手元での確認
 

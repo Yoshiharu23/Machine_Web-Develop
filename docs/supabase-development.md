@@ -1,0 +1,110 @@
+# 開発用Supabase
+
+B03では、ローカルのPostgreSQL・AuthとCI内の使い捨て環境を使う。Supabaseクラウドへのログイン・プロジェクト作成・本番接続は不要。CLI 2.118.0をdevDependencyに固定し、すべてnpm経由で実行する。
+
+## 初回セットアップ
+
+Node.js 24系・npm 11系とDocker互換環境が必要。Docker Desktopをすでに使っている場合は起動しておく。今回のMacではDocker CLIとColimaを導入し、専用の`machine-web`プロファイルを使う。
+
+```bash
+brew install colima docker
+colima start --profile machine-web --activate=false --cpus 2 --memory 4 --disk 30 --vm-type vz
+export DOCKER_HOST="unix://$HOME/.colima/machine-web/docker.sock"
+docker info
+```
+
+`--activate=false`で他のDocker接続先を変更しない。このプロファイルを使うターミナルでは上記のDOCKER_HOSTを設定する。VMはメモリ4 GiB、データディスク上限30 GiB、別途ルートディスクを使用する。ログイン時の自動起動は設定しない。
+
+このPCのDocker更新時には旧docker-completionのリンクと競合したため、補完専用のリンクを外してDockerをリンクし直した。新規環境で同じエラーが出た場合に限り、`brew unlink docker-completion`、`brew link docker`で解消する。
+
+リポジトリのルートで実行：
+
+```bash
+npm ci
+npm run db:start
+npm run db:reset
+npm run db:env
+npm run db:test
+npm run dev
+```
+
+初回の`db:start`はDockerイメージを取得するため時間がかかる。リセットは**このプロジェクトのローカルDBを削除・再作成**し、SQLと架空ユーザーを再投入する。本番のバックアップや移行コマンドではない。手元で追加した開発データが必要なら、リセット前に保全する。
+
+| ローカルURL | 用途 |
+| --- | --- |
+| `http://127.0.0.1:54321` | Auth・REST API |
+| `http://127.0.0.1:54323` | 開発用Studio |
+| `http://127.0.0.1:54324` | ローカルのメール確認 |
+| `localhost:54322` | 開発用PostgreSQL |
+
+公開部門マスター以外はB04までアクセスを原則拒否する。`/app`は引き続き架空データの画面デモで、DBの会員一覧を表示しない。ログインUI・招待・セッション更新・停止時の認可はB04で実装する。ローカルのAuthでログインが成功することと、会員として業務データを取得できることは別の条件として検証する。
+
+Authは`auth.enable_signup=false`で自己登録を拒否する。メールログインに必要な`auth.email.enable_signup`は有効にする。両方をfalseにするとメールログインまで無効になるため、自己登録拒否と既存ユーザーのログインを別々にテストする。
+
+## 設定・秘密値の扱い
+
+- `db:env`は起動中のローカルCLIからURLと公開キーだけを取得し、Git管理対象外の`.env.local`へ書く。管理用キーはファイルへ保存しない。
+- 手書きの`.env.local`は上書きしない。すでにある場合は別名へ退避してから生成し、必要な設定を戻す。設定例をそのままコピーした状態でも、まず退避する。
+- このコマンドで生成したファイルは再生成可能。設定変更後はNext.jsを再起動し、本番モードの確認時は再ビルドする。
+- SDK接続設定はURL・公開キーを検査する。B03では`http://127.0.0.1:54321`と`http://localhost:54321`のみ許可し、クラウドURL・管理用キーを拒否する。
+- テスト用の管理クライアントは`scripts/`内のみ。`service_role`はCLIから取得してメモリ内で使用し、画面コードやNEXT_PUBLIC変数へ渡さない。
+- ローカル環境はインターネットへ公開しない。クラウド開発環境を採用する場合は、G03で所有者・費用を決めてから別の接続設定と安全策を設計する。
+- `supabase status`の生の出力には管理用キーが含まれるため、Issue・PR・CIログへ貼らない。用意したnpmコマンドはキーを表示しない。
+
+## 初期スキーマとデータ
+
+正本は[supabase/migrations](../supabase/migrations/20260926000000_member_foundation.sql)。SQLには本番・個人データを含めない。
+
+| テーブル | 責務 |
+| --- | --- |
+| departments | 公開可能な3部門のマスター |
+| members | Auth利用者に対応する会員資格（active / suspended）と表示名 |
+| department_memberships | 複数所属を含む会員と部門の関係 |
+| member_operation_roles | operator / operations_lead。開発者の技術権限は含めない |
+| operator_department_scopes | 運用の担当部門。会員所属・運用役割とは別に照合する |
+
+全テーブルでRLSを有効化する。departmentsのみ匿名・認証済みの読み取りを許可。会員・所属・役割・担当範囲は読み取りポリシーを作らず、書き込み権限も与えない。本人閲覧や運用者の許可条件はB04のマイグレーションで追加する。現在のDB型は[src/types/database.ts](../src/types/database.ts)で管理し、SQL変更時に更新する。
+
+`seed.sql`は部門を投入する。ログイン可能な利用者は`db:seed`がAuth管理APIで作成し、内部のauthテーブルへ直接INSERTしない。
+
+| 架空アカウント | 状態・所属・役割 |
+| --- | --- |
+| member@example.test | 有効会員・ファイナンス |
+| multi@example.test | 有効会員・ファイナンス＋AI・データ |
+| operator@example.test | 有効会員・アプリ開発・運用担当・同部門担当 |
+| lead@example.test | 有効会員・ファイナンス・運用責任者 |
+| suspended@example.test | 停止済み会員・AI・データ |
+
+パスワードはseed時にランダム生成し、`supabase/.temp/test-password`（Git対象外、所有者のみ読み書き）へ保存する。テストは自動で読み込む。再seed時にパスワードを更新し、同じメールのユーザーとその関連データだけを同期する。実在会員の情報をfixtureに置かない。
+
+## 日常操作と再現確認
+
+```bash
+# 利用者・関連データだけを再投入（既存の架空ユーザーを重複させない）
+npm run db:seed
+npm run db:test
+
+# SQLを空のローカルDBへ再適用し、fixtureも作成
+npm run db:reset
+npm run db:test
+
+# 停止（データボリュームは保持）
+npm run db:stop
+colima stop --profile machine-web
+```
+
+別の作業環境でも、同じコミットをcloneし初回セットアップの順で再現する。マイグレーションを追加したらリセットして空DBからの適用を確認する。適用済みSQLの書き換えは避け、修正は新しいマイグレーションで行う。
+
+Supabaseポート等の構成は`supabase/config.toml`で管理する。変更時は停止・再起動し、URL検証・テスト・`.env.local`も揃える。`db:reset`は常に`--local`を指定し、`--linked`や追加の接続先フラグをnpm経由で渡すことは拒否する。
+
+## 自動検証
+
+- `npm run test:unit`：設定不足・不正URL・本番URL・管理用キーの拒否。
+- `npm run db:test`：ローカル実DBとAuthで、5アカウントのログイン・本人検証・ログアウト、3部門、複数所属・役割・担当範囲、初期のRLS拒否、自己昇格拒否、外部キー・一意・チェック制約を確認する。
+- 自己登録が`signup_disabled`で拒否されることも確認する。
+- CIの`Supabase checks`：新しいLinuxランナー内で起動・空DBへのリセット・上記テスト・再seed・再テスト・停止を実行する。クラウド認証情報やGitHub Secretsは不要。
+- 既存の画面テストは独立して動き、Supabase停止中でも架空データの画面をビルド・検証できる。
+
+接続エラー時はDocker VM・DOCKER_HOST・ポート競合・`db:start`を確認する。Auth利用者がない場合は`db:seed`、SQLが古い場合は必要な開発データを保全して`db:reset`を実行する。サービス停止や型チェックの失敗を成功扱いにせず、CI resultはSupabase checksの成功も必須とする。
+
+実装の参照先：[Supabaseのローカル開発](https://supabase.com/docs/guides/local-development/cli-workflows)、[SSRクライアント](https://supabase.com/docs/guides/auth/server-side/creating-a-client)。Next.js用のサーバークライアントはCookieを書き込めるRoute Handler・Server Action向け。Server Componentでの読み取りやセッション更新の組み込みはB04で設計する。

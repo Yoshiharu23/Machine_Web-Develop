@@ -6,18 +6,33 @@
 
 ## 現在地
 
-- **更新日：2026-09-25。要件整理と開発管理の整備段階です。**
+- **更新日：2026-09-25。B01のNext.js雛形を作成しました。**
 - 対象：`Yoshiharu23/Machine_Web-Develop`。
 - 確認時の `main` と `feature/toppage` は同一コミット `c176441` で、READMEのみでした。
-- 議事録にはログインや資料CRUDの実装済み報告がありますが、このリポジトリでは確認できません。ユーザーの希望により、このリポジトリで新規開発します。
+- 議事録にはログインや資料CRUDの実装済み報告がありますが、初回確認時のリポジトリにはありませんでした。ユーザーの希望により新規開発しています。
 - 新規開発は **TypeScript + Next.js（React）+ Supabase（PostgreSQL・Auth）** を基本構成にします。Flaskの再利用は前提にしません。
+- 現在は架空データの公開入口と会員画面デモのみです。認証・DB・資料操作は後続Issueで実装します。
 
 この文書群は「アプリ開発議事録 (1).pdf」（2025-12-06〜2026-04-12、全40ページ）を基にしています。議事録にある方針、実装済みという報告、今回の提案、未決事項を区別しています。
+
+## ローカル起動
+
+Node.js 24系・npm 11系を使用します。
+
+```bash
+npm ci
+npm run dev
+```
+
+`http://localhost:3000` から公開入口、`http://localhost:3000/app` から会員画面デモを確認できます。環境変数・外部サービスの接続は不要です。認証前のサンプルなので、実データを登録しないでください。
+
+検証は `npm run typecheck`、`npm run lint`、`npm run build` の順に実行し、`npm run test:install` でブラウザを取得してから `npm run test:ci` を実行します。詳しくは[開発環境と検証](docs/development.md)を参照してください。
 
 ## 資料案内
 
 | 文書 | 内容 |
 | --- | --- |
+| [開発環境と検証](docs/development.md) | 初回起動、設定例、テスト、本番ビルド、コード配置 |
 | [運用権限・開発権限](docs/access-control.md) | 一人開発と複数名運用の役割・操作範囲 |
 | [Issue・Projects管理](docs/project-management.md) | ステータス、期限、担当、完了の判断 |
 | [マイルストーン](docs/milestones.md) | M0〜M5の到達目標と対象Issue |
@@ -30,13 +45,13 @@
 | [決定事項・確認事項](docs/decisions.md) | 方針変更、議事録の参照ページ、未解決の判断事項 |
 | [共同開発の進め方](CONTRIBUTING.md) | ブランチ、レビュー、完了の判断 |
 
-## 最初に進めること
+## 開発の順番
 
-1. TypeScript / Next.jsの新規プロジェクトを作る（B01）。
+1. TypeScript / Next.jsの新規プロジェクトを作る（B01、この雛形）。
 2. 運用・開発の権限方針を確認し、運用担当者と担当範囲を確定する（B02・G01）。
 3. Supabaseの開発用DB・認証と接続し、起動手順と検証手順を整える（B03）。
 4. 認証と権限確認を整え、資料ライブラリを会員が利用できる状態にする（B04〜B09）。
 
-基本方針はユーザー確認済みです。開発はYoshiharu23のみ、日常運用は別の数名とします。アプリ本体と本番の権限制御は未実装です。
+基本方針はユーザー確認済みです。開発はYoshiharu23のみ、日常運用は別の数名とします。業務機能と本番の権限制御は未実装です。
 
 進捗・期限は [GitHub Projects](https://github.com/users/Yoshiharu23/projects/2)、作業内容は [Issues](https://github.com/Yoshiharu23/Machine_Web-Develop/issues) で管理します。

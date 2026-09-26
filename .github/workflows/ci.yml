@@ -81,21 +81,57 @@ jobs:
       - name: Test production application
         run: npm run test:ci
 
+  supabase-checks:
+    name: Supabase checks
+    needs: repository-checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      CI: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm ci
+      - name: Start isolated local Supabase
+        run: npm run db:start
+      - name: Rebuild database from migrations and fixtures
+        run: npm run db:reset
+      - name: Verify Auth, database, constraints and default-deny access
+        run: npm run db:test
+      - name: Verify repeated fixture setup
+        run: npm run db:seed
+      - name: Verify fixtures remain consistent
+        run: npm run db:test
+      - name: Stop local Supabase
+        if: always()
+        run: npm run db:stop
+
   ci-result:
     name: CI result
     if: always()
-    needs: [repository-checks, application-checks]
+    needs: [repository-checks, application-checks, supabase-checks]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     env:
       REPOSITORY_RESULT: ${{ needs.repository-checks.result }}
       APPLICATION_RESULT: ${{ needs.application-checks.result }}
+      SUPABASE_RESULT: ${{ needs.supabase-checks.result }}
       HAS_APP: ${{ needs.repository-checks.outputs.has_app }}
     steps:
       - name: Check required results
         shell: bash
         run: |
           test "$REPOSITORY_RESULT" = success
+          test "$SUPABASE_RESULT" = success
           if [ "$HAS_APP" = true ]; then
             test "$APPLICATION_RESULT" = success
           else

@@ -1,6 +1,6 @@
 # 開発環境と検証
 
-B01ではNext.js App Routerの雛形と架空データの2画面を作る。DB・認証・外部APIは接続しない。
+B01のNext.js雛形は架空データの2画面。B03で追加した初期DB・Authの検証環境は[開発用Supabase](supabase-development.md)を参照。画面デモはDB接続なしでも起動できる。
 
 ## 必要なもの
 
@@ -30,14 +30,14 @@ npm run dev
 | `/app` | 架空の資料3件と部門一覧を表示する会員画面の雛形 |
 | 存在しないURL | 404とホームへの導線 |
 
-どちらもデモ表示であることを明記する。`/app` は現在認証なしでアクセスできるため、実在会員・内部資料・本番URLを入れない。認証・認可はB04、共通画面の拡充はB05で行う。DB接続を含む設定検証はB03。正式公開前の雛形として全ページにnoindexを設定しているが、これはアクセス制御ではない。
+どちらもデモ表示であることを明記する。`/app` は現在認証なしでアクセスできるため、実在会員・内部資料・本番URLを入れない。画面の認証・認可はB04、共通画面の拡充はB05で行う。DB・Authの接続検証はB03の専用スクリプトで実施する。正式公開前の雛形として全ページにnoindexを設定しているが、これはアクセス制御ではない。
 
 ## 設定例
 
-起動に環境変数は不要。[.env.example](../.env.example)には匿名利用統計を無効にする任意設定だけを置く。使う場合はコピーする。
+画面デモの起動に環境変数は不要。[.env.example](../.env.example)に設定項目を記載している。Supabaseを利用するときはローカルDBを起動し、公開キーだけを含むファイルを生成する。
 
 ```bash
-cp .env.example .env.local
+npm run db:env
 ```
 
 `.env.local` はGit管理対象外。設定例には秘密値や本番情報を書かない。B01は外部フォントや画像APIにも依存しない。
@@ -57,11 +57,11 @@ npm run check:docs
 - `lint`：Next.jsのCore Web Vitals・TypeScriptルール。警告も失敗にする。
 - `build`：本番ビルドを `.next/` に出力する。
 - `test:install`：固定したPlaywrightに対応するChromiumを取得する。LinuxでOS依存が不足する場合は `npx --no-install playwright install --with-deps chromium` を使う。
-- `test:ci` / `test`：Playwrightで本番ビルドを起動し、PC・スマートフォンのChromiumで画面遷移、直接アクセス時のデモ表示、キーボード操作、横幅、404を検証する。テスト対象を変更した後は必ず再ビルドする。
+- `test:ci` / `test`：Supabase設定の単体テストに続けて、Playwrightで本番ビルドを起動し、PC・スマートフォンのChromiumで画面遷移、直接アクセス時のデモ表示、キーボード操作、横幅、404を検証する。テスト対象を変更した後は必ず再ビルドする。
 - テストは `127.0.0.1:3100` を使用し、終了時にサーバーを停止する。同じポートが使用中なら、そのプロセスを確認して停止する。別アプリを誤検証しないよう既存サーバーを再利用しない。
 - 失敗時は `test-results/` にtraceを保存する。`npx --no-install playwright show-trace <trace.zipのパス>` で確認できる。
 
-`test:ci`は認証・RLSのテストではない。B04・B26で権限と業務操作のテストを追加する。現時点ではChromiumのみを自動検証し、Safari・Firefoxは対象外。
+実DB・Auth・初期RLSのテストは別途`npm run db:test`で実行する。B04・B26で業務の許可条件と操作のテストを追加する。画面はChromiumのみを自動検証し、Safari・Firefoxは対象外。
 
 本番モードを手元で確認する場合：
 
@@ -83,7 +83,7 @@ tests/e2e/scaffold.spec.ts      起動後の画面・導線テスト
 playwright.config.ts            本番サーバー起動とPC・スマートフォン設定
 ```
 
-スタイルはCSS Modulesを使用する。未使用の認証クライアント・DB定義・APIルートは作成せず、対応するIssueで追加する。
+スタイルはCSS Modulesを使用する。B03で追加した`src/lib/supabase`・`src/types/database.ts`・`supabase/`は[開発用Supabase](supabase-development.md)を参照。アプリのログインUIやAPIルートはB04以降で追加する。
 
 ルートのAGENTS.md・CLAUDE.mdはNext.jsの開発サーバーが生成する案内を管理する。Next.js同梱ドキュメントを確認するためのもので、アプリの実行設定ではない。
 

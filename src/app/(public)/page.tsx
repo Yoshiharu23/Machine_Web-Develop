@@ -19,7 +19,7 @@ export default function HomePage() {
             <p className="eyebrow">LEARN. BUILD. CONNECT.</p>
             <h1 id="hero-title">学びを、つなぐ。<br />アイデアを、かたちに。</h1>
             <p className={styles.lead}>ファイナンス、AI・データ、アプリ開発。<br />それぞれの好奇心が交わる、私たちの活動拠点。</p>
-            <Link className="button" href="/app">会員画面のデモを見る <span aria-hidden="true">→</span></Link>
+            <Link className="button" href="/login">会員ログイン <span aria-hidden="true">→</span></Link>
           </div>
           <div className={styles.visual} aria-hidden="true">
             <div className={styles.orbit} />

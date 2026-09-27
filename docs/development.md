@@ -1,6 +1,6 @@
 # 開発環境と検証
 
-B01のNext.js雛形は架空データの2画面。B03で追加した初期DB・Authの検証環境は[開発用Supabase](supabase-development.md)を参照。画面デモはDB接続なしでも起動できる。
+公開入口と招待制の認証画面、会員ホームを備える。会員機能には[開発用Supabase](supabase-development.md)が必要。[認証・認可の検証](authentication.md)も参照。公開ページだけならDB接続なしでも起動できる。
 
 ## 必要なもの
 
@@ -26,15 +26,17 @@ npm run dev
 
 | URL | 内容 |
 | --- | --- |
-| `/` | 公開入口、3部門の紹介、会員画面デモへの導線 |
-| `/app` | 架空の資料3件と部門一覧を表示する会員画面の雛形 |
+| `/` | 公開入口、3部門の紹介、会員ログインへの導線 |
+| `/login`、`/auth/recover` | ログイン、再設定・再送 |
+| `/auth/callback`、`/auth/password` | 招待・再設定リンクの確認とパスワード設定 |
+| `/app` | 有効会員のみ。資料は架空サンプル |
 | 存在しないURL | 404とホームへの導線 |
 
-どちらもデモ表示であることを明記する。`/app` は現在認証なしでアクセスできるため、実在会員・内部資料・本番URLを入れない。画面の認証・認可はB04、共通画面の拡充はB05で行う。DB・Authの接続検証はB03の専用スクリプトで実施する。正式公開前の雛形として全ページにnoindexを設定しているが、これはアクセス制御ではない。
+`/app` は現在の会員資格を照合して表示する。未認証・停止・退会時はログイン画面へ誘導する。共通画面の拡充はB05で行う。全ページのnoindexは正式公開前の設定であり、認可はサーバーとDBで行う。
 
 ## 設定例
 
-画面デモの起動に環境変数は不要。[.env.example](../.env.example)に設定項目を記載している。Supabaseを利用するときはローカルDBを起動し、公開キーだけを含むファイルを生成する。
+公開ページ以外はSupabase設定が必要。[.env.example](../.env.example)に設定項目を記載している。Supabaseを利用するときはローカルDBを起動し、公開キーだけを含むファイルを生成する。
 
 ```bash
 npm run db:env
@@ -57,11 +59,11 @@ npm run check:docs
 - `lint`：Next.jsのCore Web Vitals・TypeScriptルール。警告も失敗にする。
 - `build`：本番ビルドを `.next/` に出力する。
 - `test:install`：固定したPlaywrightに対応するChromiumを取得する。LinuxでOS依存が不足する場合は `npx --no-install playwright install --with-deps chromium` を使う。
-- `test:ci` / `test`：Supabase設定の単体テストに続けて、Playwrightで本番ビルドを起動し、PC・スマートフォンのChromiumで画面遷移、直接アクセス時のデモ表示、キーボード操作、横幅、404を検証する。テスト対象を変更した後は必ず再ビルドする。
+- `test:ci` / `test`：Supabase設定の単体テストに続けて、Playwrightで本番ビルドを起動し、PC・スマートフォンのChromiumで画面遷移、未認証でのアクセス拒否、キーボード操作、横幅、404を検証する。テスト対象を変更した後は必ず再ビルドする。
 - テストは `127.0.0.1:3100` を使用し、終了時にサーバーを停止する。同じポートが使用中なら、そのプロセスを確認して停止する。別アプリを誤検証しないよう既存サーバーを再利用しない。
 - 失敗時は `test-results/` にtraceを保存する。`npx --no-install playwright show-trace <trace.zipのパス>` で確認できる。
 
-実DB・Auth・初期RLSのテストは別途`npm run db:test`で実行する。B04・B26で業務の許可条件と操作のテストを追加する。画面はChromiumのみを自動検証し、Safari・Firefoxは対象外。
+実DB・Auth・RLSは `npm run db:test`、認証ブラウザテストは `npm run test:auth`。認証テストは機密情報を含むtrace・画像・動画を保存しない。B26では業務機能も含めたE2Eを拡充する。画面はChromiumのみを自動検証し、Safari・Firefoxは対象外。
 
 本番モードを手元で確認する場合：
 
@@ -74,7 +76,7 @@ npm run start
 
 ```text
 src/app/(public)/page.tsx        公開入口
-src/app/(member)/app/page.tsx    会員画面デモ
+src/app/(member)/app/page.tsx    認証必須の会員ホーム
 src/app/layout.tsx              日本語設定・メタデータ・本文スキップ
 src/app/globals.css             共通の色・フォント・基本スタイル
 src/components/                 共通のデモ表示
@@ -83,7 +85,7 @@ tests/e2e/scaffold.spec.ts      起動後の画面・導線テスト
 playwright.config.ts            本番サーバー起動とPC・スマートフォン設定
 ```
 
-スタイルはCSS Modulesを使用する。B03で追加した`src/lib/supabase`・`src/types/database.ts`・`supabase/`は[開発用Supabase](supabase-development.md)を参照。アプリのログインUIやAPIルートはB04以降で追加する。
+スタイルはCSS Modulesを使用する。B03で追加した`src/lib/supabase`・`src/types/database.ts`・`supabase/`は[開発用Supabase](supabase-development.md)を参照。認証画面は `src/app/auth`、会員APIは `src/app/api`、認可は `src/lib/auth` とDBマイグレーションで管理する。
 
 ルートのAGENTS.md・CLAUDE.mdはNext.jsの開発サーバーが生成する案内を管理する。Next.js同梱ドキュメントを確認するためのもので、アプリの実行設定ではない。
 

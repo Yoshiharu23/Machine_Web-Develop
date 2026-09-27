@@ -6,12 +6,12 @@
 
 ## 現在地
 
-- **更新日：2026-09-26。Next.js雛形と開発用Supabaseの基盤を作成しました。**
+- **更新日：2026-09-26。認証・会員認可・RLSを開発環境で実装しました。**
 - 対象：`Yoshiharu23/Machine_Web-Develop`。
 - 確認時の `main` と `feature/toppage` は同一コミット `c176441` で、READMEのみでした。
 - 議事録にはログインや資料CRUDの実装済み報告がありますが、初回確認時のリポジトリにはありませんでした。ユーザーの希望により新規開発しています。
 - 新規開発は **TypeScript + Next.js（React）+ Supabase（PostgreSQL・Auth）** を基本構成にします。Flaskの再利用は前提にしません。
-- 画面は架空データの公開入口と会員画面デモです。B03でローカルDB・Authの接続検証を整備し、アプリの認証・認可や資料操作は後続Issueで実装します。
+- 公開入口から招待制ログインへ進めます。B04で招待受諾・再設定・ログアウト・会員状態に基づく認可を追加しました。会員画面の資料はまだ架空サンプルです。
 
 この文書群は「アプリ開発議事録 (1).pdf」（2025-12-06〜2026-04-12、全40ページ）を基にしています。議事録にある方針、実装済みという報告、今回の提案、未決事項を区別しています。
 
@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-`http://localhost:3000` から公開入口、`http://localhost:3000/app` から会員画面デモを確認できます。環境変数・外部サービスの接続は不要です。認証前のサンプルなので、実データを登録しないでください。
+`http://localhost:3000` で公開入口を確認できます。会員ログインと `/app` はローカルSupabaseが必要です。[開発用Supabase](docs/supabase-development.md)に従って `db:start` → `db:reset` → `db:env` を実行してください。架空のテストアカウントのみを使用します。
 
 検証は `npm run typecheck`、`npm run lint`、`npm run build` の順に実行し、`npm run test:install` でブラウザを取得してから `npm run test:ci` を実行します。詳しくは[開発環境と検証](docs/development.md)を参照してください。
 
@@ -34,6 +34,7 @@ npm run dev
 | --- | --- |
 | [開発環境と検証](docs/development.md) | 初回起動、設定例、テスト、本番ビルド、コード配置 |
 | [開発用Supabase](docs/supabase-development.md) | Docker、DB初期化、架空ユーザー、Auth・DB接続、リセット・停止 |
+| [認証・認可の実装と検証](docs/authentication.md) | 招待・再設定、RLS、開発者専用の権限付与・回収、テスト |
 | [運用権限・開発権限](docs/access-control.md) | 一人開発と複数名運用の役割・操作範囲 |
 | [Issue・Projects管理](docs/project-management.md) | ステータス、期限、担当、完了の判断 |
 | [マイルストーン](docs/milestones.md) | M0〜M5の到達目標と対象Issue |
@@ -53,6 +54,6 @@ npm run dev
 3. Supabaseの開発用DB・認証と接続し、起動手順と検証手順を整える（B03）。
 4. 認証と権限確認を整え、資料ライブラリを会員が利用できる状態にする（B04〜B09）。
 
-基本方針はユーザー確認済みです。開発はYoshiharu23のみ、日常運用は別の数名とします。業務機能と本番の権限制御は未実装です。
+基本方針はユーザー確認済みです。開発はYoshiharu23のみ、日常運用は別の数名とします。業務機能と本番環境への導入は後続Issueで進めます。
 
 進捗・期限は [GitHub Projects](https://github.com/users/Yoshiharu23/projects/2)、作業内容は [Issues](https://github.com/Yoshiharu23/Machine_Web-Develop/issues) で管理します。

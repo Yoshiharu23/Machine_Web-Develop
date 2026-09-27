@@ -1,6 +1,6 @@
 # 開発用Supabase
 
-B03では、ローカルのPostgreSQL・AuthとCI内の使い捨て環境を使う。Supabaseクラウドへのログイン・プロジェクト作成・本番接続は不要。CLI 2.118.0をdevDependencyに固定し、すべてnpm経由で実行する。
+開発では、ローカルのPostgreSQL・AuthとCI内の使い捨て環境を使う。Supabaseクラウドへのログイン・プロジェクト作成・本番接続は不要。CLI 2.118.0をdevDependencyに固定し、すべてnpm経由で実行する。
 
 ## 初回セットアップ
 
@@ -37,7 +37,7 @@ npm run dev
 | `http://127.0.0.1:54324` | ローカルのメール確認 |
 | `localhost:54322` | 開発用PostgreSQL |
 
-公開部門マスター以外はB04までアクセスを原則拒否する。`/app`は引き続き架空データの画面デモで、DBの会員一覧を表示しない。ログインUI・招待・セッション更新・停止時の認可はB04で実装する。ローカルのAuthでログインが成功することと、会員として業務データを取得できることは別の条件として検証する。
+B04で `/app` を認証必須にし、招待・再設定・セッション更新・会員資格による認可を追加した。会員本人の情報だけを取得し、資料は引き続き架空サンプル。詳細は[認証と権限管理](authentication.md)を参照。ローカルのAuthでログインが成功することと、会員として業務データを取得できることは別の条件として検証する。
 
 Authは`auth.enable_signup=false`で自己登録を拒否する。メールログインに必要な`auth.email.enable_signup`は有効にする。両方をfalseにするとメールログインまで無効になるため、自己登録拒否と既存ユーザーのログインを別々にテストする。
 
@@ -46,7 +46,7 @@ Authは`auth.enable_signup=false`で自己登録を拒否する。メールロ�
 - `db:env`は起動中のローカルCLIからURLと公開キーだけを取得し、Git管理対象外の`.env.local`へ書く。管理用キーはファイルへ保存しない。
 - 手書きの`.env.local`は上書きしない。すでにある場合は別名へ退避してから生成し、必要な設定を戻す。設定例をそのままコピーした状態でも、まず退避する。
 - このコマンドで生成したファイルは再生成可能。設定変更後はNext.jsを再起動し、本番モードの確認時は再ビルドする。
-- SDK接続設定はURL・公開キーを検査する。B03では`http://127.0.0.1:54321`と`http://localhost:54321`のみ許可し、クラウドURL・管理用キーを拒否する。
+- SDK接続設定はURL・公開キーを検査する。現在は`http://127.0.0.1:54321`と`http://localhost:54321`のみ許可し、クラウドURL・管理用キーを拒否する。
 - テスト用の管理クライアントは`scripts/`内のみ。`service_role`はCLIから取得してメモリ内で使用し、画面コードやNEXT_PUBLIC変数へ渡さない。
 - ローカル環境はインターネットへ公開しない。クラウド開発環境を採用する場合は、G03で所有者・費用を決めてから別の接続設定と安全策を設計する。
 - `supabase status`の生の出力には管理用キーが含まれるため、Issue・PR・CIログへ貼らない。用意したnpmコマンドはキーを表示しない。
@@ -58,12 +58,12 @@ Authは`auth.enable_signup=false`で自己登録を拒否する。メールロ�
 | テーブル | 責務 |
 | --- | --- |
 | departments | 公開可能な3部門のマスター |
-| members | Auth利用者に対応する会員資格（active / suspended）と表示名 |
+| members | Auth利用者に対応する会員資格（active / suspended / withdrawn）と表示名 |
 | department_memberships | 複数所属を含む会員と部門の関係 |
 | member_operation_roles | operator / operations_lead。開発者の技術権限は含めない |
 | operator_department_scopes | 運用の担当部門。会員所属・運用役割とは別に照合する |
 
-全テーブルでRLSを有効化する。departmentsのみ匿名・認証済みの読み取りを許可。会員・所属・役割・担当範囲は読み取りポリシーを作らず、書き込み権限も与えない。本人閲覧や運用者の許可条件はB04のマイグレーションで追加する。現在のDB型は[src/types/database.ts](../src/types/database.ts)で管理し、SQL変更時に更新する。
+全テーブルでRLSを有効化する。departmentsは公開。有効会員は自身の会員・所属・役割・担当範囲を読め、表示名だけ更新できる。B04マイグレーションでaccess_resources・resource_grantsによる閲覧許可とaccess_auditによる権限変更の監査を追加した。現在のDB型は[src/types/database.ts](../src/types/database.ts)で管理し、SQL変更時に更新する。
 
 `seed.sql`は部門を投入する。ログイン可能な利用者は`db:seed`がAuth管理APIで作成し、内部のauthテーブルへ直接INSERTしない。
 
@@ -100,11 +100,11 @@ Supabaseポート等の構成は`supabase/config.toml`で管理する。変更�
 ## 自動検証
 
 - `npm run test:unit`：設定不足・不正URL・本番URL・管理用キーの拒否。
-- `npm run db:test`：ローカル実DBとAuthで、5アカウントのログイン・本人検証・ログアウト、3部門、複数所属・役割・担当範囲、初期のRLS拒否、自己昇格拒否、外部キー・一意・チェック制約を確認する。
+- `npm run db:test`：ローカル実DBとAuthで、5アカウントのログイン・本人検証・ログアウト、3部門、複数所属・役割・担当範囲、本人限定のRLS、部門・機密の拒否、停止・退会・権限変更の即時反映、自己昇格拒否、外部キー・一意・チェック制約を確認する。
 - 自己登録が`signup_disabled`で拒否されることも確認する。
 - CIの`Supabase checks`：新しいLinuxランナー内で起動・空DBへのリセット・上記テスト・再seed・再テスト・停止を実行する。クラウド認証情報やGitHub Secretsは不要。
-- 既存の画面テストは独立して動き、Supabase停止中でも架空データの画面をビルド・検証できる。
+- 公開画面のテストは独立して動く。`db:env` と `build` の後、`test:auth` で実際の認証・メールをPCとスマートフォンで検証する。
 
 接続エラー時はDocker VM・DOCKER_HOST・ポート競合・`db:start`を確認する。Auth利用者がない場合は`db:seed`、SQLが古い場合は必要な開発データを保全して`db:reset`を実行する。サービス停止や型チェックの失敗を成功扱いにせず、CI resultはSupabase checksの成功も必須とする。
 
-実装の参照先：[Supabaseのローカル開発](https://supabase.com/docs/guides/local-development/cli-workflows)、[SSRクライアント](https://supabase.com/docs/guides/auth/server-side/creating-a-client)。Next.js用のサーバークライアントはCookieを書き込めるRoute Handler・Server Action向け。Server Componentでの読み取りやセッション更新の組み込みはB04で設計する。
+実装の参照先：[Supabaseのローカル開発](https://supabase.com/docs/guides/local-development/cli-workflows)、[SSRクライアント](https://supabase.com/docs/guides/auth/server-side/creating-a-client)。Next.js用のサーバークライアントは、Server Componentで読み取り、Server ActionでCookie書き込みを行う。proxyはセッションを更新し、各ページ・APIとRLSが認可する。

@@ -41,7 +41,7 @@ enabled = false
 [auth]
 enabled = true
 site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://127.0.0.1:3000/auth/callback"]
+additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://127.0.0.1:3000/auth/callback", "http://127.0.0.1:3100/auth/callback"]
 jwt_expiry = 3600
 enable_signup = false
 enable_anonymous_sign_ins = false
@@ -52,6 +52,17 @@ minimum_password_length = 12
 enable_signup = true
 double_confirm_changes = true
 enable_confirmations = true
+# ローカルで再送を検証する間隔。本番は別途SMTP・レート制限を設定する。
+max_frequency = "2s"
+otp_expiry = 3600
+
+[auth.email.template.invite]
+subject = "Machine Economics | 会員への招待"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.recovery]
+subject = "Machine Economics | パスワード再設定"
+content_path = "./supabase/templates/recovery.html"
 
 [edge_runtime]
 enabled = false

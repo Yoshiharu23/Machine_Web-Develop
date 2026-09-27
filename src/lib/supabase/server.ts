@@ -4,14 +4,16 @@ import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
 import { getSupabasePublicConfig } from "./config";
 
-// Cookieを書き込めるRoute Handler / Server Action用。認可・セッション更新はB04で実装。
-export async function createSupabaseServerClient() {
+// Server Componentでは書込不可。更新はproxyが行う。Actions / Route Handlerは明示的に書込を許可。
+export async function createSupabaseServerClient(writable = false) {
   const { url, publishableKey } = getSupabasePublicConfig();
   const cookieStore = await cookies();
   return createServerClient<Database>(url, publishableKey, {
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (values) => {
+        if (!writable) return;
         for (const { name, value, options } of values) cookieStore.set(name, value, options);
       },
     },

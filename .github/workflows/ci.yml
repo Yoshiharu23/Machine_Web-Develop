@@ -105,12 +105,20 @@ jobs:
         run: npm run db:start
       - name: Rebuild database from migrations and fixtures
         run: npm run db:reset
-      - name: Verify Auth, database, constraints and default-deny access
+      - name: Verify Auth, authorization, RLS and constraints
         run: npm run db:test
       - name: Verify repeated fixture setup
         run: npm run db:seed
       - name: Verify fixtures remain consistent
         run: npm run db:test
+      - name: Generate local public configuration
+        run: npm run db:env
+      - name: Build application with local Auth
+        run: npm run build
+      - name: Install test browser
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Verify authentication flows in desktop and mobile browsers
+        run: npm run test:auth
       - name: Stop local Supabase
         if: always()
         run: npm run db:stop

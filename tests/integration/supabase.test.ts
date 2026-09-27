@@ -25,7 +25,7 @@ test("公開キーでDBへ接続し、3部門だけを読める", async () => {
   }
 });
 
-test("架空アカウント5種でAuthへ接続し、業務データはB04まで拒否する", async () => {
+test("架空アカウント5種でAuthへ接続し、有効会員は自分の情報だけを読める", async () => {
   for (const fixture of fixtures) {
     const client = publicClient();
     const login = await client.auth.signInWithPassword({ email: fixture.email, password: fixturePassword });
@@ -36,7 +36,8 @@ test("架空アカウント5種でAuthへ接続し、業務データはB04まで
     for (const table of privateTables) {
       const result = await client.from(table).select("*");
       assert.equal(result.error, null);
-      assert.deepEqual(result.data, [], `${table} must default-deny authenticated users`);
+      if (fixture.status === "suspended") assert.deepEqual(result.data, []);
+      else for (const row of result.data!) assert.equal("member_id" in row ? row.member_id : row.id, login.data.user!.id);
     }
     const escalate = await client.from("member_operation_roles").insert({ member_id: login.data.user!.id, role: "operations_lead" });
     assert.equal(escalate.error?.code, "42501");

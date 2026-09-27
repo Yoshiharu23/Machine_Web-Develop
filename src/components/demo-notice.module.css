@@ -1,4 +1,0 @@
-.notice { display: flex; align-items: center; gap: 14px; padding: 14px 20px; background: var(--accent-soft); border: 1px solid #e6d6aa; border-radius: 8px; font-size: 0.8rem; color: #58491f; }
-.notice p { margin: 0; }
-.badge { flex: none; font-size: 0.67rem; font-weight: 800; letter-spacing: 0.09em; }
-@media (max-width: 600px) { .notice { align-items: flex-start; padding: 14px; gap: 10px; } }

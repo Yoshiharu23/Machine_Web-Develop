@@ -22,7 +22,7 @@ test("会員画面への未認証の直接アクセスはログインへ誘導�
 });
 
 test("キーボードで本文へ移動でき、画面幅からはみ出さない", async ({ page }) => {
-  for (const route of ["/", "/login", "/auth/recover"]) {
+  for (const route of ["/", "/login", "/auth/recover", "/contact"]) {
     await page.goto(route);
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "本文へ移動" })).toBeFocused();
@@ -38,4 +38,19 @@ test("存在しない画面は404を返し、ホームへ戻れる", async ({ pa
   await expect(page.getByRole("heading", { name: "ページが見つかりませんでした。" })).toBeVisible();
   await page.getByRole("link", { name: "ホームに戻る" }).click();
   await expect(page).toHaveURL("/");
+});
+
+test("公開・ログインの問い合わせ導線に準備中を表示し、認証エラーを読み上げ位置へ移す", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "お問い合わせ", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "お問い合わせ", exact: true })).toBeVisible();
+  await expect(page.getByText("窓口準備中", { exact: true })).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await page.getByRole("link", { name: "会員ログイン", exact: true }).click();
+  await page.getByRole("link", { name: "お問い合わせ", exact: true }).click();
+  await expect(page.getByText("窓口準備中", { exact: true })).toBeVisible();
+  await page.goto("/login?message=credentials");
+  await expect(page.getByRole("status")).toBeFocused();
+  await expect(page.getByLabel("メールアドレス")).toHaveAttribute("type", "email");
+  await expect(page.getByLabel("パスワード", { exact: true })).toHaveAttribute("type", "password");
 });

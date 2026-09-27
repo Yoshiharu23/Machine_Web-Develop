@@ -1,19 +1,10 @@
 import Link from "next/link";
-import { DemoNotice } from "@/components/demo-notice";
-import { departments } from "@/features/demo/data";
+import { departments } from "@/features/departments/data";
 import styles from "./page.module.css";
 
 export default function HomePage() {
   return (
-    <>
-      <header className={`container ${styles.header}`}>
-        <Link href="/" className={styles.brand} aria-label="Machine Economics ホーム">
-          <span className={styles.mark} aria-hidden="true">M<span>e</span></span>
-          <span>Machine Economics<small>マシンエコノミクス</small></span>
-        </Link>
-        <nav aria-label="メインナビゲーション"><a href="#departments">3つの部門 <span aria-hidden="true">↗</span></a></nav>
-      </header>
-      <main id="main-content" tabIndex={-1} className="container">
+    <main id="main-content" tabIndex={-1} className="container">
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroCopy}>
             <p className="eyebrow">LEARN. BUILD. CONNECT.</p>
@@ -31,7 +22,7 @@ export default function HomePage() {
             <span className={styles.visualFoot}>異なる視点から、ひとつ先へ。</span>
           </div>
         </section>
-        <DemoNotice />
+
         <section id="departments" className={styles.departments} aria-labelledby="departments-title">
           <div className={styles.sectionHeading}><div><p className="eyebrow">OUR DEPARTMENTS</p><h2 id="departments-title">3つの分野から、広がる学び。</h2></div><span>興味を起点に、ともに学ぶ。</span></div>
           <div className={styles.grid}>
@@ -44,8 +35,6 @@ export default function HomePage() {
             ))}
           </div>
         </section>
-      </main>
-      <footer className={`container ${styles.footer}`}><span>Machine Economics</span><span>学びと活動をつなぐ、サークルの拠点。</span></footer>
-    </>
+    </main>
   );
 }

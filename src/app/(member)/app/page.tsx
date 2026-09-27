@@ -1,62 +1,36 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { currentMember } from "@/lib/auth/member";
-import { logout } from "@/app/auth/actions";
 import Link from "next/link";
-import { DemoNotice } from "@/components/demo-notice";
-import { demoMaterials, departments } from "@/features/demo/data";
-import styles from "./page.module.css";
+import { WorkspacePage } from "@/components/workspace/page";
+import { departments } from "@/features/departments/data";
+import { canReadDepartment, managedDepartments } from "@/features/workspace/permissions";
+import { StatePanel } from "@/components/ui/state-panel";
+import styles from "@/components/workspace/workspace.module.css";
 
 export const metadata: Metadata = { title: "会員ホーム" };
 
-export default async function MemberPage() {
-  const result = await currentMember();
-  if (!result.ok) redirect(result.status === 401 ? "/login" : `/login?message=${result.status === 403 ? "denied" : "unavailable"}`);
-  return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand}>Machine Economics</Link>
-        <span className={styles.tag}>{result.member.display_name}</span>
-        <form action={logout}><button className="button">ログアウト</button></form>
-      </header>
-      <div className={styles.workspace}>
-        <nav className={styles.sidebar} aria-label="会員画面のナビゲーション">
-          <p className="eyebrow">WORKSPACE</p>
-          <a href="#overview">概要</a>
-          <a href="#materials">資料のサンプル</a>
-          <a href="#departments">部門一覧</a>
-          <Link href="/" className={styles.back}>ホームに戻る <span aria-hidden="true">↗</span></Link>
-        </nav>
-        <main id="main-content" tabIndex={-1} className={styles.main}>
-          <DemoNotice />
-          <section id="overview" className={styles.intro} aria-labelledby="dashboard-title">
-            <p className="eyebrow">MEMBER HOME</p>
-            <h1 id="dashboard-title">学びのつづきは、ここから。</h1>
-            <p>資料や部門の情報をひとつの場所に。資料ライブラリは現在準備中です。</p>
-          </section>
-          <section id="materials" aria-labelledby="materials-title">
-            <div className={styles.sectionHeading}><h2 id="materials-title">資料ライブラリ</h2><span>表示サンプル / {demoMaterials.length}件</span></div>
-            <div className={styles.materials}>
-              {demoMaterials.map((material) => (
-                <article key={material.id} className={styles.material}>
-                  <span className={styles.format}>{material.format}</span>
-                  <div><p className={styles.departmentName}>{material.department}</p><h3>{material.title}</h3><p className={styles.description}>{material.description}</p></div>
-                  <span className={styles.sampleTag}>サンプル</span>
-                </article>
-              ))}
-            </div>
-            <p className={styles.note}>このデモにはファイルへのリンクや、資料を追加・変更する機能はありません。</p>
-          </section>
-          <section id="departments" className={styles.departments} aria-labelledby="departments-title">
-            <div className={styles.sectionHeading}><h2 id="departments-title">部門一覧</h2><span>3つの学びの場</span></div>
-            <div className={styles.departmentGrid}>
-              {departments.map((department) => (
-                <article key={department.id}><span>{department.number} / {department.english}</span><h3>{department.name}</h3><p>{department.description}</p></article>
-              ))}
-            </div>
-          </section>
-        </main>
-      </div>
+export default function MemberPage() {
+  return <WorkspacePage path="/app">{(workspace) => <>
+    <header className={styles.intro}><p className="eyebrow">MEMBER HOME</p><h1>学びのつづきは、ここから。</h1><p>あなたの部門や活動の情報を、ひとつの場所に。</p></header>
+    <div className={styles.quickLinks}>
+      <Link className="button" href="/app/materials" prefetch={false}>資料ライブラリへ</Link>
+      <Link className="button" href="/app/events" prefetch={false}>活動・イベントへ</Link>
+      {managedDepartments(workspace).length > 0 && <Link className="button" href="/app/manage" prefetch={false}>運用管理へ</Link>}
     </div>
-  );
+    <section className={styles.section} aria-labelledby="departments-title">
+      <h2 id="departments-title">3つの部門</h2>
+      <div className={styles.grid}>{departments.map((department) => {
+        const allowed = canReadDepartment(workspace, department.id);
+        return <article key={department.id} className={styles.card}>
+          <span className="eyebrow">{department.number} / {department.english}</span><h3>{department.name}</h3><p>{department.description}</p>
+          {allowed ? <><span className={styles.badge}>{workspace.memberships.includes(department.id) ? "所属部門" : "担当部門"}</span><br /><Link href={`/app/departments/${department.id}`} prefetch={false}>{department.name}のページへ →</Link></> : <span className={styles.unavailable}>所属・担当の会員が利用できます</span>}
+        </article>;
+      })}</div>
+    </section>
+    <section className={styles.section} aria-label="ご利用案内">
+      <StatePanel title={departments.some(({ id }) => canReadDepartment(workspace, id)) ? "会員向けの情報を準備しています" : "所属部門はまだ設定されていません"}>
+        <p>{departments.some(({ id }) => canReadDepartment(workspace, id)) ? "資料や活動予定は、準備が整い次第こちらから確認できるようになります。" : "部門のページを利用するには所属または担当の設定が必要です。運用責任者へご相談ください。"}</p>
+        <Link href="/contact">お問い合わせについて</Link>
+      </StatePanel>
+    </section>
+  </>}</WorkspacePage>;
 }

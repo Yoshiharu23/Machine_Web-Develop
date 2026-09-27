@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/ui/submit-button";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -15,7 +16,7 @@ export default async function PasswordPage({ searchParams }: { searchParams: Pro
     <form action={savePassword}>
       <label>新しいパスワード<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={256} required /></label>
       <label>パスワードの確認<input name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={256} required /></label>
-      <button className="button">パスワードを保存</button>
+      <SubmitButton>パスワードを保存</SubmitButton>
     </form>
   </AuthShell>;
 }

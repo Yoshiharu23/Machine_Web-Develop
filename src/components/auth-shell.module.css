@@ -8,3 +8,6 @@
 .card button { cursor: pointer; border: 0; }
 .message { border-left: 3px solid var(--green); background: var(--green-soft); padding: 12px; font-size: .9rem; overflow-wrap: anywhere; }
 @media(max-width: 600px) { .shell { margin-top: 32px; } .card { padding: 24px; } }
+
+.contact { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); font-size: .85rem; }
+.contact span { margin-left: var(--space-2); color: var(--muted); }

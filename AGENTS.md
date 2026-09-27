@@ -1,3 +1,7 @@
+# Repository branch naming
+
+Use `feature/<task-description>` for every new work branch in this repository, including feature development, fixes, documentation, and branches created by Codex. Start from `main`. This is the user's project rule and overrides the default agent branch prefix. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

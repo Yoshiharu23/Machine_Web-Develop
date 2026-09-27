@@ -5,7 +5,7 @@
 ## 実行タイミング
 
 - main向けのPull Request作成・更新・再オープン。
-- mainまたはcodex/配下のブランチへのpush。
+- mainまたはfeature/配下のブランチへのpush。作業ブランチの命名規則は[開発の進め方](../CONTRIBUTING.md)を参照。
 - mainに取り込まれた後は手動実行も可能。
 
 GitHub Actionsは有効で、CI導入PR #26はmainへマージ済み。B01でアプリを追加したため、Application checksも実行する。

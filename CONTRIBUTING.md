@@ -5,7 +5,7 @@
 ## 作業の流れ
 
 1. [バックログ](docs/backlog.md) から対象を選び、担当・完了条件・依存タスクを確認する。
-2. `main` から作業ブランチを作る。例：`feature/material-search`、`fix/member-access`、`docs/project-plan`。Codexが作るブランチは `codex/` を使う。
+2. `main` から `feature/<作業内容>` の形式で作業ブランチを作る。機能追加・修正・文書更新とも、手動作成とCodexによる作成を含めて `feature/` に統一する。例：`feature/b05-common-layout`、`feature/fix-member-access`、`feature/docs-project-plan`。
 3. 一つの目的に絞って変更する。DB、認証、共通画面を変更する場合は関係者に影響を共有する。
 4. 対象機能に応じた検証を行い、PRに目的・変更内容・確認結果・未解決事項を記載する。
 5. 一人開発としてセルフチェックと検証結果を残してマージする。他者の承認を必須条件にはしない。運用環境への反映は、担当と対象環境を確認して別途行う。

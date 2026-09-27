@@ -42,7 +42,7 @@ npm run dev
 | [技術選定](docs/technology.md) | 採用構成、選定理由、構成案、学習順序 |
 | [プロジェクト計画](docs/project-plan.md) | 目的、初期提供範囲、段階的な開発、担当の記録 |
 | [機能・画面・権限](docs/requirements.md) | 公開／会員向け画面、資料ライブラリ、予定・出席、データの整理 |
-| [開発バックログ](docs/backlog.md) | 29件のIssueとマイルストーンの索引 |
+| [開発バックログ](docs/backlog.md) | Issueとマイルストーンの索引 |
 | [計画の最終点検](docs/plan-audit.md) | 要件とIssueの対応、不足分の補完、残る確認事項 |
 | [決定事項・確認事項](docs/decisions.md) | 方針変更、議事録の参照ページ、未解決の判断事項 |
 | [共同開発の進め方](CONTRIBUTING.md) | ブランチ、レビュー、完了の判断 |

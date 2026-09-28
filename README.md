@@ -6,7 +6,7 @@
 
 ## 現在地
 
-- **更新日：2026-09-27。共通画面・会員ダッシュボード・部門導線を整えました。**
+- **更新日：2026-09-28。資料メタデータ・分類とDB制約を整えました。**
 - 対象：`Yoshiharu23/Machine_Web-Develop`。
 - 確認時の `main` と `feature/toppage` は同一コミット `c176441` で、READMEのみでした。
 - 議事録にはログインや資料CRUDの実装済み報告がありますが、初回確認時のリポジトリにはありませんでした。ユーザーの希望により新規開発しています。
@@ -35,6 +35,7 @@ npm run dev
 | [開発環境と検証](docs/development.md) | 初回起動、設定例、テスト、本番ビルド、コード配置 |
 | [開発用Supabase](docs/supabase-development.md) | Docker、DB初期化、架空ユーザー、Auth・DB接続、リセット・停止 |
 | [共通画面・デザイン](docs/ui.md) | ページ構成、権限に応じた導線、状態表示、色・余白・共通部品 |
+| [資料メタデータ・分類](docs/material-metadata.md) | DB定義、分類と権限の分離、入力制約、論理削除、切り戻し検証 |
 | [認証・認可の実装と検証](docs/authentication.md) | 招待・再設定、RLS、開発者専用の権限付与・回収、テスト |
 | [運用権限・開発権限](docs/access-control.md) | 一人開発と複数名運用の役割・操作範囲 |
 | [Issue・Projects管理](docs/project-management.md) | ステータス、期限、担当、完了の判断 |

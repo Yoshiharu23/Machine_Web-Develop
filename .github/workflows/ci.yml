@@ -111,6 +111,8 @@ jobs:
         run: npm run db:seed
       - name: Verify fixtures remain consistent
         run: npm run db:test
+      - name: Verify material metadata rollback and reapply without data loss
+        run: npm run db:test:rollback
       - name: Generate local public configuration
         run: npm run db:env
       - name: Build application with local Auth

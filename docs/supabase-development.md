@@ -62,10 +62,12 @@ Authは`auth.enable_signup=false`で自己登録を拒否する。メールロ�
 | department_memberships | 複数所属を含む会員と部門の関係 |
 | member_operation_roles | operator / operations_lead。開発者の技術権限は含めない |
 | operator_department_scopes | 運用の担当部門。会員所属・運用役割とは別に照合する |
+| materials | B06の資料メタデータ。閲覧ACLはaccess_resourcesを参照 |
+| material_departments / material_categories | 閲覧権限と独立した複数部門分類・カテゴリ辞書 |
 
 全テーブルでRLSを有効化する。departmentsは公開。有効会員は自身の会員・所属・役割・担当範囲を読め、表示名だけ更新できる。B04マイグレーションでaccess_resources・resource_grantsによる閲覧許可とaccess_auditによる権限変更の監査を追加した。現在のDB型は[src/types/database.ts](../src/types/database.ts)で管理し、SQL変更時に更新する。
 
-`seed.sql`は部門を投入する。ログイン可能な利用者は`db:seed`がAuth管理APIで作成し、内部のauthテーブルへ直接INSERTしない。
+`seed.sql`は部門を投入する。ログイン可能な利用者は`db:seed`がAuth管理APIで作成し、内部のauthテーブルへ直接INSERTしない。B06では年度なし・複数部門・機密の架空資料3件も同期する。データ定義と切り戻し検証は[資料メタデータ・分類](material-metadata.md)を参照。
 
 | 架空アカウント | 状態・所属・役割 |
 | --- | --- |
@@ -102,6 +104,7 @@ Supabaseポート等の構成は`supabase/config.toml`で管理する。変更�
 - `npm run test:unit`：設定不足・不正URL・本番URL・管理用キーの拒否。
 - `npm run db:test`：ローカル実DBとAuthで、5アカウントのログイン・本人検証・ログアウト、3部門、複数所属・役割・担当範囲、本人限定のRLS、部門・機密の拒否、停止・退会・権限変更の即時反映、自己昇格拒否、外部キー・一意・チェック制約を確認する。
 - 自己登録が`signup_disabled`で拒否されることも確認する。
+- B06の単体・DBテストは資料の入力制約、分類とACLの分離、機密・非表示資料の拒否、復元も確認する。`npm run db:test:rollback`はローカルのトランザクション内で逆DDLと再適用を検証し、最後にROLLBACKして既存データを保持する。
 - CIの`Supabase checks`：新しいLinuxランナー内で起動・空DBへのリセット・上記テスト・再seed・再テスト・停止を実行する。クラウド認証情報やGitHub Secretsは不要。
 - 公開画面のテストは独立して動く。`db:env` と `build` の後、`test:auth` で実際の認証・メールをPCとスマートフォンで検証する。
 

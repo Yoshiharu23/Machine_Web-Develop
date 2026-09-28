@@ -1,8 +1,8 @@
 # 開発バックログ
 
-更新日：2026-09-27。開発計画26件と管理事項3件に追加の開発運用改善・子課題2件を加え、計31件のIssueへの索引。作業内容・完了条件・依存関係はGitHub Issue、ステータス・優先度・期限は[Projects](https://github.com/users/Yoshiharu23/projects/2)を正本とする。
+更新日：2026-09-28。開発計画26件と管理事項3件に追加の開発運用改善・子課題3件を加え、計32件のIssueへの索引。作業内容・完了条件・依存関係はGitHub Issue、ステータス・優先度・期限は[Projects](https://github.com/users/Yoshiharu23/projects/2)を正本とする。
 
-開発・調整担当はYoshiharu23。日常運用は本人以外の数名。期限はG02で合意後に設定する。優先度はP0＝着手の前提、P1＝初期版、P2＝次段階、P3＝将来候補。
+開発担当はYoshiharu23とvetagevle。Issueごとに主担当を決め、全体調整はYoshiharu23が行う。日常運用はYoshiharu23以外の数名。期限はG02で合意後に設定する。優先度はP0＝着手の前提、P1＝初期版、P2＝次段階、P3＝将来候補。
 
 [計画点検](plan-audit.md)に、議事録・権限設計とIssueの対応を記録した。
 
@@ -24,6 +24,7 @@
 | B04 | [#4 Supabase Auth・認可・RLSの実装](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/4) | P1 |
 | B05 | [#5 共通画面・ダッシュボード・部門導線](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/5) | P1 |
 | B21 | [#25 GitHub Actions CIを導入する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/25) | P0 |
+| 開発体制 | [#40 2名開発への移行とvetagevleの開発開始準備](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/40) | P1 |
 | 追加改善 | [#35 作業ブランチの命名規則をfeature/へ統一](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/35) | P2 |
 
 ## M2：初期版・資料ライブラリ

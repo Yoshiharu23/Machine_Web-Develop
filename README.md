@@ -37,7 +37,7 @@ npm run dev
 | [共通画面・デザイン](docs/ui.md) | ページ構成、権限に応じた導線、状態表示、色・余白・共通部品 |
 | [資料メタデータ・分類](docs/material-metadata.md) | DB定義、分類と権限の分離、入力制約、論理削除、切り戻し検証 |
 | [認証・認可の実装と検証](docs/authentication.md) | 招待・再設定、RLS、開発者専用の権限付与・回収、テスト |
-| [運用権限・開発権限](docs/access-control.md) | 一人開発と複数名運用の役割・操作範囲 |
+| [運用権限・開発権限](docs/access-control.md) | 2名開発と複数名運用の役割・操作範囲 |
 | [Issue・Projects管理](docs/project-management.md) | ステータス、期限、担当、完了の判断 |
 | [マイルストーン](docs/milestones.md) | M0〜M5の到達目標と対象Issue |
 | [CI](docs/ci.md) | GitHub Actionsの検証内容と実行方法 |
@@ -56,6 +56,6 @@ npm run dev
 3. Supabaseの開発用DB・認証と接続し、起動手順と検証手順を整える（B03）。
 4. 認証と権限確認を整え、資料ライブラリを会員が利用できる状態にする（B04〜B09）。
 
-基本方針はユーザー確認済みです。開発はYoshiharu23のみ、日常運用は別の数名とします。業務機能と本番環境への導入は後続Issueで進めます。
+基本方針はユーザー確認済みです。開発はYoshiharu23とvetagevleの2名、日常運用はYoshiharu23以外の数名とします。業務機能と本番環境への導入は後続Issueで進めます。
 
 進捗・期限は [GitHub Projects](https://github.com/users/Yoshiharu23/projects/2)、作業内容は [Issues](https://github.com/Yoshiharu23/Machine_Web-Develop/issues) で管理します。

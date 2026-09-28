@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { WorkspacePage } from "@/components/workspace/page";
 import { StatePanel } from "@/components/ui/state-panel";
 import { managedDepartments } from "@/features/workspace/permissions";
@@ -12,8 +13,9 @@ export default function ManagePage() {
       <ul className={styles.scopeList}>{managedDepartments(workspace).map(({ id, name }) => <li key={id} className={styles.badge}>{name}</li>)}</ul>
       <p>運用できる範囲と資料を閲覧できる範囲は異なります。機密資料の閲覧には個別の許可が必要です。</p>
     </section>
-    <section className={styles.section}><StatePanel title="更新・管理機能を準備しています">
-      <p>資料や活動予定の更新機能は、準備が整い次第ここに追加します。</p>
+    <section className={styles.section}><StatePanel title="資料の登録・更新">
+      <p>担当範囲と閲覧許可のある資料を管理できます。Drive接続は確認待ちです。</p>
+      <Link className="button" href="/app/manage/materials" prefetch={false}>資料管理へ</Link>
       {workspace.roles.includes("operations_lead") && <p>会員の招待・所属変更・利用停止の画面も準備中です。運用役割の変更は開発者へ依頼してください。</p>}
     </StatePanel></section>
   </>}</WorkspacePage>;

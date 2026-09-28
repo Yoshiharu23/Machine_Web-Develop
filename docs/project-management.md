@@ -1,6 +1,6 @@
 # Issue・Projects・期限管理
 
-更新日：2026-09-25。開発担当はYoshiharu23一人。運用担当はGitHubの利用を必須にしない。
+更新日：2026-09-28。開発担当はYoshiharu23とvetagevleの2名。運用担当はGitHubの利用を必須にしない。
 
 ## 管理する場所
 
@@ -18,19 +18,19 @@ Project：[Machine_Web-Develop | 開発・運用管理](https://github.com/users
 | --- | --- | --- |
 | Backlog | 将来候補・着手条件未確定 | Issueを作成した段階 |
 | Ready | 着手可能 | 範囲・完了条件・依存関係・担当・期限を確認済み |
-| In progress | 作業中 | 開発者が着手。原則同時に1件 |
-| Review | 実装・文書が揃い、確認中 | PRと検証結果があり、セルフチェックまたは運用者の受け入れ待ち |
+| In progress | 作業中 | 主担当が着手。原則として1人につき同時に1件 |
+| Review | 実装・文書が揃い、確認中 | PRと検証結果があり、他方の開発者によるレビューまたは運用者の受け入れ待ち |
 | Blocked | 作業を進められない | 理由、必要な回答、次回確認日または再確認の条件をIssueに記録 |
 | Done | 完了 | 完了条件を満たした根拠を記録し、必要なPRがマージ済み |
 
-一人開発のReviewはセルフチェックを含む。運用者の画面確認は開発レビューと分ける。Issueを「対応しない」で閉じた場合は完了扱いの誤解を避け、結論を明記する。
+Reviewでは原則として作成者以外の開発者が確認する。レビュー担当はPRのReviewersに指定する。例外時の記録は[開発手順](../CONTRIBUTING.md)に従う。運用者の画面確認は開発レビューと分ける。Issueを「対応しない」で閉じた場合は完了扱いの誤解を避け、結論を明記する。
 
 ## Projectsの項目
 
 | 項目 | 型 | 運用 |
 | --- | --- | --- |
 | Status | 単一選択 | 上記6状態 |
-| Assignees | GitHub標準 | 開発IssueはYoshiharu23。運用者氏名は確認後に本文へ記録 |
+| Assignees | GitHub標準 | 開発IssueはYoshiharu23またはvetagevleから主担当を1名指定。共同作業の分担は本文に記録。運用者氏名は確認後に本文へ記録 |
 | Priority | 単一選択 | P0 / P1 / P2 / P3 |
 | Area | 単一選択 | Governance / Foundation / Library / Operations / Public / Future |
 | Start date | 日付 | 着手予定または実着手日 |

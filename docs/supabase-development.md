@@ -111,3 +111,27 @@ Supabaseポート等の構成は`supabase/config.toml`で管理する。変更�
 接続エラー時はDocker VM・DOCKER_HOST・ポート競合・`db:start`を確認する。Auth利用者がない場合は`db:seed`、SQLが古い場合は必要な開発データを保全して`db:reset`を実行する。サービス停止や型チェックの失敗を成功扱いにせず、CI resultはSupabase checksの成功も必須とする。
 
 実装の参照先：[Supabaseのローカル開発](https://supabase.com/docs/guides/local-development/cli-workflows)、[SSRクライアント](https://supabase.com/docs/guides/auth/server-side/creating-a-client)。Next.js用のサーバークライアントは、Server Componentで読み取り、Server ActionでCookie書き込みを行う。proxyはセッションを更新し、各ページ・APIとRLSが認可する。
+
+## 2名でのDB開発
+
+Yoshiharu23とvetagevleは、それぞれのPCでDockerとローカルSupabaseを起動する。DBの構造は`supabase/migrations/`、架空データは`supabase/seed.sql`と`scripts/seed-local.ts`をGitで共有する。DBのデータファイル・`.env.local`・`supabase/.temp/`・認証情報は共有しない。
+
+1. 同じ`main`から各自の`feature/`ブランチを作り、Issueに主担当と変更対象テーブルを記録する。
+2. DB変更は一意な日時を付けた新しいマイグレーションにする。同じテーブル・関数・RLSを変更する場合は、依存関係とマージ順を先に調整する。
+3. 自分のローカルDBで`npm run db:reset`、`npm run db:test`、`npm run db:test:rollback`を実行する。リセットで必要な手元データが失われないよう、実行前に保全する。
+4. PRにはスキーマ、RLS、既存データへの影響、復旧方法、検証結果を記載する。もう一方がレビューし、CI成功を確認する。
+5. マージ前に最新`main`を取り込み、SQLの適用順と両方の変更を含む空DBからの再構築を確認する。共有済み・適用済みのSQLを上書きせず、修正SQLを追加する。
+6. 他方は更新後の`main`を取得し、必要なローカルデータを保全して再構築する。既存データを残す適用確認では`npx --no-install supabase migration up --local`を使う。再seedは既存fixtureを初期状態に戻す。
+
+各自のPCが別ならDB初期化・自動テストを並行実行できる。同じPCの複数worktreeは同じSupabaseプロジェクトID・ポートを使うため、worktreeを分けるだけではDBは分離されない。現在の設定では同一PC上のDBテスト・seed・resetを直列に実行する。
+
+| 環境 | 使う人・目的 | 状態 |
+| --- | --- | --- |
+| 各自のローカルDB | 各開発者が実装・初期化・自動テスト | 再現手順あり。新規参加者のPCでの起動確認は別途必要 |
+| CI用DB | PRごとの使い捨て環境で自動検証 | GitHub Actionsで構築 |
+| 共有の検証用DB | 開発者・運用担当者が統合後の操作を確認 | 未構築。G03・B24で所有者・接続・費用・配備手順を整理 |
+| 本番DB | 実運用 | 本番導入は後続課題 |
+
+共有の検証環境を用意した後は、本人別・役割別のテストアカウントと架空データで操作確認する。現在の`db:test`や`test:auth`は権限の変更やコンテナ停止を含むため、共同利用するDBでは実行しない。環境の初期化担当・実施時間を決め、操作確認中のリセットを避ける。現行アプリと管理スクリプトはローカル接続専用なので、そのままクラウドへ向けられる状態ではない。
+
+`access:local`と権限変更RPCの監査には既存の固定ラベル`developer:Yoshiharu23`が残っており、2名の人間の実行者を識別できない。各自の架空データ検証専用とし、このラベルを実行者の証明に使わない。共有環境・本番への導入前に、B23で本人識別を伴う管理経路を整備する。

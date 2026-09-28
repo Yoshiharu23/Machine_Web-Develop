@@ -1,14 +1,14 @@
 # 開発の進め方
 
-開発者はYoshiharu23のみ。運用担当は別の数名です。[権限管理](docs/access-control.md) と [Projects運用](docs/project-management.md) に従います。
+開発者はYoshiharu23とvetagevleの2名です。日常運用はYoshiharu23以外の数名が担当します。[権限管理](docs/access-control.md) と [Projects運用](docs/project-management.md) に従います。
 
 ## 作業の流れ
 
-1. [バックログ](docs/backlog.md) から対象を選び、担当・完了条件・依存タスクを確認する。
+1. [バックログ](docs/backlog.md) から対象を選び、Issueの主担当を1名決め、完了条件・依存タスクを確認する。同じIssue・同じファイルの同時編集は事前に分担を決める。
 2. `main` から `feature/<作業内容>` の形式で作業ブランチを作る。機能追加・修正・文書更新とも、手動作成とCodexによる作成を含めて `feature/` に統一する。例：`feature/b05-common-layout`、`feature/fix-member-access`、`feature/docs-project-plan`。
 3. 一つの目的に絞って変更する。DB、認証、共通画面を変更する場合は関係者に影響を共有する。
 4. 対象機能に応じた検証を行い、PRに目的・変更内容・確認結果・未解決事項を記載する。
-5. 一人開発としてセルフチェックと検証結果を残してマージする。他者の承認を必須条件にはしない。運用環境への反映は、担当と対象環境を確認して別途行う。
+5. 原則として作成者以外の開発者がPRをレビューし、CI成功を確認したうえでYoshiharu23がマージする。緊急対応など相互レビューを省く場合は、理由・検証結果・事後レビュー担当をPRに記録する。本番リリース・ロールバックは引き続きYoshiharu23が担当する。
 
 ## 完了の判断
 
@@ -32,6 +32,12 @@
 
 ## CIとマイルストーン
 
-各Issueを [マイルストーン](docs/milestones.md) に紐付け、PRでは [CI](docs/ci.md) の `CI result` が成功していることを確認する。ブランチ保護による強制は未導入のため、マージ前のセルフチェックとして実施する。
+各Issueを [マイルストーン](docs/milestones.md) に紐付け、PRでは [CI](docs/ci.md) の `CI result` が成功していることを確認する。ブランチ保護による強制は未導入のため、マージ前にレビュー担当とマージ担当が確認する。
 
 package-lock.jsonと `typecheck` / `lint` / `test:ci` / `build` のnpm scriptを維持する。CIは文書・GitHub設定に加え、アプリの型チェック・lint・本番ビルド・ブラウザテストを実行する。
+
+## 新規参加者の開発開始
+
+[開発環境](docs/development.md)と[ローカルDB手順](docs/supabase-development.md)に従い、各自のPCにNode.js 24系・npm 11系・Docker互換環境を用意する。`npm ci`、`npm run db:start`、`npm run db:reset`、`npm run db:env`で自分の環境を構築し、`npm run db:test`で確認する。秘密値や既存DBのコピーは受け渡さない。
+
+最初の担当Issueを決めてAssigneeを設定する。既存Issueの担当・期限は参加だけを理由に一括変更しない。Projectsを編集できない場合はYoshiharu23が権限を確認する。マイグレーションの競合調整と環境の使い分けは[2名でのDB開発](docs/supabase-development.md#2名でのdb開発)を参照する。

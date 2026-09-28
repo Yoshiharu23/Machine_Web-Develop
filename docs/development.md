@@ -98,6 +98,6 @@ playwright.config.ts            本番サーバー起動とPC・スマートフ�
 
 2026-09-25にnpmレジストリで安定版とpeerDependenciesを確認した。Next.js 16.3.6、React 19.3.0、Playwright 1.63.0を採用。TypeScript 6.0.3はtypescript-eslintの対応範囲（6.1未満）、ESLint 9.39.5はeslint-plugin-reactの対応範囲（9系まで）に合わせた。直接依存は完全なバージョン指定とし、package-lock.jsonをコミットする。
 
-Yoshiharu23が依存更新をIssue・PRで行い、同じ検証を通して取り込む。定期更新の自動化は未設定。
+開発者が依存更新をIssue・PRで行い、もう一方のレビューと同じ検証を通してYoshiharu23が取り込む。定期更新の自動化は未設定。
 
 設定は[Next.jsの導入手順](https://nextjs.org/docs/app/getting-started/installation)、[ESLint設定](https://nextjs.org/docs/app/api-reference/config/eslint)、[Playwright連携](https://nextjs.org/docs/app/guides/testing/playwright)に沿う。テストは本番ビルドを対象にする。

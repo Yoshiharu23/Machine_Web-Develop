@@ -1,32 +1,86 @@
 # Machine_Web-Develop
 
-マシンエコノミクスのサークルWebアプリ開発プロジェクトです。
-会員向けの資料・活動情報・メンバー情報をまとめ、サークル運営と学習活動を支えます。
-外部向けには、サークル・部門・活動内容を紹介する公開サイトを整備します。
+マシンエコノミクスのサークルWebアプリです。会員向けに資料・活動情報・メンバー情報をまとめ、外部向けにサークルや部門の活動を紹介します。
 
-## 現在地
+**更新日：2026-09-28。B06までマージ済み。B07を開発中で、Google Drive接続は管理者への確認待ちです。**
 
-- **更新日：2026-09-28。資料メタデータ・分類とDB制約を整えました。**
-- 対象：`Yoshiharu23/Machine_Web-Develop`。
-- 確認時の `main` と `feature/toppage` は同一コミット `c176441` で、READMEのみでした。
-- 議事録にはログインや資料CRUDの実装済み報告がありますが、初回確認時のリポジトリにはありませんでした。ユーザーの希望により新規開発しています。
-- 新規開発は **TypeScript + Next.js（React）+ Supabase（PostgreSQL・Auth）** を基本構成にします。Flaskの再利用は前提にしません。
-- 公開入口から招待制ログインへ進めます。B04で招待受諾・再設定・ログアウト・会員状態に基づく認可を追加しました。B05で3部門と権限に応じた運用管理への導線を追加しました。資料・イベントの機能は準備中、問い合わせ窓口の決定は子課題 #37 で管理します。
+## 開発体制
 
-この文書群は「アプリ開発議事録 (1).pdf」（2025-12-06〜2026-04-12、全40ページ）を基にしています。議事録にある方針、実装済みという報告、今回の提案、未決事項を区別しています。
+| 担当 | 役割 |
+| --- | --- |
+| Yoshiharu23 | 開発・技術責任者。実装、レビュー、マージ、リリース、インフラ権限管理 |
+| vetagevle | 開発者。担当Issueの実装、検証、PR作成、レビュー |
+| 運用責任者・運用担当者 | Yoshiharu23以外の数名を想定。氏名・担当範囲は[G01 / #21](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/21)で確定 |
 
-## ローカル起動
+両開発者は`main`から`feature/<作業内容>`を作り、Issueごとに主担当を決めます。原則としてもう一方がPRをレビューし、CI成功後にYoshiharu23がマージします。開発権限とアプリの運用権限は別です。[権限方針](docs/access-control.md)・[開発手順](CONTRIBUTING.md)を参照してください。
 
-Node.js 24系・npm 11系を使用します。
+vetagevleのリポジトリWrite権限は確認済みです。Projects権限・初回セットアップ・最初の担当Issueの確認は[#40](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/40)で追跡します。
+
+## 実装状況
+
+この表は更新日時点の概要です。ステータス・優先度・期限の正本は[GitHub Projects](https://github.com/users/Yoshiharu23/projects/2)、作業内容・完了条件は[Issues](https://github.com/Yoshiharu23/Machine_Web-Develop/issues)です。到達目標は[Milestones](docs/milestones.md)で管理します。
+
+| 領域 | 現在の状態 |
+| --- | --- |
+| B01・B03・B21：開発基盤 | Next.js、各自のローカルSupabase、架空データ、GitHub Actions CIを導入済み |
+| B04：認証・認可 | 招待制ログイン、再設定、ログアウト、会員資格・所属・運用役割に基づく認可とRLSを実装済み |
+| B05：共通画面 | 公開入口、会員ホーム、3部門、権限に応じた運用管理の導線を実装済み |
+| B06：資料データ | メタデータ・分類・閲覧ACL・入力制約・論理削除と切り戻し検証を実装済み |
+| [B07 / #7](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/7)：資料更新 | 資料管理画面・更新処理を作業中。未マージ。Drive接続は保留 |
+| B08以降 | 会員向けの資料一覧・検索・閲覧、移行、会員管理、活動機能などは後続課題 |
+| 問い合わせ | 「窓口準備中」。具体的な方式・連絡先は[#37](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37)で決定 |
+| 共有検証・本番環境 | 未構築。所有者・費用は[G03 / #23](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23)、環境整備は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)で管理 |
+
+DriveはサークルのGoogle Workspace共有ドライブを使う方針です。管理者への問い合わせが必要なため接続を後回しにしており、実際の接続・アップロード・共有権限の検証は未完了です。
+
+## 技術構成
+
+- TypeScript / Next.js（App Router）/ React
+- Supabase（PostgreSQL・Auth・RLS）
+- CSS Modules、Playwright、GitHub Actions
+- Node.js 24系・npm 11系。依存バージョンは`package.json`と`package-lock.json`で固定
+
+採用理由は[技術選定](docs/technology.md)、環境の詳細は[開発環境と検証](docs/development.md)を参照してください。
+
+## 初回セットアップ
+
+各開発者が自分のPCにリポジトリをcloneし、そのルートで実行します。会員機能の開発にはDocker互換環境が必要です。Docker DesktopまたはColimaの準備は[開発用Supabase](docs/supabase-development.md)に従ってください。
 
 ```bash
 npm ci
+npm run db:start
+npm run db:reset
+npm run db:env
 npm run dev
 ```
 
-`http://localhost:3000` で公開入口を確認できます。会員ログインと `/app` はローカルSupabaseが必要です。[開発用Supabase](docs/supabase-development.md)に従って `db:start` → `db:reset` → `db:env` を実行してください。架空のテストアカウントのみを使用します。
+`http://localhost:3000`でアプリを開きます。`db:reset`は自分のローカルDBを削除・再作成するため、初回以外は必要な手元データを保全してください。`db:env`はローカル接続用の`.env.local`を生成します。架空アカウントとパスワードの確認方法は[DB開発手順](docs/supabase-development.md)に記載しています。
 
-検証は `npm run typecheck`、`npm run lint`、`npm run build` の順に実行し、`npm run test:install` でブラウザを取得してから `npm run test:ci` を実行します。詳しくは[開発環境と検証](docs/development.md)を参照してください。
+公開ページだけを確認する場合は、`npm ci` → `npm run dev`で起動できます。ログインと会員機能にはDBが必要です。
+
+## 2名でのDB開発
+
+各自のローカルDBで開発し、構造の変更を`supabase/migrations/`、架空データの投入手順をseedで共有します。適用済みSQLを書き換えず、新しいマイグレーションを追加します。同じテーブル・RLSを変更する場合はIssueで分担とマージ順を決めます。
+
+DBのデータファイル、`.env.local`、管理用キー、テスト用パスワードは共有・コミットしません。同じPCの複数worktreeはDBを自動で分離しないため、現行設定では初期化やDBテストを同時実行しません。共有の検証環境を用意した後の操作確認と、DBを初期化する自動テストは分けます。詳細は[2名でのDB開発](docs/supabase-development.md#2名でのdb開発)を参照してください。
+
+## 検証
+
+ローカルSupabaseの起動と`db:env`の生成後に実行します。
+
+```bash
+npm run check:docs
+npm run typecheck
+npm run lint
+npm run build
+npm run test:install
+npm run test:ci
+npm run db:test
+npm run db:test:rollback
+npm run test:auth
+```
+
+`test:auth`は架空アカウントの権限変更やコンテナの停止を伴うため、自分のローカル環境またはCI用の使い捨て環境で実行します。テスト間の競合を避け、順番に実行してください。GitHub Actionsでも文書・型・lint・ビルド・画面・Auth・RLS・DB制約を確認します。[CIの詳細](docs/ci.md)を参照してください。
 
 ## 資料案内
 
@@ -37,7 +91,7 @@ npm run dev
 | [共通画面・デザイン](docs/ui.md) | ページ構成、権限に応じた導線、状態表示、色・余白・共通部品 |
 | [資料メタデータ・分類](docs/material-metadata.md) | DB定義、分類と権限の分離、入力制約、論理削除、切り戻し検証 |
 | [認証・認可の実装と検証](docs/authentication.md) | 招待・再設定、RLS、開発者専用の権限付与・回収、テスト |
-| [運用権限・開発権限](docs/access-control.md) | 一人開発と複数名運用の役割・操作範囲 |
+| [運用権限・開発権限](docs/access-control.md) | 2名開発と複数名運用の役割・操作範囲 |
 | [Issue・Projects管理](docs/project-management.md) | ステータス、期限、担当、完了の判断 |
 | [マイルストーン](docs/milestones.md) | M0〜M5の到達目標と対象Issue |
 | [CI](docs/ci.md) | GitHub Actionsの検証内容と実行方法 |
@@ -49,13 +103,6 @@ npm run dev
 | [決定事項・確認事項](docs/decisions.md) | 方針変更、議事録の参照ページ、未解決の判断事項 |
 | [共同開発の進め方](CONTRIBUTING.md) | ブランチ、レビュー、完了の判断 |
 
-## 開発の順番
+## 計画の出典
 
-1. TypeScript / Next.jsの新規プロジェクトを作る（B01、この雛形）。
-2. 運用・開発の権限方針を確認し、運用担当者と担当範囲を確定する（B02・G01）。
-3. Supabaseの開発用DB・認証と接続し、起動手順と検証手順を整える（B03）。
-4. 認証と権限確認を整え、資料ライブラリを会員が利用できる状態にする（B04〜B09）。
-
-基本方針はユーザー確認済みです。開発はYoshiharu23のみ、日常運用は別の数名とします。業務機能と本番環境への導入は後続Issueで進めます。
-
-進捗・期限は [GitHub Projects](https://github.com/users/Yoshiharu23/projects/2)、作業内容は [Issues](https://github.com/Yoshiharu23/Machine_Web-Develop/issues) で管理します。
+計画は「アプリ開発議事録 (1).pdf」（2025-12-06〜2026-04-12、全40ページ）を参考に整理しました。議事録にある実装済み報告と初回確認時のリポジトリ内容が異なっていたため、ユーザーの希望によりTypeScriptで新規開発しています。過去の記録と現在の決定は[決定事項・確認事項](docs/decisions.md)で区別しています。

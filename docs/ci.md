@@ -38,7 +38,7 @@ Node.jsは [.node-version](../.node-version) の24系に揃える。公式Action
 
 CIのGitHubトークンは `contents: read` のみ。デプロイ、マージ、Issue・Projects更新は行わない。本番Supabaseの管理用キーやDrive・Slackの秘密値をこのCIに渡さない。
 
-公開画面のチェックはDB接続なしでも実行できる。B03で追加した`Supabase checks`は独立したUbuntuランナーのDocker上でSupabaseを起動し、空DBへのSQL適用・架空ユーザー作成・Auth/DB/RLS検証・再seedの再現確認を行う。さらにローカル公開設定で本番ビルドし、`test:auth` でログイン・招待・再設定・期限切れ・再送・メール送信失敗・セッション更新・API認可をPC/スマートフォンで検証する。テスト中にローカルメールコンテナを停止して配送失敗を再現し、finallyで復帰する。認証のtrace・スクリーンショット・動画は保存しない。最後に必ずローカルスタックを停止する。
+公開画面のチェックはDB接続なしでも実行できる。B03で追加した`Supabase checks`は独立したUbuntuランナーのDocker上でSupabaseを起動し、空DBへのSQL適用・架空ユーザー作成・Auth/DB/RLS検証・再seedの再現確認を行う。さらにローカル公開設定で本番ビルドし、`test:auth` でログイン・招待・再設定・期限切れ・再送・メール送信失敗・セッション更新・API認可をPC/スマートフォンで検証する。B05では部門・運用の導線、権限回収後の画面、所属未設定、404、キーボード操作も検証する。テスト中にローカルメールコンテナの停止とRESTコンテナの一時停止・停止で、配送失敗・読み込み待ち・障害表示・再試行を再現し、finallyで復帰する。認証のtrace・スクリーンショット・動画は保存しない。最後に必ずローカルスタックを停止する。
 
 Supabase CLIとSDKはnpmのロックファイルで固定する。クラウドのSupabaseプロジェクトや本番秘密値を使わない。ローカル管理用キーはCLIの状態からテストプロセス内へ取得し、CIログや成果物へ出力しない。`Supabase checks`に失敗した場合も`CI result`は失敗する。詳しくは[開発用Supabase](supabase-development.md)を参照。
 

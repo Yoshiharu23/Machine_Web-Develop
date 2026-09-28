@@ -29,10 +29,14 @@ npm run dev
 | `/` | 公開入口、3部門の紹介、会員ログインへの導線 |
 | `/login`、`/auth/recover` | ログイン、再設定・再送 |
 | `/auth/callback`、`/auth/password` | 招待・再設定リンクの確認とパスワード設定 |
-| `/app` | 有効会員のみ。資料は架空サンプル |
+| `/contact` | お問い合わせ。「窓口準備中」で案内 |
+| `/app` | 有効会員のダッシュボードと利用できる部門への導線 |
+| `/app/departments/<slug>` | 所属または担当部門の共通画面（3部門） |
+| `/app/materials`、`/app/events` | 資料・活動情報の掲載準備状況 |
+| `/app/manage` | 運用担当・責任者の担当範囲と管理機能の準備状況 |
 | 存在しないURL | 404とホームへの導線 |
 
-`/app` は現在の会員資格を照合して表示する。未認証・停止・退会時はログイン画面へ誘導する。共通画面の拡充はB05で行う。全ページのnoindexは正式公開前の設定であり、認可はサーバーとDBで行う。
+`/app` は現在の会員資格を照合して表示する。未認証・停止・退会時はログイン画面へ誘導する。B05の共通画面とデザインは[UIガイド](ui.md)を参照。全ページのnoindexは正式公開前の設定であり、認可はサーバーとDBで行う。
 
 ## 設定例
 
@@ -79,8 +83,9 @@ src/app/(public)/page.tsx        公開入口
 src/app/(member)/app/page.tsx    認証必須の会員ホーム
 src/app/layout.tsx              日本語設定・メタデータ・本文スキップ
 src/app/globals.css             共通の色・フォント・基本スタイル
-src/components/                 共通のデモ表示
-src/features/demo/data.ts       型付きの架空データ
+src/components/                 公開・会員の共通レイアウト、状態表示、フォーム部品
+src/features/departments/       3部門の紹介
+src/features/workspace/         所属・担当・役割による画面導線の判定
 tests/e2e/scaffold.spec.ts      起動後の画面・導線テスト
 playwright.config.ts            本番サーバー起動とPC・スマートフォン設定
 ```

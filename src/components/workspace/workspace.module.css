@@ -1,0 +1,48 @@
+.shell { max-width: 1440px; margin: auto; }
+.header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); min-height: 90px; padding: var(--space-4) var(--space-8); border-bottom: 1px solid var(--line); background: var(--surface); }
+.brand { color: var(--green); font-weight: 700; font-size: 1.05rem; text-decoration: none; flex-shrink: 0; }
+.brand span { display: block; font-size: .58rem; letter-spacing: .15em; margin-top: 3px; color: var(--muted); }
+.account { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-4); min-width: 0; }
+.name { font-size: .85rem; overflow-wrap: anywhere; }
+.account button { white-space: nowrap; }
+.workspace { display: grid; grid-template-columns: 228px minmax(0,1fr); min-height: calc(100vh - 160px); }
+.sidebar { padding: var(--space-8) var(--space-4); background: var(--surface); border-right: 1px solid var(--line); }
+.sidebar ul { padding: 0; margin: 0; list-style: none; }
+.sidebar a { display: block; border-radius: var(--radius-md); padding: 10px 12px; text-decoration: none; font-size: .85rem; }
+.sidebar a:hover { background: var(--green-soft); }
+.sidebar a[aria-current] { background: var(--green); color: white; font-weight: 700; }
+.sidebar > p { padding-inline: 12px; }
+.departmentLabel { margin-top: var(--space-8); }
+.help { margin-top: var(--space-8); padding-top: var(--space-4); border-top: 1px solid var(--line); color: var(--muted); }
+.main { min-width: 0; padding: var(--space-8); }
+.intro { margin-bottom: var(--space-8); }
+.intro h1 { font-size: clamp(1.7rem,3vw,2.2rem); letter-spacing: -.04em; margin-bottom: var(--space-3); }
+.intro > p:last-child { color: var(--muted); max-width: 650px; margin: 0; }
+.breadcrumb { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; margin: 0 0 var(--space-6); font-size: .78rem; color: var(--muted); }
+.section { margin-top: var(--space-8); }
+.section h2 { font-size: 1.15rem; }
+.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-4); }
+.card { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-6); background: var(--surface); min-width: 0; }
+.card h3 { font-size: 1.05rem; margin: var(--space-4) 0 var(--space-3); }
+.card p { font-size: .85rem; color: var(--muted); }
+.card a { display: inline-block; color: var(--green); font-weight: 700; font-size: .85rem; padding-block: var(--space-2); }
+.badge { display: inline-block; background: var(--green-soft); color: var(--green); border-radius: 20px; font-size: .72rem; padding: 3px 10px; }
+.unavailable { color: var(--muted); font-size: .78rem; }
+.quickLinks { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.scopeList { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; }
+.footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); border-top: 1px solid var(--line); padding: var(--space-4) var(--space-8); color: var(--muted); font-size: .72rem; }
+@media(max-width: 1100px) { .grid { grid-template-columns: 1fr; } .workspace { grid-template-columns: 205px minmax(0,1fr); } }
+@media(max-width: 700px) {
+  .header { padding: var(--space-4); flex-wrap: wrap; }
+  .brand { font-size: .95rem; }
+  .account { flex: 1 1 100%; justify-content: space-between; }
+  .workspace { grid-template-columns: 1fr; }
+  .sidebar { padding: var(--space-3); border-right: 0; border-bottom: 1px solid var(--line); }
+  .sidebar > p { display: none; }
+  .sidebar ul { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .departmentLabel + ul { margin-top: var(--space-2); }
+  .sidebar a { font-size: .78rem; min-height: 44px; }
+  .help { display: flex; margin-top: var(--space-2); padding-top: var(--space-2); }
+  .main { padding: var(--space-6) var(--space-4); }
+  .footer { padding: var(--space-4); }
+}

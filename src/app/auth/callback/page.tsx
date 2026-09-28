@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/ui/submit-button";
 import { AuthShell } from "@/components/auth-shell";
 import { confirmLink } from "../actions";
 import Link from "next/link";
@@ -11,7 +12,7 @@ export default async function CallbackPage({ searchParams }: { searchParams: Pro
       <p>続けると、このメールアドレスのパスワードを設定できます。</p>
       <input type="hidden" name="token_hash" value={token_hash} />
       <input type="hidden" name="type" value={type} />
-      <button className="button">確認して続ける</button>
+      <SubmitButton>確認して続ける</SubmitButton>
     </form>}
     <Link href="/auth/recover">メールの再送・再設定</Link>
   </AuthShell>;

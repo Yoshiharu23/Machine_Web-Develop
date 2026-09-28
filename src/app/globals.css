@@ -8,6 +8,14 @@
   --accent: #edbb63;
   --accent-soft: #fbf4e3;
   --line: #dbe2db;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 24px; }
@@ -15,6 +23,8 @@ body { margin: 0; background: var(--background); color: var(--ink); font-family:
 a { color: inherit; text-underline-offset: 4px; }
 button, input { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .65; }
 :focus-visible { outline: 3px solid #af5b06; outline-offset: 5px; }
 h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3 { line-height: 1.45; }
@@ -22,6 +32,6 @@ h1, h2, h3 { line-height: 1.45; }
 .skip-link:focus { transform: translateY(0); }
 .container { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
 .eyebrow { margin-bottom: 14px; color: var(--green); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; }
-.button { display: inline-flex; justify-content: center; align-items: center; gap: 24px; min-height: 48px; padding: 12px 22px; background: var(--green); color: white; border-radius: 6px; text-decoration: none; font-size: 0.88rem; font-weight: 700; }
+.button { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-6); min-height: 48px; padding: 12px 22px; background: var(--green); color: white; border: 0; border-radius: var(--radius-md); text-decoration: none; font-size: 0.88rem; font-weight: 700; }
 .button:hover { background: #103b2e; }
 @media (max-width: 600px) { .container { width: calc(100% - 32px); } }

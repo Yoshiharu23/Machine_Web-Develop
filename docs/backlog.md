@@ -1,6 +1,6 @@
 # 開発バックログ
 
-更新日：2026-09-27。開発計画26件と管理事項3件に追加の開発運用改善1件を加え、計30件のIssueへの索引。作業内容・完了条件・依存関係はGitHub Issue、ステータス・優先度・期限は[Projects](https://github.com/users/Yoshiharu23/projects/2)を正本とする。
+更新日：2026-09-27。開発計画26件と管理事項3件に追加の開発運用改善・子課題2件を加え、計31件のIssueへの索引。作業内容・完了条件・依存関係はGitHub Issue、ステータス・優先度・期限は[Projects](https://github.com/users/Yoshiharu23/projects/2)を正本とする。
 
 開発・調整担当はYoshiharu23。日常運用は本人以外の数名。期限はG02で合意後に設定する。優先度はP0＝着手の前提、P1＝初期版、P2＝次段階、P3＝将来候補。
 
@@ -36,6 +36,7 @@
 | B09 | [#9 既存資料の試験移行・会員試用](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/9) | P1 |
 | B10 | [#10 活動・出席の既存フォームへの導線](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/10) | P1 |
 | B11 | [#11 試験提供・運用手順を整える](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/11) | P1 |
+| B05の子課題 | [#37 問い合わせ窓口の方式・連絡先・運用担当を決定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37) | P1 |
 | B22 | [#27 会員招待・所属・利用停止の運用管理画面を実装する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/27) | P1 |
 | B23 | [#28 監査ログとデータの保持・削除方針を実装する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/28) | P1 |
 | B24 | [#29 本番環境・監視・バックアップ復旧を整える](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29) | P1 |

@@ -1,12 +1,22 @@
 // マイグレーションに対応する型。DB変更時は合わせて更新する。
 type Table<Row, Insert> = { Row: Row; Insert: Insert; Update: Partial<Insert>; Relationships: [] };
 type Membership = { member_id: string; department_id: string };
+export type MaterialInsert = {
+  id: string; title: string; description?: string; file_url: string;
+  file_type: "pdf" | "colab" | "youtube" | "other"; academic_year?: number | null;
+  category_id: string; tags?: string[]; managed_department_id?: string | null;
+  created_by: string; updated_by: string; created_at?: string; updated_at?: string;
+  deleted_at?: string | null; deleted_by?: string | null;
+};
 type OperationRole = { member_id: string; role: "operator" | "operations_lead" };
 type MemberInsert = { id: string; display_name: string; status?: "active" | "suspended" | "withdrawn"; created_at?: string };
 
 export type Database = {
   public: {
     Tables: {
+      material_categories: Table<{ id: string; name: string }, { id: string; name: string }>;
+      materials: Table<Required<MaterialInsert>, MaterialInsert>;
+      material_departments: Table<{ material_id: string; department_id: string }, { material_id: string; department_id: string }>;
       departments: Table<{ id: string; name: string }, { id: string; name: string }>;
       members: Table<{ id: string; display_name: string; status: "active" | "suspended" | "withdrawn"; created_at: string }, MemberInsert>;
       department_memberships: Table<Membership, Membership>;

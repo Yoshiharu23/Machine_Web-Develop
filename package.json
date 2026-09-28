@@ -24,6 +24,7 @@
     "db:seed": "node scripts/supabase-local.ts seed",
     "db:env": "node scripts/supabase-local.ts env",
     "db:test": "node --test --test-concurrency=1 tests/integration/*.test.ts",
+    "db:test:rollback": "node scripts/test-material-rollback.ts",
     "access:local": "node scripts/manage-access.ts",
     "test:auth": "playwright test --config playwright.auth.config.ts"
   },

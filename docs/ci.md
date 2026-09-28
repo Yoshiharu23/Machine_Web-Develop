@@ -52,3 +52,5 @@ ruby -e 'require "yaml"; Dir.glob(".github/**/*.{yml,yaml}").each { |path| YAML.
 `node scripts/check-app-scripts.mjs` と上記のnpmコマンドも実行する。初回のブラウザ取得とテストの前提は[開発手順](development.md)を参照する。
 
 GitHubのプラン制約により、CI resultの成功をブランチ保護で強制する設定は未導入。Yoshiharu23がPR上でCI成功を確認してからマージする。
+
+B06では資料の制約・RLS・論理削除/復元をDBテストに含め、`db:test:rollback`で逆DDL・再適用をトランザクション内で検証する。最後にROLLBACKし、前後の資料・会員・ACL・監査のデータ指紋が同じことを確認する。手順は[資料メタデータ・分類](material-metadata.md)。

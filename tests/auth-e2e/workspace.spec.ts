@@ -54,7 +54,8 @@ test("複数所属・運用担当・責任者に合わせて部門と管理の�
     if (management) {
       await nav.getByRole("link", { name: "運用管理", exact: true }).click();
       await expect(page.getByRole("heading", { name: "あなたの運用権限" })).toBeVisible();
-      await expect(page.getByRole("link", { name: /会員管理|資料管理|予定管理/ })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "資料管理へ", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: /会員管理|予定管理/ })).toHaveCount(0);
     }
     if (email === "lead@example.test") {
       await page.goto("/app/departments/app-development");

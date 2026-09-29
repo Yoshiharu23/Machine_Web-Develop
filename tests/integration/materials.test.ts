@@ -18,7 +18,7 @@ async function temporary() {
   const user = await login("lead@example.test");
   const id = randomUUID();
   assert.equal((await admin.from("access_resources").insert({ id, visibility: "members" })).error, null);
-  const row: MaterialInsert = { id, title: "制約検証", file_url: `https://example.test/${id}`, file_type: "other", category_id: "other", created_by: user.id, updated_by: user.id };
+  const row: MaterialInsert = { id, title: "制約検証", file_url: `https://example.test/${id}`, file_type: "other", category_id: "other", created_by: user.id, updated_by: user.id, source_status: "verified" };
   assert.equal((await admin.from("materials").insert(row)).error, null);
   return { row, async clean() { await admin.from("materials").delete().eq("id", id); await admin.from("access_resources").delete().eq("id", id); } };
 }
@@ -91,7 +91,8 @@ test("論理削除でメタデータを隠して復元でき、重複と作成�
   try {
     await admin.from("material_departments").insert({ material_id: fixture.row.id, department_id: "finance" });
     const before = (await admin.from("materials").select("*").eq("id", fixture.row.id).single()).data!;
-    assert.equal((await admin.from("materials").update({ deleted_at: new Date().toISOString(), deleted_by: fixture.row.created_by, updated_by: fixture.row.created_by }).eq("id", fixture.row.id)).error, null);
+    // DBのマイクロ秒精度とPC時計の差に依存せず、作成以後の削除日時を使う。
+    assert.equal((await admin.from("materials").update({ deleted_at: before.created_at, deleted_by: fixture.row.created_by, updated_by: fixture.row.created_by }).eq("id", fixture.row.id)).error, null);
     assert.deepEqual((await member.client.from("materials").select("*").eq("id", fixture.row.id)).data, []);
     assert.deepEqual((await member.client.from("material_departments").select("*").eq("material_id", fixture.row.id)).data, []);
     const hidden = (await admin.from("materials").select("*").eq("id", fixture.row.id).single()).data!;

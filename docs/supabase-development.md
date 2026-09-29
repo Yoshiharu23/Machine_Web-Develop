@@ -37,7 +37,7 @@ npm run dev
 | `http://127.0.0.1:54324` | ローカルのメール確認 |
 | `localhost:54322` | 開発用PostgreSQL |
 
-B04で `/app` を認証必須にし、招待・再設定・セッション更新・会員資格による認可を追加した。会員本人の情報だけを取得する。B05で部門・運用管理の画面導線を追加し、未実装の資料・イベント機能は準備中として案内する。詳細は[認証と権限管理](authentication.md)を参照。ローカルのAuthでログインが成功することと、会員として業務データを取得できることは別の条件として検証する。
+B04で `/app` を認証必須にし、招待・再設定・セッション更新・会員資格による認可を追加した。会員本人の情報だけを取得する。B05で部門・運用管理の画面導線を、B07で[担当資料の管理画面](material-management.md)を追加した。会員向け資料一覧・イベント機能は準備中として案内する。詳細は[認証と権限管理](authentication.md)を参照。ローカルのAuthでログインが成功することと、会員として業務データを取得できることは別の条件として検証する。
 
 Authは`auth.enable_signup=false`で自己登録を拒否する。メールログインに必要な`auth.email.enable_signup`は有効にする。両方をfalseにするとメールログインまで無効になるため、自己登録拒否と既存ユーザーのログインを別々にテストする。
 
@@ -63,6 +63,7 @@ Authは`auth.enable_signup=false`で自己登録を拒否する。メールロ�
 | member_operation_roles | operator / operations_lead。開発者の技術権限は含めない |
 | operator_department_scopes | 運用の担当部門。会員所属・運用役割とは別に照合する |
 | materials | B06の資料メタデータ。閲覧ACLはaccess_resourcesを参照 |
+| material_audit / material_requests | B07の資料操作監査・再送判定。一般利用者には直接アクセスさせない |
 | material_departments / material_categories | 閲覧権限と独立した複数部門分類・カテゴリ辞書 |
 
 全テーブルでRLSを有効化する。departmentsは公開。有効会員は自身の会員・所属・役割・担当範囲を読め、表示名だけ更新できる。B04マイグレーションでaccess_resources・resource_grantsによる閲覧許可とaccess_auditによる権限変更の監査を追加した。現在のDB型は[src/types/database.ts](../src/types/database.ts)で管理し、SQL変更時に更新する。

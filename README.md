@@ -2,7 +2,7 @@
 
 マシンエコノミクスのサークルWebアプリです。会員向けに資料・活動情報・メンバー情報をまとめ、外部向けにサークルや部門の活動を紹介します。
 
-**更新日：2026-09-28。B06までマージ済み。B07を開発中で、Google Drive接続は管理者への確認待ちです。**
+**更新日：2026-09-28。B06に続き、B07の資料管理画面・更新基盤を実装しました。Google Drive接続は管理者への確認待ちで、B07全体は未完了です。**
 
 ## 開発体制
 
@@ -26,7 +26,7 @@ vetagevleのリポジトリWrite権限は確認済みです。Projects権限・�
 | B04：認証・認可 | 招待制ログイン、再設定、ログアウト、会員資格・所属・運用役割に基づく認可とRLSを実装済み |
 | B05：共通画面 | 公開入口、会員ホーム、3部門、権限に応じた運用管理の導線を実装済み |
 | B06：資料データ | メタデータ・分類・閲覧ACL・入力制約・論理削除と切り戻し検証を実装済み |
-| [B07 / #7](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/7)：資料更新 | 資料管理画面・更新処理を作業中。未マージ。Drive接続は保留 |
+| [B07 / #7](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/7)：資料更新 | 担当資料の登録・編集・非表示・復元、監査・同時更新対策を実装。新規資料は接続確認待ち。Drive接続は保留 |
 | B08以降 | 会員向けの資料一覧・検索・閲覧、移行、会員管理、活動機能などは後続課題 |
 | 問い合わせ | 「窓口準備中」。具体的な方式・連絡先は[#37](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37)で決定 |
 | 共有検証・本番環境 | 未構築。所有者・費用は[G03 / #23](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23)、環境整備は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)で管理 |
@@ -89,6 +89,7 @@ npm run test:auth
 | [開発環境と検証](docs/development.md) | 初回起動、設定例、テスト、本番ビルド、コード配置 |
 | [開発用Supabase](docs/supabase-development.md) | Docker、DB初期化、架空ユーザー、Auth・DB接続、リセット・停止 |
 | [共通画面・デザイン](docs/ui.md) | ページ構成、権限に応じた導線、状態表示、色・余白・共通部品 |
+| [資料管理（Drive接続前）](docs/material-management.md) | 操作画面、担当・閲覧権限、確認待ち、監査、再試行、残るDrive対応 |
 | [資料メタデータ・分類](docs/material-metadata.md) | DB定義、分類と権限の分離、入力制約、論理削除、切り戻し検証 |
 | [認証・認可の実装と検証](docs/authentication.md) | 招待・再設定、RLS、開発者専用の権限付与・回収、テスト |
 | [運用権限・開発権限](docs/access-control.md) | 2名開発と複数名運用の役割・操作範囲 |

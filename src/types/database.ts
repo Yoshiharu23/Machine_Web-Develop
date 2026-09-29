@@ -7,6 +7,7 @@ export type MaterialInsert = {
   category_id: string; tags?: string[]; managed_department_id?: string | null;
   created_by: string; updated_by: string; created_at?: string; updated_at?: string;
   deleted_at?: string | null; deleted_by?: string | null;
+  revision?: number; source_status?: "pending" | "verified";
 };
 type OperationRole = { member_id: string; role: "operator" | "operations_lead" };
 type MemberInsert = { id: string; display_name: string; status?: "active" | "suspended" | "withdrawn"; created_at?: string };
@@ -14,6 +15,8 @@ type MemberInsert = { id: string; display_name: string; status?: "active" | "sus
 export type Database = {
   public: {
     Tables: {
+      material_audit: Table<{ id: string; occurred_at: string; actor_id: string; material_id: string; request_id: string; action: string; outcome: string; code: string; reason: string; before_revision: number | null; after_revision: number | null }, never>;
+      material_requests: Table<{ actor_id: string; request_id: string; material_id: string; fingerprint: string; result: unknown; created_at: string }, never>;
       material_categories: Table<{ id: string; name: string }, { id: string; name: string }>;
       materials: Table<Required<MaterialInsert>, MaterialInsert>;
       material_departments: Table<{ material_id: string; department_id: string }, { material_id: string; department_id: string }>;
@@ -28,6 +31,8 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      list_managed_materials: { Args: { page_number?: number; target_id?: string }; Returns: unknown };
+      mutate_material: { Args: { request_id: string; target_id: string; operation: string; expected_revision: number; metadata: unknown; visibility: string; reason: string }; Returns: unknown };
       can_operate_department: { Args: { department: string }; Returns: boolean };
       configure_member: { Args: { member_id: string; display_name: string; member_status: string; departments: string[]; operation_role: string | null; scopes: string[]; reason: string }; Returns: undefined };
     };

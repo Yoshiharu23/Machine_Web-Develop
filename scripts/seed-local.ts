@@ -46,7 +46,7 @@ export async function seedLocal() {
   for (const fixture of materialFixtures) {
     const acl = await admin.from("access_resources").upsert({ id: fixture.id, visibility: fixture.visibility, department_id: fixture.accessDepartment });
     if (acl.error) throw new Error("架空資料のACL初期化に失敗しました。");
-    const material = await admin.from("materials").upsert({ id: fixture.id, title: fixture.title, description: "B06の検証専用。実在する資料ではありません。", file_url: fixture.url, file_type: fixture.type, academic_year: fixture.year, category_id: fixture.category, tags: [...fixture.tags], managed_department_id: fixture.managedDepartment, created_by: author, updated_by: author, deleted_at: null, deleted_by: null });
+    const material = await admin.from("materials").upsert({ id: fixture.id, title: fixture.title, description: "B06の検証専用。実在する資料ではありません。", file_url: fixture.url, file_type: fixture.type, academic_year: fixture.year, category_id: fixture.category, tags: [...fixture.tags], managed_department_id: fixture.managedDepartment, created_by: author, updated_by: author, deleted_at: null, deleted_by: null, source_status: "verified", revision: 1 });
     if (material.error) throw new Error("架空資料の初期化に失敗しました。");
     const cleared = await admin.from("material_departments").delete().eq("material_id", fixture.id);
     const grants = await admin.from("resource_grants").delete().eq("resource_id", fixture.id);

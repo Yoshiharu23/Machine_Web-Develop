@@ -31,6 +31,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      search_materials: { Args: { keyword?: string; department_filter?: string; year_filter?: string; category_filter?: string; tag_filter?: string; sort_order?: string; page_number?: number }; Returns: unknown };
       list_managed_materials: { Args: { page_number?: number; target_id?: string }; Returns: unknown };
       mutate_material: { Args: { request_id: string; target_id: string; operation: string; expected_revision: number; metadata: unknown; visibility: string; reason: string }; Returns: unknown };
       can_operate_department: { Args: { department: string }; Returns: boolean };

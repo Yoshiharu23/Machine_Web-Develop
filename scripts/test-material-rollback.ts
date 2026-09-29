@@ -8,8 +8,11 @@ const migration = readFileSync("supabase/migrations/20260928000000_material_meta
 const rollback = readFileSync("supabase/rollbacks/20260928000000_material_metadata.sql", "utf8");
 const managementMigration = readFileSync("supabase/migrations/20260928010000_material_management.sql", "utf8");
 const managementRollback = readFileSync("supabase/rollbacks/20260928010000_material_management.sql", "utf8");
+const libraryMigration = readFileSync("supabase/migrations/20260929000000_material_library.sql", "utf8");
+const libraryRollback = readFileSync("supabase/rollbacks/20260929000000_material_library.sql", "utf8");
 const sql = `begin;
 set local lock_timeout = '5s';
+${libraryRollback}
 ${managementRollback}
 ${rollback}
 do $$ begin
@@ -20,6 +23,7 @@ do $$ begin
 end $$;
 ${migration}
 ${managementMigration}
+${libraryMigration}
 do $$ begin
   if (select count(*) from public.material_categories) <> 5
     or not (select relrowsecurity from pg_class where oid = 'public.materials'::regclass) then
@@ -39,7 +43,7 @@ try {
   const before = run(fingerprint);
   run(sql);
   if (run(fingerprint) !== before) throw new Error("Rollback changed existing data");
-  console.log("B06/B07 rollback/reapply verified inside a rolled-back local transaction; fixtures preserved.");
+  console.log("B06/B07/B08 rollback/reapply verified inside a rolled-back local transaction; fixtures preserved.");
 } catch {
-  throw new Error("B06/B07のローカル切り戻し検証に失敗しました。接続終了時にトランザクションは取り消されます。");
+  throw new Error("B06/B07/B08のローカル切り戻し検証に失敗しました。接続終了時にトランザクションは取り消されます。");
 }

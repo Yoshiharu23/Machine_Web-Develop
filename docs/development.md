@@ -32,7 +32,8 @@ npm run dev
 | `/contact` | お問い合わせ。「窓口準備中」で案内 |
 | `/app` | 有効会員のダッシュボードと利用できる部門への導線 |
 | `/app/departments/<slug>` | 所属または担当部門の共通画面（3部門） |
-| `/app/materials`、`/app/events` | 資料・活動情報の掲載準備状況 |
+| `/app/materials`、`/app/materials/<id>` | [資料ライブラリ](material-library.md)の検索・詳細・閲覧導線 |
+| `/app/events` | 活動情報の掲載準備状況 |
 | `/app/manage` | 運用担当・責任者の担当範囲と資料管理への導線 |
 | `/app/manage/materials`とその配下 | 資料管理一覧・登録・編集・非表示・復元。詳細は[資料管理](material-management.md) |
 | 存在しないURL | 404とホームへの導線 |

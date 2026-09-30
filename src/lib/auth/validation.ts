@@ -2,9 +2,21 @@ export function validEmail(value: string) {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-export function callbackOrigin(origin: string | null) {
-  // 開発環境のみ。任意のHost/next/redirect_toをメールや遷移先に使わない。
-  const allowed = ["http://localhost:3000", "http://127.0.0.1:3000", "http://127.0.0.1:3100"];
+export function stagingOrigin(value: string | undefined) {
+  if (!value) throw new Error("Staging origin is required");
+  let url: URL;
+  try { url = new URL(value); } catch { throw new Error("Invalid staging origin"); }
+  if (url.protocol !== "https:" || url.port || url.username || url.password || url.origin !== value
+    || !url.hostname.includes(".") || /[\s*]/.test(value) || ["localhost", "127.0.0.1"].includes(url.hostname)) throw new Error("Invalid staging origin");
+  return url.origin;
+}
+
+export function callbackOrigin(origin: string | null, config = {
+  environment: process.env.NEXT_PUBLIC_APP_ENV ?? "local", appOrigin: process.env.APP_ORIGIN,
+}) {
+  // 任意のHost・Preview URL・ワイルドカードを認証の戻り先に使わない。
+  const allowed = config.environment === "local" ? ["http://localhost:3000", "http://127.0.0.1:3000", "http://127.0.0.1:3100"]
+    : config.environment === "staging" ? [stagingOrigin(config.appOrigin)] : [];
   if (!origin || !allowed.includes(origin)) throw new Error("Invalid origin");
   return origin;
 }

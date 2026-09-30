@@ -1,7 +1,17 @@
 name: 開発・運用タスク
 description: 作業の目的と完了条件を記録する
-title: "[Task] "
+title: "[親ID-連番] 作業対象と完了内容"
 body:
+  - type: markdown
+    attributes:
+      value: "子課題は `[B24-01] 共有検証DBと検証用アプリを準備する`、孫課題は `[B05-01-01] …` の形式。親Issueの既存番号を確認し、GitHubの親子関係も設定してください。独立課題はB/Gの未使用IDを使用します。"
+  - type: input
+    id: parent
+    attributes:
+      label: 親課題
+      placeholder: "#29 (B24)。独立課題の場合は「なし」"
+    validations:
+      required: true
   - type: textarea
     id: purpose
     attributes:
@@ -26,7 +36,8 @@ body:
     attributes:
       label: 管理項目
       value: |
-        - 開発担当：Yoshiharu23
+        - 開発担当：Yoshiharu23 / vetagevle / GOAT-masaから主担当1名
+        - レビュー担当：作成者以外の開発者1名
         - 運用確認担当：必要時に指定
         - Projectsへ追加し、Status / Priority / Due date / Deadline statusを設定
         - 期限が未合意の場合はDeadline statusをUnsetにする

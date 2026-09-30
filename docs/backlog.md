@@ -75,3 +75,12 @@
 B15の素材収集や文案作成は初期版と並行できる。公開情報の編集・承認はB25、note連携はB16が担当する。B18〜B20は採用判断を経て進める将来候補で、初期版の必須機能にはしない。
 
 権限は[権限管理](access-control.md)、状態と期限は[Projects運用](project-management.md)、段階の完了は[マイルストーン](milestones.md)に従う。運用者の受け入れ担当と検証結果をIssueに残し、必要なPRのマージ後にIssueとProjectsを完了へ更新する。議事録の旧実装報告を新規実装の完了証拠として扱わない。
+
+## 追加管理・子課題
+
+- [G04 / #40：開発者の参加準備](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/40)
+- [G04-01 / #49：GOAT-masaの開発開始準備](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/49)
+- [B24-01 / #48：共有検証DBと検証用アプリ](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)
+- [B05-01 / #37：問い合わせ窓口](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37)。実装の孫課題はB05-01-01〜04（#44〜#47）。
+
+子課題の採番方法は[Issue命名規則](project-management.md#子課題の命名規則)を参照。進捗・期限はProjectsを正本とする。

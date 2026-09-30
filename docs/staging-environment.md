@@ -1,0 +1,70 @@
+# 共有検証環境
+
+更新日：2026-09-30。親は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)、実作業は[B24-01 / #48](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)。ユーザーは共有検証環境の先行準備と無料枠のみの利用を指定した。
+
+## 構成と現在の状態
+
+| 対象 | 設定・状態 |
+| --- | --- |
+| 管理・配備 | Yoshiharu23。開発者はvetagevle・GOAT-masaを含む3名。各自で実装し、共有環境で結合確認する |
+| DB / Auth | Supabase Freeの独立プロジェクト `machine-web-staging` を東京（ap-northeast-1）に作成済み |
+| Supabase組織 | `Machine Web 検証` をFreeで作成済み（2026-09-30）。既存の別プロジェクトは使用しない |
+| アプリ | Render Free Web Serviceを使用する配置設定を用意。サービスは未作成。Renderのアカウント・プラグイン接続待ち |
+| 費用 | 無料枠のみ。有料への変更・追加課金・決済方法の登録は行わない。無料枠で利用不可なら停止して状況を記録する |
+| データ | 架空資料と本人別・役割別の検証アカウント。本番データをコピーしない |
+| 進捗 | 接続先の分離・配置前チェック・配置設定を実装済み。DBへの5件のSQL適用と13テーブルのRLS有効化を確認済み。公開URL・実ログイン検証は未完了 |
+
+Next.jsのNode.jsサーバー機能を利用する。[render.yaml](../render.yaml)はFreeを明示し、自動デプロイを無効にする。Yoshiharu23が対象コミットのCI成功とDB適用結果を確認して手動配備する。PRごとのプレビューから同じ共有DBへ自動接続しない。
+
+Render Freeは15分アクセスがないと休止し、次回アクセス時の起動に時間がかかる。無料時間・転送・ビルド枠を使い切った場合の停止を許容し、常時稼働させるための定期アクセスは作らない。DBはSupabaseへ置き、アプリの一時ディスクには永続データを保存しない。[Render無料枠](https://render.com/docs/free)、[Next.js配置](https://render.com/docs/deploy-nextjs-app)。Vercel Hobbyは非公開リポジトリのコミット作者とアカウント所有者に制約があるため、今回の複数人開発では第一候補から変更した。[Vercelの共同開発制約](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)。
+
+## 初回構築の記録（2026-09-30）
+
+- 管理画面：[machine-web-staging](https://supabase.com/dashboard/project/afyqdlzryonojsrsriek)。project ref：`afyqdlzryonojsrsriek`。組織：Machine Web 検証。作成前に月額0ドルを確認した。
+- 適用元：`main`の`f654645`。既存の5件をSupabase MCPから順に適用し、適用成功を確認後、今回の5行の履歴だけを元のバージョンへ合わせた。既存SQLファイルは変更していない。以降の適用はCLIの`migration list`と`db push --dry-run`で履歴を照合する。
+- 適用済み：`20260926000000`、`20260926010000`、`20260928000000`、`20260928010000`、`20260929000000`。部門マスター3件も投入済み。
+- SQL確認：publicの13テーブルすべてでRLS有効。anonからは部門3件を取得し、会員・資料・分類は0件。現状は架空会員・資料をまだ投入していないため、データがある状態での認可確認は別途必要。
+- RPC権限：anonは全5 RPCの実行不可。`configure_member`はauthenticatedも実行不可。資料管理RPCは内部で現在の会員資格・担当・ACLを確認する既存実装を適用している。
+- Auth：自己登録を無効化、匿名ログイン無効・メール確認有効を確認。最小パスワード長12を保存。Site URL・callback・メールテンプレートは配置URL確定後に設定する。
+- Supabase管理画面に障害案内とUnhealthy表示があるため、DB SQLの成功だけでAuth/APIの正常稼働とは判定しない。アプリ配置時に再確認する。
+
+Advisorの確認結果：セキュリティERRORは0。資料管理の2つのSECURITY DEFINER RPCがWARN（認証済みユーザーから実行可能）となるため、内部認可を含めて実ログインで検証する。[警告の説明](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)。監査・送信記録の3テーブルは全件拒否を意図してポリシーを設けていないINFO。[説明](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)。性能INFOは外部キー索引不足7件と未使用索引4件。小規模な空DBの初回検証で直ちに索引を削除せず、B21/B23で実データ量と実行計画を見て判断する。[外部キー索引](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys)、[未使用索引](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index)。
+
+## DB作成・初期設定
+
+1. `Machine Web 検証`組織でFreeの `machine-web-staging` を作成する。リージョンは日本に近い利用可能な地域を選ぶ。DBパスワードは所有者の秘密値保管先で管理する。
+2. project ref・Freeプラン・対象が空の検証DBであることを確認する。組織名だけで接続先を判断しない。
+3. CIが成功した`main`のマイグレーションを順に適用する。CLIを使う場合は、この環境用の作業コピーで `supabase link --project-ref <検証ref>` → `supabase migration list --linked` → `supabase db push --linked --dry-run` で対象と差分を確認してから `supabase db push --linked` を実行する。認証情報を引数・Issue・ログへ書かない。
+4. `supabase/seed.sql`は部門マスターのみ。初回に対象を確認して適用する。`db:reset`・`db:seed`・`db:test`・`test:auth`・`access:local`は共有環境では実行しない。
+5. Authはメール認証を有効にし、一般の自己登録と匿名登録を無効にする。最小パスワード長12、Site URLを固定の検証アプリOrigin、Redirect URLsをその `/auth/callback` のみに設定する。ローカル用`config.toml`がクラウドへ自動反映されたとは扱わない。
+6. 招待・再設定テンプレートを `supabase/templates/` に合わせる。標準メール送信の宛先・送信量制限を管理画面で確認する。無料枠のメール制限で送れない場合は、メール受け入れ検証を未完了として記録し、有料SMTPへ勝手に変更しない。
+7. 各開発者の独立したテストアカウントを作り、一般会員・担当運用者・停止ユーザーを使い分ける。初期の管理設定は所有者だけが行う。本人・対象UUID・操作理由・日時を記録し、管理キーをアプリや他の開発者へ共有しない。既存RPCの固定actorは本人識別の証拠にならないため、B23で別途改善する。
+
+## アプリの設定と配備
+
+[.env.staging.example](../.env.staging.example)に必要な変数名を定義している。実値は配置先に設定し、リポジトリへコミットしない。アプリに必要なのは公開キーと公開URLで、service_role・DBパスワード・管理APIトークンは不要。
+
+| 変数 | 意味 |
+| --- | --- |
+| `NEXT_PUBLIC_APP_ENV` | `staging`。未指定時はlocal専用で、クラウド接続を許可しない |
+| `NEXT_PUBLIC_SUPABASE_PROJECT_REF` | 専用の20文字project ref |
+| `NEXT_PUBLIC_SUPABASE_URL` | 上記refと完全一致する `https://<ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 同プロジェクトのpublishable / anonキー。管理キーは拒否 |
+| `APP_ORIGIN` | 固定のHTTPS Origin。パス・末尾スラッシュ・ワイルドカードは禁止 |
+
+1. Renderで対象リポジトリだけを接続し、[render.yaml](../render.yaml)からFree Web Serviceを作る。別サービス・有料DB・ディスク・Cronは作らない。
+2. 固定の `onrender.com` URLを確認して環境変数を入力する。ビルド前と起動前に `npm run check:staging` が設定を検証する。これは形式の検査であり、接続成功の証明ではない。
+3. ビルドは `npm ci --include=dev && npm run check:staging && npm run build`、起動はRenderの`PORT`へバインドする。Node.js 24を使用する。
+4. `NEXT_PUBLIC_*`はビルド時に固定されるため、値を変えたら再ビルドする。別DB向けのビルド成果物を流用しない。`NODE_ENV=staging`は使わず、`NODE_ENV=production`で動かす。
+5. 外部から公開入口・ログイン画面・未ログインの会員ページ拒否を確認する。noindexヘッダーは検索エンジン向けで、アクセス制御の代わりではない。
+
+## 受け入れと復旧
+
+- 3名が別アカウントでログインし、本人の情報だけが表示されることを確認する。
+- 許可済み資料の検索・詳細・操作、所属外・機密・停止・権限回収の拒否を確認する。Drive実接続が未完了なら外部ファイルの最終確認はB07に残す。
+- 招待・再設定メールが使える場合は、固定callback・トークン消費・再利用拒否も確認する。アカウント作成メールは承認した宛先だけへ送る。
+- 配備コミット・マイグレーション一覧・確認日・公開URL・未確認項目を#48へ記録する。成功を確認するまでDoneへ移さない。
+- 共有DBは3名の操作確認中にresetしない。SQL変更はバックアップと互換性を確認し、必要なら修正マイグレーションで戻す。アプリは前の検証済みコミットへ戻し、DBとの互換性を確認する。
+- 無料枠停止・障害時は#48へ状況を記録し、復旧後に再確認する。本番用の可用性・バックアップ保証はこの環境の完了条件に含めない。
+
+参考：[Supabaseの環境分離とマイグレーション](https://supabase.com/docs/guides/deployment/managing-environments)。

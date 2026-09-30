@@ -2,19 +2,20 @@
 
 マシンエコノミクスのサークルWebアプリです。会員向けに資料・活動情報・メンバー情報をまとめ、外部向けにサークルや部門の活動を紹介します。
 
-**更新日：2026-09-29。B07の資料管理部分はマージ済み。B08の一覧・複合検索・閲覧導線を追加しました。Drive実接続はvetagevleが担当し、管理者への確認待ちです。**
+**更新日：2026-09-30。B07の資料管理部分はマージ済み。B08の一覧・複合検索・閲覧導線を追加しました。Drive実接続はvetagevleが担当し、管理者への確認待ちです。**
 
 ## 開発体制
 
 | 担当 | 役割 |
 | --- | --- |
 | Yoshiharu23 | 開発・技術責任者。実装、レビュー、マージ、リリース、インフラ権限管理 |
-| vetagevle | 開発者。担当Issueの実装、検証、PR作成、レビュー |
+| vetagevle | 開発者。B07のDrive連携、検証、PR作成、レビュー |
+| GOAT-masa | 開発者。担当Issueの実装、検証、PR作成、レビュー。初回担当は調整中 |
 | 運用責任者・運用担当者 | Yoshiharu23以外の数名を想定。氏名・担当範囲は[G01 / #21](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/21)で確定 |
 
-両開発者は`main`から`feature/<作業内容>`を作り、Issueごとに主担当を決めます。原則としてもう一方がPRをレビューし、CI成功後にYoshiharu23がマージします。開発権限とアプリの運用権限は別です。[権限方針](docs/access-control.md)・[開発手順](CONTRIBUTING.md)を参照してください。
+各開発者は`main`から`feature/<作業内容>`を作り、Issueごとに主担当を決めます。原則として作成者以外の開発者1名がPRをレビューし、CI成功後にYoshiharu23がマージします。開発権限とアプリの運用権限は別です。[権限方針](docs/access-control.md)・[開発手順](CONTRIBUTING.md)を参照してください。
 
-vetagevleのリポジトリWrite権限は確認済みです。Projects権限・初回セットアップ・最初の担当Issueの確認は[#40](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/40)で追跡します。
+vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projects権限・初回セットアップ・最初の担当Issueの確認は[#40](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/40)で追跡します。
 
 ## 実装状況
 
@@ -30,7 +31,7 @@ vetagevleのリポジトリWrite権限は確認済みです。Projects権限・�
 | [B08 / #8](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/8)：資料ライブラリ | 部門・年度・カテゴリ・タグ・日本語検索、並び替え、ページ分割、詳細、資料を開く際の再認可を追加。Drive実環境の閲覧確認は接続後 |
 | B09以降 | 既存資料の移行、会員管理、活動機能などは後続課題 |
 | 問い合わせ | 「窓口準備中」。具体的な方式・連絡先は[#37](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37)で決定 |
-| 共有検証・本番環境 | 未構築。所有者・費用は[G03 / #23](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23)、環境整備は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)で管理 |
+| 共有検証・本番環境 | Supabase Freeの検証DBは作成・SQL適用済み。Renderの接続・アプリ配置と実ログイン検証は準備中。本番は未構築。所有者・費用は[G03 / #23](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23)、環境整備は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)で管理 |
 
 DriveはサークルのGoogle Workspace共有ドライブを使う方針です。管理者への問い合わせが必要なため接続を後回しにしており、実際の接続・アップロード・共有権限の検証は未完了です。
 
@@ -59,11 +60,11 @@ npm run dev
 
 公開ページだけを確認する場合は、`npm ci` → `npm run dev`で起動できます。ログインと会員機能にはDBが必要です。
 
-## 2名でのDB開発
+## 複数人でのDB開発
 
 各自のローカルDBで開発し、構造の変更を`supabase/migrations/`、架空データの投入手順をseedで共有します。適用済みSQLを書き換えず、新しいマイグレーションを追加します。同じテーブル・RLSを変更する場合はIssueで分担とマージ順を決めます。
 
-DBのデータファイル、`.env.local`、管理用キー、テスト用パスワードは共有・コミットしません。同じPCの複数worktreeはDBを自動で分離しないため、現行設定では初期化やDBテストを同時実行しません。共有の検証環境を用意した後の操作確認と、DBを初期化する自動テストは分けます。詳細は[2名でのDB開発](docs/supabase-development.md#2名でのdb開発)を参照してください。
+DBのデータファイル、`.env.local`、管理用キー、テスト用パスワードは共有・コミットしません。同じPCの複数worktreeはDBを自動で分離しないため、現行設定では初期化やDBテストを同時実行しません。共有の検証環境を用意した後の操作確認と、DBを初期化する自動テストは分けます。詳細は[複数人でのDB開発](docs/supabase-development.md#複数人でのdb開発)を参照してください。
 
 ## 検証
 
@@ -94,7 +95,7 @@ npm run test:auth
 | [資料管理（Drive接続前）](docs/material-management.md) | 操作画面、担当・閲覧権限、確認待ち、監査、再試行、残るDrive対応 |
 | [資料メタデータ・分類](docs/material-metadata.md) | DB定義、分類と権限の分離、入力制約、論理削除、切り戻し検証 |
 | [認証・認可の実装と検証](docs/authentication.md) | 招待・再設定、RLS、開発者専用の権限付与・回収、テスト |
-| [運用権限・開発権限](docs/access-control.md) | 2名開発と複数名運用の役割・操作範囲 |
+| [運用権限・開発権限](docs/access-control.md) | 3名開発と複数名運用の役割・操作範囲 |
 | [Issue・Projects管理](docs/project-management.md) | ステータス、期限、担当、完了の判断 |
 | [マイルストーン](docs/milestones.md) | M0〜M5の到達目標と対象Issue |
 | [CI](docs/ci.md) | GitHub Actionsの検証内容と実行方法 |
@@ -109,3 +110,5 @@ npm run test:auth
 ## 計画の出典
 
 計画は「アプリ開発議事録 (1).pdf」（2025-12-06〜2026-04-12、全40ページ）を参考に整理しました。議事録にある実装済み報告と初回確認時のリポジトリ内容が異なっていたため、ユーザーの希望によりTypeScriptで新規開発しています。過去の記録と現在の決定は[決定事項・確認事項](docs/decisions.md)で区別しています。
+
+共有検証の構成・配置手順は[共有検証環境](docs/staging-environment.md)、子課題の命名は[Issue命名規則](docs/project-management.md#子課題の命名規則)を参照してください。

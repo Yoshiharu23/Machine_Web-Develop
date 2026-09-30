@@ -1,6 +1,6 @@
 # 開発の進め方
 
-開発者はYoshiharu23とvetagevleの2名です。日常運用はYoshiharu23以外の数名が担当します。[権限管理](docs/access-control.md) と [Projects運用](docs/project-management.md) に従います。
+開発者はYoshiharu23・vetagevle・GOAT-masaの3名です。日常運用はYoshiharu23以外の数名が担当します。[権限管理](docs/access-control.md) と [Projects運用](docs/project-management.md) に従います。
 
 ## 作業の流れ
 
@@ -40,4 +40,4 @@ package-lock.jsonと `typecheck` / `lint` / `test:ci` / `build` のnpm scriptを
 
 [開発環境](docs/development.md)と[ローカルDB手順](docs/supabase-development.md)に従い、各自のPCにNode.js 24系・npm 11系・Docker互換環境を用意する。`npm ci`、`npm run db:start`、`npm run db:reset`、`npm run db:env`で自分の環境を構築し、`npm run db:test`で確認する。秘密値や既存DBのコピーは受け渡さない。
 
-最初の担当Issueを決めてAssigneeを設定する。既存Issueの担当・期限は参加だけを理由に一括変更しない。Projectsを編集できない場合はYoshiharu23が権限を確認する。マイグレーションの競合調整と環境の使い分けは[2名でのDB開発](docs/supabase-development.md#2名でのdb開発)を参照する。
+最初の担当Issueを決めてAssigneeを設定する。既存Issueの担当・期限は参加だけを理由に一括変更しない。Projectsを編集できない場合はYoshiharu23が権限を確認する。マイグレーションの競合調整と環境の使い分けは[複数人でのDB開発](docs/supabase-development.md#複数人でのdb開発)を参照する。

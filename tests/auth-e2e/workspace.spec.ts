@@ -28,8 +28,9 @@ test("共通導線、所属部門、資料・イベントの空状態と権限�
   await expect(navigation.getByRole("link", { name: "ファイナンス", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("navigation", { name: "パンくずリスト" })).toBeVisible();
   await navigation.getByRole("link", { name: "資料ライブラリ", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "資料ライブラリを準備しています" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /登録|アップロード|検索/ })).toHaveCount(0);
+  await expect(page.getByRole("form", { name: "資料の検索条件" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("閲覧できる資料：3件");
+  await expect(page.getByRole("link", { name: /登録|アップロード/ })).toHaveCount(0);
   await navigation.getByRole("link", { name: "活動・イベント", exact: true }).click();
   await expect(page.getByRole("heading", { name: "活動予定の掲載を準備しています" })).toBeVisible();
   for (const route of ["/app/departments/ai-data", "/app/manage"]) {

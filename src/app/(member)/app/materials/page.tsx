@@ -13,11 +13,11 @@ export const dynamic = "force-dynamic";
 function Filters({ filters }: { filters: LibraryFilters }) {
   return <form action="/app/materials" method="get" className={styles.filters} aria-label="資料の検索条件">
     <label className={styles.keyword}>キーワード<input name="q" maxLength={100} defaultValue={filters.q} placeholder="タイトル・説明・タグから検索" /></label>
-    <label>部門<select name="department" defaultValue={filters.department}><option value="">すべての部門</option><option value="common">全部門共通</option>{departments.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</select></label>
+    <label><span id="library-department-label">部門</span><select name="department" aria-labelledby="library-department-label" defaultValue={filters.department}><option value="">すべての部門</option><option value="common">全部門共通</option>{departments.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</select></label>
     <label>年度<input name="year" maxLength={4} defaultValue={filters.year === "none" ? "なし" : filters.year} placeholder="例：2026、なし（空欄はすべて）" /></label>
-    <label>カテゴリ<select name="category" defaultValue={filters.category}><option value="">すべてのカテゴリ</option>{materialCategories.map((id) => <option key={id} value={id}>{categoryLabels[id]}</option>)}</select></label>
+    <label><span id="library-category-label">カテゴリ</span><select name="category" aria-labelledby="library-category-label" defaultValue={filters.category}><option value="">すべてのカテゴリ</option>{materialCategories.map((id) => <option key={id} value={id}>{categoryLabels[id]}</option>)}</select></label>
     <label>タグ<input name="tag" maxLength={40} defaultValue={filters.tag} placeholder="タグ名と完全一致" /></label>
-    <label>並び順<select name="sort" defaultValue={filters.sort}><option value="newest">新着順</option><option value="oldest">古い順</option></select></label>
+    <label><span id="library-sort-label">並び順</span><select name="sort" aria-labelledby="library-sort-label" defaultValue={filters.sort}><option value="newest">新着順</option><option value="oldest">古い順</option></select></label>
     <div className={styles.actions}><button className="button">検索する</button><Link href="/app/materials" prefetch={false}>条件をクリア</Link></div>
   </form>;
 }

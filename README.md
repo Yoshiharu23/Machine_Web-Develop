@@ -46,7 +46,19 @@ DriveはサークルのGoogle Workspace共有ドライブを使う方針です�
 
 ## 初回セットアップ
 
-各開発者が自分のPCにリポジトリをcloneし、そのルートで実行します。会員機能の開発にはDocker互換環境が必要です。Docker DesktopまたはColimaの準備は[開発用Supabase](docs/supabase-development.md)に従ってください。
+各開発者が自分のPCにリポジトリをcloneし、そのルートで実行します。先に `node --version` が `v24.x`、`npm --version` が `11.x` であることを確認してください。`.node-version`を置くだけではNode.jsは自動で切り替わりません。
+
+会員機能の開発にはDocker互換環境が必要です。Docker Desktopを使う場合はアプリを起動して `docker info` が成功することを確認します。Colimaを使う場合は、[導入手順](docs/supabase-development.md#初回セットアップ)の準備後、**同じターミナル**で次を実行します。このMacは `machine-web` プロファイルを使用しています。
+
+```bash
+# 停止中の場合に起動する
+colima start --profile machine-web --activate=false --cpus 2 --memory 4 --disk 30 --vm-type vz
+# 新しいターミナルでは毎回設定する
+export DOCKER_HOST="unix://$HOME/.colima/machine-web/docker.sock"
+docker info
+```
+
+Dockerの確認が成功してから、リポジトリのルートで実行します。途中でエラーが出た場合はそこで止まり、原因を解消してから次へ進んでください。
 
 ```bash
 npm ci
@@ -59,6 +71,21 @@ npm run dev
 `http://localhost:3000`でアプリを開きます。`db:reset`は自分のローカルDBを削除・再作成するため、初回以外は必要な手元データを保全してください。`db:env`はローカル接続用の`.env.local`を生成します。架空アカウントとパスワードの確認方法は[DB開発手順](docs/supabase-development.md)に記載しています。
 
 公開ページだけを確認する場合は、`npm ci` → `npm run dev`で起動できます。ログインと会員機能にはDBが必要です。
+
+## 2回目以降の起動
+
+Node.js 24系へ切り替え、Dockerを起動します。Colimaを使う場合は上記の `DOCKER_HOST` を新しいターミナルでも設定します。その後、リポジトリのルートで実行します。
+
+```bash
+npm run db:start
+npm run dev
+```
+
+`Ready` と `Local: http://localhost:3000` が表示されたら、[http://localhost:3000](http://localhost:3000)を開きます。`npm run dev`を動かすターミナルは開いたままにしてください。`Ctrl+C`やターミナル終了でサーバーは停止します。通常の再起動に `db:reset` は不要です。
+
+- **HTTPSで開けない**：現在はHTTPで起動します。`https://localhost:3000`ではなく `http://localhost:3000`を使用します。
+- **Dockerへ接続できない**：Colima利用時は `DOCKER_HOST` を設定した同じターミナルで `docker info` を確認します。`/var/run/docker.sock` が見つからない場合は接続先が異なります。
+- **3000番ポートに接続できない**：`npm run dev`の起動ログを確認します。別ポートが表示された場合は3000番を使っているプロセスを調べ、このアプリは認証の戻り先に合わせて3000番で起動します。
 
 ## 複数人でのDB開発
 

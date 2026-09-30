@@ -9,12 +9,12 @@
 | 管理・配備 | Yoshiharu23。開発者はvetagevle・GOAT-masaを含む3名。各自で実装し、共有環境で結合確認する |
 | DB / Auth | Supabase Freeの独立プロジェクト `machine-web-staging` を東京（ap-northeast-1）に作成済み |
 | Supabase組織 | `Machine Web 検証` をFreeで作成済み（2026-09-30）。既存の別プロジェクトは使用しない |
-| アプリ | Render Free Web Serviceを使用する配置設定を用意。サービスは未作成。Renderのアカウント・プラグイン接続待ち |
+| アプリ | Render Free Web Serviceを使用する配置設定を用意。アカウント・プラグイン接続を確認済み。サービスは未作成 |
 | 費用 | 無料枠のみ。有料への変更・追加課金・決済方法の登録は行わない。無料枠で利用不可なら停止して状況を記録する |
 | データ | 架空資料と本人別・役割別の検証アカウント。本番データをコピーしない |
 | 進捗 | 接続先の分離・配置前チェック・配置設定を実装済み。DBへの5件のSQL適用と13テーブルのRLS有効化を確認済み。公開URL・実ログイン検証は未完了 |
 
-Next.jsのNode.jsサーバー機能を利用する。[render.yaml](../render.yaml)はFreeを明示し、自動デプロイを無効にする。Yoshiharu23が対象コミットのCI成功とDB適用結果を確認して手動配備する。PRごとのプレビューから同じ共有DBへ自動接続しない。
+Next.jsのNode.jsサーバー機能を利用する。[render.yaml](../render.yaml)はFreeを明示し、自動デプロイを無効にする。Yoshiharu23が対象コミットのCI成功とDB適用結果を確認して手動配備する。初回受け入れはCI成功済みのPR #50ブランチを対象とする予定。マージ後はmainへ切り替える。PRごとのプレビューから同じ共有DBへ自動接続しない。
 
 Render Freeは15分アクセスがないと休止し、次回アクセス時の起動に時間がかかる。無料時間・転送・ビルド枠を使い切った場合の停止を許容し、常時稼働させるための定期アクセスは作らない。DBはSupabaseへ置き、アプリの一時ディスクには永続データを保存しない。[Render無料枠](https://render.com/docs/free)、[Next.js配置](https://render.com/docs/deploy-nextjs-app)。Vercel Hobbyは非公開リポジトリのコミット作者とアカウント所有者に制約があるため、今回の複数人開発では第一候補から変更した。[Vercelの共同開発制約](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)。
 
@@ -25,8 +25,9 @@ Render Freeは15分アクセスがないと休止し、次回アクセス時の�
 - 適用済み：`20260926000000`、`20260926010000`、`20260928000000`、`20260928010000`、`20260929000000`。部門マスター3件も投入済み。
 - SQL確認：publicの13テーブルすべてでRLS有効。anonからは部門3件を取得し、会員・資料・分類は0件。現状は架空会員・資料をまだ投入していないため、データがある状態での認可確認は別途必要。
 - RPC権限：anonは全5 RPCの実行不可。`configure_member`はauthenticatedも実行不可。資料管理RPCは内部で現在の会員資格・担当・ACLを確認する既存実装を適用している。
-- Auth：自己登録を無効化、匿名ログイン無効・メール確認有効を確認。最小パスワード長12を保存。Site URL・callback・メールテンプレートは配置URL確定後に設定する。
-- Supabase管理画面に障害案内とUnhealthy表示があるため、DB SQLの成功だけでAuth/APIの正常稼働とは判定しない。アプリ配置時に再確認する。
+- Auth：自己登録を無効化、匿名ログイン無効・メール確認有効を確認。最小パスワード長12を保存。Site URL・callbackは配置URL確定後に設定する。現在のFree管理画面ではメールテンプレート編集に外部SMTP等が必要と案内されているため、メール設定・受け入れは未完了。
+- Supabase管理画面に障害案内とUnhealthy表示を確認した。その後MCPのプロジェクト状態はACTIVE_HEALTHYだが、DB SQLの成功だけでAuth/APIの正常稼働とは判定しない。アプリ配置時に再確認する。
+- Yoshiharu23本人が検証用Authアカウントを作成したことを確認。会員プロフィールの確認・設定とログイン受け入れは未完了。後続の会員状態確認とRenderサービス作成は操作が承認されなかったため実行を止めている。Renderプラグイン、Machine_Web-Developワークスペース、GitHub Appの接続は確認済み。
 
 Advisorの確認結果：セキュリティERRORは0。資料管理の2つのSECURITY DEFINER RPCがWARN（認証済みユーザーから実行可能）となるため、内部認可を含めて実ログインで検証する。[警告の説明](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)。監査・送信記録の3テーブルは全件拒否を意図してポリシーを設けていないINFO。[説明](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)。性能INFOは外部キー索引不足7件と未使用索引4件。小規模な空DBの初回検証で直ちに索引を削除せず、B21/B23で実データ量と実行計画を見て判断する。[外部キー索引](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys)、[未使用索引](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index)。
 

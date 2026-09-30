@@ -13,7 +13,7 @@ export DOCKER_HOST="unix://$HOME/.colima/machine-web/docker.sock"
 docker info
 ```
 
-`--activate=false`で他のDocker接続先を変更しない。このプロファイルを使うターミナルでは上記のDOCKER_HOSTを設定する。VMはメモリ4 GiB、データディスク上限30 GiB、別途ルートディスクを使用する。ログイン時の自動起動は設定しない。
+`--activate=false`で他のDocker接続先を変更しない。このプロファイルを使うターミナルでは上記のDOCKER_HOSTを設定する。`export`は現在のターミナルだけに有効なので、新しいターミナルを開いたら再設定する。`docker info`が`/var/run/docker.sock`への接続エラーになる場合は、この設定を確認する。VMはメモリ4 GiB、データディスク上限30 GiB、別途ルートディスクを使用する。ログイン時の自動起動は設定しない。
 
 このPCのDocker更新時には旧docker-completionのリンクと競合したため、補完専用のリンクを外してDockerをリンクし直した。新規環境で同じエラーが出た場合に限り、`brew unlink docker-completion`、`brew link docker`で解消する。
 
@@ -46,7 +46,7 @@ Authは`auth.enable_signup=false`で自己登録を拒否する。メールロ�
 - `db:env`は起動中のローカルCLIからURLと公開キーだけを取得し、Git管理対象外の`.env.local`へ書く。管理用キーはファイルへ保存しない。
 - 手書きの`.env.local`は上書きしない。すでにある場合は別名へ退避してから生成し、必要な設定を戻す。設定例をそのままコピーした状態でも、まず退避する。
 - このコマンドで生成したファイルは再生成可能。設定変更後はNext.jsを再起動し、本番モードの確認時は再ビルドする。
-- SDK接続設定はURL・公開キーを検査する。現在は`http://127.0.0.1:54321`と`http://localhost:54321`のみ許可し、クラウドURL・管理用キーを拒否する。
+- SDK接続設定はURL・公開キーを検査する。ローカル設定では`http://127.0.0.1:54321`と`http://localhost:54321`のみ許可する。共有検証への接続は[専用設定](staging-environment.md)を明示したアプリだけに許可し、管理スクリプトはローカル専用のままにする。
 - テスト用の管理クライアントは`scripts/`内のみ。`service_role`はCLIから取得してメモリ内で使用し、画面コードやNEXT_PUBLIC変数へ渡さない。
 - ローカル環境はインターネットへ公開しない。クラウド開発環境を採用する場合は、G03で所有者・費用を決めてから別の接続設定と安全策を設計する。
 - `supabase status`の生の出力には管理用キーが含まれるため、Issue・PR・CIログへ貼らない。用意したnpmコマンドはキーを表示しない。

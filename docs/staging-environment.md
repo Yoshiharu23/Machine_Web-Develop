@@ -1,6 +1,6 @@
 # 共有検証環境
 
-更新日：2026-09-30。親は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)、実作業は[B24-01 / #48](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)。ユーザーは共有検証環境の先行準備と無料枠のみの利用を指定した。
+更新日：2026-10-01。親は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)、実作業は[B24-01 / #48](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)。ユーザーは共有検証環境の先行準備と無料枠のみの利用を指定した。
 
 ## 構成と現在の状態
 
@@ -9,12 +9,12 @@
 | 管理・配備 | Yoshiharu23。開発者はvetagevle・GOAT-masaを含む3名。各自で実装し、共有環境で結合確認する |
 | DB / Auth | Supabase Freeの独立プロジェクト `machine-web-staging` を東京（ap-northeast-1）に作成済み |
 | Supabase組織 | `Machine Web 検証` をFreeで作成済み（2026-09-30）。既存の別プロジェクトは使用しない |
-| アプリ | Render Free Web Serviceを使用する配置設定を用意。アカウント・プラグイン接続を確認済み。サービスは未作成 |
+| アプリ | [Render Free Web Service](https://machine-web-staging.onrender.com)をSingaporeに配置済み。main、自動デプロイOFF、ヘルスチェック `/login` |
 | 費用 | 無料枠のみ。有料への変更・追加課金・決済方法の登録は行わない。無料枠で利用不可なら停止して状況を記録する |
 | データ | 架空資料と本人別・役割別の検証アカウント。本番データをコピーしない |
-| 進捗 | 接続先の分離・配置前チェック・配置設定を実装済み。DBへの5件のSQL適用と13テーブルのRLS有効化を確認済み。公開URL・実ログイン検証は未完了 |
+| 進捗 | 接続先の分離・配置前チェック・配置設定を実装済み。DBへの5件のSQL適用と13テーブルのRLS有効化を確認済み。公開URLを確認済み。本人ログイン・複数人の受け入れは未完了 |
 
-Next.jsのNode.jsサーバー機能を利用する。[render.yaml](../render.yaml)はFreeを明示し、自動デプロイを無効にする。Yoshiharu23が対象コミットのCI成功とDB適用結果を確認して手動配備する。初回受け入れはCI成功済みのPR #50ブランチを対象とする予定。マージ後はmainへ切り替える。PRごとのプレビューから同じ共有DBへ自動接続しない。
+Next.jsのNode.jsサーバー機能を利用する。[render.yaml](../render.yaml)はFreeを明示し、自動デプロイを無効にする。Yoshiharu23が対象コミットのCI成功とDB適用結果を確認して手動配備する。2026-10-01にCI成功済みのmain `d46d2e2` を初回配置した。PRごとのプレビューから同じ共有DBへ自動接続しない。
 
 Render Freeは15分アクセスがないと休止し、次回アクセス時の起動に時間がかかる。無料時間・転送・ビルド枠を使い切った場合の停止を許容し、常時稼働させるための定期アクセスは作らない。DBはSupabaseへ置き、アプリの一時ディスクには永続データを保存しない。[Render無料枠](https://render.com/docs/free)、[Next.js配置](https://render.com/docs/deploy-nextjs-app)。Vercel Hobbyは非公開リポジトリのコミット作者とアカウント所有者に制約があるため、今回の複数人開発では第一候補から変更した。[Vercelの共同開発制約](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)。
 
@@ -31,6 +31,26 @@ Render Freeは15分アクセスがないと休止し、次回アクセス時の�
 
 Advisorの確認結果：セキュリティERRORは0。資料管理の2つのSECURITY DEFINER RPCがWARN（認証済みユーザーから実行可能）となるため、内部認可を含めて実ログインで検証する。[警告の説明](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)。監査・送信記録の3テーブルは全件拒否を意図してポリシーを設けていないINFO。[説明](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)。性能INFOは外部キー索引不足7件と未使用索引4件。小規模な空DBの初回検証で直ちに索引を削除せず、B21/B23で実データ量と実行計画を見て判断する。[外部キー索引](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys)、[未使用索引](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index)。
 
+## アプリ配置の記録（2026-10-01）
+
+- アプリ：[共有検証サイト](https://machine-web-staging.onrender.com)、[ログイン](https://machine-web-staging.onrender.com/login)。RenderのMachine_Web-DevelopワークスペースにFreeサービスを作成。
+- [Render管理画面](https://dashboard.render.com/web/srv-dav60uvlk1mc73f0r290)。サービス `srv-dav60uvlk1mc73f0r290`、初回デプロイ `dep-dav60vvlk1mc73f0r65g`。main `d46d2e2d020508c685571c081199ed3a7334b178`、[CI成功](https://github.com/Yoshiharu23/Machine_Web-Develop/actions/runs/36840527908)。Liveを確認。
+- 自動デプロイ・PRプレビューはOFF。ヘルスチェック `/login`。既存render.yamlと同じビルド・起動コマンド、Node.js 24を使用。アプリにはpublishableキーのみ設定し、管理キーは渡していない。
+- SupabaseはACTIVE_HEALTHY。マイグレーション5件を照合し、DBのリセット・再適用はしていない。Site URLはアプリのOrigin、Redirect URLsはその `/auth/callback` 1件だけを保存。
+- 作成済みのYoshiharu23本人アカウントに、一般会員・所属なし・運用役割なしの初期プロフィールを設定。監査1件を確認。本人はパスワード不明・未設定と回答しており、実ログインは未確認。他アカウントの本人対応や権限は推測しない。
+- DBロールを使った読み取り確認では、anonは部門3件のみ、一般会員は本人プロフィール1件のみを取得。所属外・運用権限はfalse。これは実ログインや資料操作の受け入れを代替しない。
+- 公開ページとログイン画面のHTTPS応答、noindexヘッダー、ブラウザーで未ログイン `/app` がログイン画面へ戻ることを確認。Renderのアプリエラーログは検査時点で0件。
+
+### パスワード設定と無料メールの制約
+
+新しいSupabase Freeプロジェクトでは標準SMTP利用時にメールテンプレートを編集できない。[公式変更履歴](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)。現在配置済みの `d46d2e2` は独自テンプレートのtoken_hash方式のみ対応しているため、標準メールのPKCE callback対応を追加するPRのレビュー・マージ・再配置が必要。
+
+対応版の配置後は、本人が検証アプリの「パスワードを忘れた方・メールの再送」から送信し、**同じブラウザー**でメール内リンクを開く。「確認して続ける」を押して12文字以上のパスワードを設定し、ログインする。パスワード・メールリンク・認証コードはチャットやIssueへ貼らない。ブラウザーが違う、期限切れ、使用済みの場合は最初から再送する。
+
+PKCEではメール内のSupabase確認URLが先に消費され、アプリでは確認ボタンのPOSTでコードをセッションへ交換する。アプリcallbackのGETは交換しないが、標準メール自体のリンクスキャンによる消費を完全には防げない。従来のtoken_hash方式は維持する。管理画面の「Send password recovery」はアプリのverifier Cookieを作らないため、この手順には使わない。
+
+標準SMTPには送信先・送信数制限がある。本人への配送も実測するまで成功扱いにしない。他の開発者のメール配送、招待受諾、資料操作・権限回収、3名それぞれの受け入れは残件。無料枠で配送できなければ無料の外部SMTP等を別途選定し、有料契約へ自動変更しない。
+
 ## DB作成・初期設定
 
 1. `Machine Web 検証`組織でFreeの `machine-web-staging` を作成する。リージョンは日本に近い利用可能な地域を選ぶ。DBパスワードは所有者の秘密値保管先で管理する。
@@ -38,7 +58,7 @@ Advisorの確認結果：セキュリティERRORは0。資料管理の2つのSEC
 3. CIが成功した`main`のマイグレーションを順に適用する。CLIを使う場合は、この環境用の作業コピーで `supabase link --project-ref <検証ref>` → `supabase migration list --linked` → `supabase db push --linked --dry-run` で対象と差分を確認してから `supabase db push --linked` を実行する。認証情報を引数・Issue・ログへ書かない。
 4. `supabase/seed.sql`は部門マスターのみ。初回に対象を確認して適用する。`db:reset`・`db:seed`・`db:test`・`test:auth`・`access:local`は共有環境では実行しない。
 5. Authはメール認証を有効にし、一般の自己登録と匿名登録を無効にする。最小パスワード長12、Site URLを固定の検証アプリOrigin、Redirect URLsをその `/auth/callback` のみに設定する。ローカル用`config.toml`がクラウドへ自動反映されたとは扱わない。
-6. 招待・再設定テンプレートを `supabase/templates/` に合わせる。標準メール送信の宛先・送信量制限を管理画面で確認する。無料枠のメール制限で送れない場合は、メール受け入れ検証を未完了として記録し、有料SMTPへ勝手に変更しない。
+6. 独自SMTP等で編集できる場合は招待・再設定テンプレートを `supabase/templates/` に合わせる。標準SMTPの再設定は前述のPKCE対応版を使用する。標準メール送信の宛先・送信量制限を管理画面で確認する。無料枠のメール制限で送れない場合は、メール受け入れ検証を未完了として記録し、有料SMTPへ勝手に変更しない。
 7. 各開発者の独立したテストアカウントを作り、一般会員・担当運用者・停止ユーザーを使い分ける。初期の管理設定は所有者だけが行う。本人・対象UUID・操作理由・日時を記録し、管理キーをアプリや他の開発者へ共有しない。既存RPCの固定actorは本人識別の証拠にならないため、B23で別途改善する。
 
 ## アプリの設定と配備

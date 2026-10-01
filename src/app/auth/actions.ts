@@ -61,6 +61,20 @@ export async function confirmLink(form: FormData) {
   redirect(failed ? "/auth/recover?message=invalid" : "/auth/password");
 }
 
+// 標準メールのPKCE callback。送信を依頼したブラウザーのverifier Cookieが必要。
+// GETでは交換せず、確認ボタンのPOSTでのみセッションを作る。
+export async function confirmRecoveryCode(form: FormData) {
+  const code = field(form, "code");
+  if (!/^[a-zA-Z0-9_-]{20,200}$/.test(code)) redirect("/auth/recover?message=invalid");
+  let failed = false;
+  try {
+    const client = await createSupabaseServerClient(true);
+    const { data, error } = await client.auth.exchangeCodeForSession(code);
+    failed = Boolean(error || !data.session);
+  } catch { failed = true; }
+  redirect(failed ? "/auth/recover?message=invalid" : "/auth/password");
+}
+
 export async function savePassword(form: FormData) {
   const password = field(form, "password");
   if (password.length < 12 || password.length > 256 || password !== field(form, "confirmation")) redirect("/auth/password?message=password");

@@ -120,3 +120,9 @@ DB統合テストは自己登録拒否、本人限定参照・編集、自己昇
 認証E2EはPC/スマートフォンでログイン・ログアウト、APIへの直接要求、2利用者間のキャッシュ分離、refresh token交換、招待メールの送信元とcallback、再送・受諾、再設定・使用済み・期限切れリンクを検証する。期限切れはテスト利用者のAuth送信日時を変更して再現し、配送失敗はこのプロジェクトのローカルメールコンテナを停止して再現する。テストは直列実行し、finallyで復旧・架空ユーザー削除を行う。他の開発作業と同時に実行しない。
 
 [Supabase SSR公式](https://supabase.com/docs/guides/auth/server-side/creating-a-client)、[メールテンプレート公式](https://supabase.com/docs/guides/auth/auth-email-templates)とNext.js同梱ガイドに基づく。UI自動検証はChromiumが対象で、実SMTP・本番ドメイン・本番運用者の受入は今回の検証範囲に含めない。
+
+## 標準メールの再設定（B24-01）
+
+Supabase Freeの標準SMTPでも再設定できるよう、`/auth/callback?code=...` を受け付ける。送信元ブラウザーのPKCE verifier Cookieとコードを、確認ボタンのPOSTで `exchangeCodeForSession` に渡す。アプリcallbackのGETでは交換しない。verifierなし・別ブラウザー・期限切れ・使用済みは拒否し、外部URLへリダイレクトしない。既存の招待・再設定token_hash方式も維持し、混在パラメーターは画面で拒否する。
+
+メールのSupabase確認URL自体はアクセス時に消費されるため、標準メールではメールスキャナーの影響が残る。送信先・送信数制限、配置済みバージョンと本人確認の状況は[共有検証環境](staging-environment.md)を参照。

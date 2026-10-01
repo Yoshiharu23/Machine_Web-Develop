@@ -5,7 +5,7 @@ test("公開入口からログインへ移動し、ホームへ戻れる", async
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page).toHaveTitle(/Machine Economics/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("知をつなぎ、");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("経済を読む。");
   await page.getByRole("link", { name: "会員ログイン" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("heading", { name: "会員ログイン" })).toBeVisible();

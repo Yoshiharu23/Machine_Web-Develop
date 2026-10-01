@@ -29,7 +29,7 @@ vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projec
 | B06：資料データ | メタデータ・分類・閲覧ACL・入力制約・論理削除と切り戻し検証を実装済み |
 | [B07 / #7](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/7)：資料更新 | 担当資料の登録・編集・非表示・復元、監査・同時更新対策を実装。新規資料は接続確認待ち。Drive接続は保留 |
 | [B08 / #8](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/8)：資料ライブラリ | 部門・年度・カテゴリ・タグ・日本語検索、並び替え、ページ分割、詳細、資料を開く際の再認可を追加。Drive実環境の閲覧確認は接続後 |
-| [B15-01 / #51](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/51)：公開紹介 | トップ・理念・3部門詳細・活動と実績・問い合わせを刷新。大学公式記事とInstagramを案内。原稿の根拠は[公開コンテンツ](docs/public-content.md) |
+| [B15-01 / #51](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/51)：公開紹介 | トップ・理念・3部門詳細・活動と実績・問い合わせを刷新。本文を大きくした研究ノート風の紹介に更新。現在の活動日・場所・テーマ、大学・草津市の公式記事を掲載し、Instagramのサークルアイコンを使用。原稿の根拠は[公開コンテンツ](docs/public-content.md) |
 | B09以降 | 既存資料の移行、会員管理、活動機能などは後続課題 |
 | 問い合わせ | 「窓口準備中」。具体的な方式・連絡先は[#37](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37)で決定 |
 | 共有検証・本番環境 | Supabase Freeの検証DBは作成・SQL適用済み。Renderの接続・アプリ配置と実ログイン検証は準備中。本番は未構築。所有者・費用は[G03 / #23](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23)、環境整備は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)で管理 |

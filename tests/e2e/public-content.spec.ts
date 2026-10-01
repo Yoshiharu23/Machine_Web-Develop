@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("公開紹介の3部門から詳細へ進み、部門間を移動できる", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("main")).toContainText("創設5年目");
   const facts = page.getByRole("region", { name: "サークルの現在" });
   await expect(facts).toContainText("45人");
   await expect(facts).toContainText("2026年10月1日時点");
@@ -33,6 +34,10 @@ test("活動の出典・日付・外部リンクを示し、現在と過去を�
   await expect(page.locator("#community")).toContainText("立命の家");
   await expect(page.locator("#community")).toContainText("草津市キャンパスツアー");
   await expect(page.locator("#past")).toContainText("過去の取り組み");
+  await expect(page.locator("#ritsumei-no-ie")).toContainText("投資すごろく");
+  await expect(page.locator("#ritsumei-no-ie time")).toHaveAttribute("datetime", "2025-09-18");
+  await expect(page.locator("#kusatsu-tour")).toContainText("事業全体の紹介");
+  await expect(page.locator("#kusatsu-tour a")).toHaveAttribute("href", "https://www.city.kusatsu.shiga.jp/kosodate/kyoiku/kyoiku/report/r7/kyoikusomu180.html");
   await expect(page.getByRole("link", { name: /@bkc_mceconomics/ })).toHaveAttribute("href", "https://www.instagram.com/bkc_mceconomics/");
   for (const link of await page.locator('a[target="_blank"]').all()) {
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
@@ -64,4 +69,23 @@ test("320px・768pxでも公開ページに横スクロールが生じない", a
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${route} at ${width}px`).toBe(true);
     }
   }
+});
+
+test("現在の活動日時・場所・テーマが正しい部門に表示される", async ({ page }) => {
+  for (const route of ["/", "/activities"]) {
+    await page.goto(route);
+    const current = page.locator("#current-activities");
+    await expect(current).toContainText("アクロスウィング アドバンスラーニングルーム");
+    await expect(current.getByRole("article", { name: "AI・データ部門" })).toContainText("月曜5限・6限");
+    await expect(current.getByRole("article", { name: "AI・データ部門" })).toContainText("機械学習の数理");
+    await expect(current.getByRole("article", { name: "ファイナンス部門" })).toContainText("木曜5限・6限");
+    await expect(current.getByRole("article", { name: "ファイナンス部門" })).toContainText("企業価値評価");
+  }
+  for (const [slug, topic] of [["finance", "企業価値評価"], ["ai-data", "機械学習の数理"]]) {
+    await page.goto(`/departments/${slug}`);
+    await expect(page.locator("#current-activities article")).toHaveCount(1);
+    await expect(page.locator("#current-activities")).toContainText(topic);
+  }
+  await page.goto("/departments/app-development");
+  await expect(page.locator("#current-activities")).toHaveCount(0);
 });

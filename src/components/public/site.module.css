@@ -219,3 +219,4 @@
 @media(max-width: 760px) { .currentRow { grid-template-columns: 92px 1fr; gap: 20px; } .currentRow > div > p { font-size: 1.5rem; } .meetingDay { font-size: 1.75rem; } .meetingDay span { font-size: 1rem; } }
 
 .venue span { display: block; }
+.currentRow > div > .currentDetail { font-family: inherit; font-size: 1.125rem; font-weight: 400; line-height: 2; color: var(--public-muted); margin-top: 14px; max-width: 40em; }

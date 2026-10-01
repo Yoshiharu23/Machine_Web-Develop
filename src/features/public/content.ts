@@ -4,7 +4,7 @@ import { departments, type DepartmentId } from "@/features/departments/data";
 export const circleFacts = { members: 45, year: 5, confirmedAt: "2026年10月1日時点" } as const;
 export const activityVenue = "アクロスウィング アドバンスラーニングルーム";
 export const currentActivities = [
-  { departmentId: "ai-data", name: "AI・データ部門", day: "月曜", periods: "5限・6限", topic: "機械学習の数理" },
+  { departmentId: "ai-data", name: "AI・データ部門", day: "月曜", periods: "5限・6限", topic: "機械学習の数理", description: "機械学習を支える数学を学びながら、深層学習や、画像を扱うコンピュータビジョンにも取り組んでいます。" },
   { departmentId: "finance", name: "ファイナンス部門", day: "木曜", periods: "5限・6限", topic: "企業価値評価" },
 ] as const;
 export const instagramUrl = "https://www.instagram.com/bkc_mceconomics/";
@@ -22,12 +22,12 @@ const details = {
     connection: "統計やプログラミングを使った分析へ。データの扱い方を学ぶことで、経済学の問いを別の角度から考えられます。",
   },
   "ai-data": {
-    lead: "Pythonと統計で、仮説を確かめる。",
-    description: "データ分析、AI、機械学習を通じて、身の回りの現象を理解する。Pythonや統計を手がかりに、問いを検証する力を育てます。",
-    topics: ["Python", "統計・データ分析", "機械学習", "自然言語処理"],
-    question: "データの中に、どんな傾向が隠れているだろう？",
-    steps: ["Pythonとデータの扱い方を学ぶ", "統計・可視化で傾向をつかむ", "機械学習や分析コンペに挑戦する"],
-    connection: "経済予測やマーケティング分析、アプリへの応用へ。分析した結果を、他の分野の問いや実際に使える仕組みにつなげます。",
+    lead: "AIが学ぶ仕組みを、数理と実装から探る。",
+    description: "データ分析から機械学習、深層学習、コンピュータビジョンまで。AIの仕組みを数学から理解し、コードを書いて確かめます。数値データの分析だけでなく、画像を読み取るAIにも取り組み、理論と実践の両方から学びを深めています。",
+    topics: ["機械学習の数理", "統計・データ分析", "深層学習", "コンピュータビジョン", "Python"],
+    question: "コンピュータは、データや画像からどう学ぶのだろう？",
+    steps: ["機械学習を支える数理とデータ分析の基礎を学ぶ", "深層学習の仕組みを学び、コードで確かめる", "画像を扱うコンピュータビジョンなどの応用を探究する"],
+    connection: "経済やマーケティングのデータ分析から、画像認識を活かしたアプリのアイデアまで。ファイナンスやアプリ開発の分野ともつながりながら、学んだ手法をどんな課題に使えるか考えます。",
   },
   "app-development": {
     lead: "Webやアプリを、自分たちの手でつくる。",
@@ -54,7 +54,7 @@ export const activities = [
   { id: "interview", category: "交流・自主ゼミ", title: "先輩の研究から、学ぶ。", description: "卒業論文でデータサイエンスを用いた先輩へのインタビューや、みらいゼミ「人間に未来予測は可能か」、自主ゼミなどに取り組んできました。", source: "ビジョン資料の「過去の活動」に掲載", field: "all" },
 ] as const;
 export const faqs = [
-  { question: "どのような分野を学ぶサークルですか？", answer: "経済学、実用的なプログラミング、AI・機械学習などの情報技術が中心です。ファイナンス、AI・データ、アプリ開発の3部門から、それぞれの関心を深めます。" },
+  { question: "どのような分野を学ぶサークルですか？", answer: "ファイナンス、AI・データ、アプリ開発の3部門で学んでいます。経済・金融やWeb・アプリ制作に加え、AI・データ部門では機械学習の数理、データ分析、深層学習、コンピュータビジョンなどに取り組んでいます。" },
   { question: "普段はどのように学びますか？", answer: "自分で調べ、手を動かす主体的な学びを大切にしています。学んだことの共有や議論、プロジェクトへの挑戦を通じて、互いに刺激を受けながら探究します。" },
   { question: "活動日や参加方法を知りたいです。", answer: `AI・データ部門は月曜5限・6限、ファイナンス部門は木曜5限・6限に、${activityVenue}で活動しています。アプリ開発部門の日時・参加条件は案内を準備しています。現在のお問い合わせ窓口は準備中です。` },
 ] as const;

@@ -1,6 +1,6 @@
 # 技術選定と構成案
 
-選定日・公式資料の確認日：2026-09-24。
+初回選定日：2026-09-24。共有検証の配置先は2026-09-30に更新。
 ユーザーの「このリポジトリで新規開発」「Flaskに限定せず、運用と今後の仕事に役立つ技術を選ぶ」という指示に基づく選定。
 
 ## 1. 選定した構成
@@ -70,8 +70,9 @@ docs/                  # 今回作成した計画・要件
 
 ## 5. 運用方式と未決事項
 
-- デプロイはマネージドなNext.js実行環境を第一候補とする。候補はVercel。アカウント所有者、共同管理、予算を確認してから契約先を確定する。
-- VercelのHobbyは個人・非商用利用向けなので、サークルの共同運用に無料枠が適するとは断定しない。プランと共同作業要件を確認する。[Vercelの料金・プラン](https://vercel.com/pricing)。
+- 共有検証はRender FreeのNode.js Web Service、DB・認証はSupabase Freeを採用する。無料枠・非公開リポジトリ・3名開発という条件に合わせた判断。本番の配置先は稼働・費用・運用条件が決まった段階で確定する。[共有検証の構成](staging-environment.md)。
+- 当初候補のVercelは、Hobbyで非公開リポジトリの共同開発をサポートせず、コミット作者に制約があるため、共有検証の第一候補から変更した。[Vercelの共同開発制約](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)。
+- RenderはNext.jsを通常のNode.jsサーバーとして動かせる。無料枠は15分無通信で休止し、次回アクセスに起動待ちがあるため、常時稼働の本番保証とは扱わない。[Next.js配置](https://render.com/docs/deploy-nextjs-app)、[無料枠](https://render.com/docs/free)。
 - Next.jsはNode.jsサーバーやDockerでも動かせるため、提供先の変更が必要な場合にも対応できる。ただし自主運用では更新・監視等の担当が必要になる。[デプロイ方式](https://nextjs.org/docs/app/getting-started/deploying)。
 - Supabaseの開発環境と本番環境を分ける。最初から既存の本番DBを変更せず、テストデータで開発する。
 - Driveのアカウント・認可方式・管理者、認証メールの送信方法、通知の定期実行先は実装時に決める。

@@ -13,7 +13,7 @@ export DOCKER_HOST="unix://$HOME/.colima/machine-web/docker.sock"
 docker info
 ```
 
-`--activate=false`で他のDocker接続先を変更しない。このプロファイルを使うターミナルでは上記のDOCKER_HOSTを設定する。VMはメモリ4 GiB、データディスク上限30 GiB、別途ルートディスクを使用する。ログイン時の自動起動は設定しない。
+`--activate=false`で他のDocker接続先を変更しない。このプロファイルを使うターミナルでは上記のDOCKER_HOSTを設定する。`export`は現在のターミナルだけに有効なので、新しいターミナルを開いたら再設定する。`docker info`が`/var/run/docker.sock`への接続エラーになる場合は、この設定を確認する。VMはメモリ4 GiB、データディスク上限30 GiB、別途ルートディスクを使用する。ログイン時の自動起動は設定しない。
 
 このPCのDocker更新時には旧docker-completionのリンクと競合したため、補完専用のリンクを外してDockerをリンクし直した。新規環境で同じエラーが出た場合に限り、`brew unlink docker-completion`、`brew link docker`で解消する。
 
@@ -46,7 +46,7 @@ Authは`auth.enable_signup=false`で自己登録を拒否する。メールロ�
 - `db:env`は起動中のローカルCLIからURLと公開キーだけを取得し、Git管理対象外の`.env.local`へ書く。管理用キーはファイルへ保存しない。
 - 手書きの`.env.local`は上書きしない。すでにある場合は別名へ退避してから生成し、必要な設定を戻す。設定例をそのままコピーした状態でも、まず退避する。
 - このコマンドで生成したファイルは再生成可能。設定変更後はNext.jsを再起動し、本番モードの確認時は再ビルドする。
-- SDK接続設定はURL・公開キーを検査する。現在は`http://127.0.0.1:54321`と`http://localhost:54321`のみ許可し、クラウドURL・管理用キーを拒否する。
+- SDK接続設定はURL・公開キーを検査する。ローカル設定では`http://127.0.0.1:54321`と`http://localhost:54321`のみ許可する。共有検証への接続は[専用設定](staging-environment.md)を明示したアプリだけに許可し、管理スクリプトはローカル専用のままにする。
 - テスト用の管理クライアントは`scripts/`内のみ。`service_role`はCLIから取得してメモリ内で使用し、画面コードやNEXT_PUBLIC変数へ渡さない。
 - ローカル環境はインターネットへ公開しない。クラウド開発環境を採用する場合は、G03で所有者・費用を決めてから別の接続設定と安全策を設計する。
 - `supabase status`の生の出力には管理用キーが含まれるため、Issue・PR・CIログへ貼らない。用意したnpmコマンドはキーを表示しない。
@@ -113,16 +113,16 @@ Supabaseポート等の構成は`supabase/config.toml`で管理する。変更�
 
 実装の参照先：[Supabaseのローカル開発](https://supabase.com/docs/guides/local-development/cli-workflows)、[SSRクライアント](https://supabase.com/docs/guides/auth/server-side/creating-a-client)。Next.js用のサーバークライアントは、Server Componentで読み取り、Server ActionでCookie書き込みを行う。proxyはセッションを更新し、各ページ・APIとRLSが認可する。
 
-## 2名でのDB開発
+## 複数人でのDB開発
 
-Yoshiharu23とvetagevleは、それぞれのPCでDockerとローカルSupabaseを起動する。DBの構造は`supabase/migrations/`、架空データは`supabase/seed.sql`と`scripts/seed-local.ts`をGitで共有する。DBのデータファイル・`.env.local`・`supabase/.temp/`・認証情報は共有しない。
+Yoshiharu23・vetagevle・GOAT-masaは、それぞれのPCでDockerとローカルSupabaseを起動する。DBの構造は`supabase/migrations/`、架空データは`supabase/seed.sql`と`scripts/seed-local.ts`をGitで共有する。DBのデータファイル・`.env.local`・`supabase/.temp/`・認証情報は共有しない。
 
 1. 同じ`main`から各自の`feature/`ブランチを作り、Issueに主担当と変更対象テーブルを記録する。
 2. DB変更は一意な日時を付けた新しいマイグレーションにする。同じテーブル・関数・RLSを変更する場合は、依存関係とマージ順を先に調整する。
 3. 自分のローカルDBで`npm run db:reset`、`npm run db:test`、`npm run db:test:rollback`を実行する。リセットで必要な手元データが失われないよう、実行前に保全する。
-4. PRにはスキーマ、RLS、既存データへの影響、復旧方法、検証結果を記載する。もう一方がレビューし、CI成功を確認する。
+4. PRにはスキーマ、RLS、既存データへの影響、復旧方法、検証結果を記載する。作成者以外の開発者1名がレビューし、CI成功を確認する。
 5. マージ前に最新`main`を取り込み、SQLの適用順と両方の変更を含む空DBからの再構築を確認する。共有済み・適用済みのSQLを上書きせず、修正SQLを追加する。
-6. 他方は更新後の`main`を取得し、必要なローカルデータを保全して再構築する。既存データを残す適用確認では`npx --no-install supabase migration up --local`を使う。再seedは既存fixtureを初期状態に戻す。
+6. 他の開発者は更新後の`main`を取得し、必要なローカルデータを保全して再構築する。既存データを残す適用確認では`npx --no-install supabase migration up --local`を使う。再seedは既存fixtureを初期状態に戻す。
 
 各自のPCが別ならDB初期化・自動テストを並行実行できる。同じPCの複数worktreeは同じSupabaseプロジェクトID・ポートを使うため、worktreeを分けるだけではDBは分離されない。現在の設定では同一PC上のDBテスト・seed・resetを直列に実行する。
 
@@ -130,9 +130,9 @@ Yoshiharu23とvetagevleは、それぞれのPCでDockerとローカルSupabase�
 | --- | --- | --- |
 | 各自のローカルDB | 各開発者が実装・初期化・自動テスト | 再現手順あり。新規参加者のPCでの起動確認は別途必要 |
 | CI用DB | PRごとの使い捨て環境で自動検証 | GitHub Actionsで構築 |
-| 共有の検証用DB | 開発者・運用担当者が統合後の操作を確認 | 未構築。G03・B24で所有者・接続・費用・配備手順を整理 |
+| 共有の検証用DB | 開発者・運用担当者が統合後の操作を確認 | Supabase FreeにDB作成・SQL適用済み。アプリ配備と操作確認はB24-01 / #48で準備中 |
 | 本番DB | 実運用 | 本番導入は後続課題 |
 
-共有の検証環境を用意した後は、本人別・役割別のテストアカウントと架空データで操作確認する。現在の`db:test`や`test:auth`は権限の変更やコンテナ停止を含むため、共同利用するDBでは実行しない。環境の初期化担当・実施時間を決め、操作確認中のリセットを避ける。現行アプリと管理スクリプトはローカル接続専用なので、そのままクラウドへ向けられる状態ではない。
+共有の検証環境を用意した後は、本人別・役割別のテストアカウントと架空データで操作確認する。現在の`db:test`や`test:auth`は権限の変更やコンテナ停止を含むため、共同利用するDBでは実行しない。環境の初期化担当・実施時間を決め、操作確認中のリセットを避ける。アプリの共有検証設定は[共有検証環境](staging-environment.md)を参照。管理スクリプトと自動テストは引き続きローカル専用とする。
 
-`access:local`と権限変更RPCの監査には既存の固定ラベル`developer:Yoshiharu23`が残っており、2名の人間の実行者を識別できない。各自の架空データ検証専用とし、このラベルを実行者の証明に使わない。共有環境・本番への導入前に、B23で本人識別を伴う管理経路を整備する。
+`access:local`と権限変更RPCの監査には既存の固定ラベル`developer:Yoshiharu23`が残っており、複数の人間の実行者を識別できない。各自の架空データ検証専用とし、このラベルを実行者の証明に使わない。共有環境で複数人へ管理権限を付与する前、および本番導入前に、B23で本人識別を伴う管理経路を整備する。検証DBの初期設定はYoshiharu23だけが行い、対象・理由・日時を別途記録する。

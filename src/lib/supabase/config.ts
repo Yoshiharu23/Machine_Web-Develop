@@ -3,16 +3,20 @@ export type SupabasePublicConfig = { url: string; publishableKey: string };
 export function readSupabasePublicConfig(input: {
   url: string | undefined;
   publishableKey: string | undefined;
+  environment?: string;
+  projectRef?: string;
 }): SupabasePublicConfig {
   if (!input.url || !input.publishableKey) {
-    throw new Error("Supabase設定が不足しています。npm run db:envでローカル設定を作成してください。");
+    throw new Error("Supabaseの公開設定が不足しています。環境ごとの設定を確認してください。");
   }
   let url: URL;
   try { url = new URL(input.url); } catch { throw new Error("NEXT_PUBLIC_SUPABASE_URLが不正です。"); }
-  // B03はローカル開発のみ。ホスト名の部分一致や環境名だけで本番を許可しない。
-  if (url.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(url.hostname)
-    || url.port !== "54321" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
-    throw new Error("B03のSupabase接続先はhttp://127.0.0.1:54321またはhttp://localhost:54321に限定しています。");
+  const environment = input.environment ?? "local";
+  const local = environment === "local" && url.protocol === "http:" && ["127.0.0.1", "localhost"].includes(url.hostname) && url.port === "54321";
+  const staging = environment === "staging" && /^[a-z0-9]{20}$/.test(input.projectRef ?? "")
+    && url.origin === `https://${input.projectRef}.supabase.co`;
+  if ((!local && !staging) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("Supabase接続先が環境設定と一致しません。共有検証では専用project refとHTTPS URLを指定してください。");
   }
   const key = input.publishableKey;
   if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
@@ -35,5 +39,7 @@ export function getSupabasePublicConfig(): SupabasePublicConfig {
   return readSupabasePublicConfig({
     url: process.env.NEXT_PUBLIC_SUPABASE_URL,
     publishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    environment: process.env.NEXT_PUBLIC_APP_ENV,
+    projectRef: process.env.NEXT_PUBLIC_SUPABASE_PROJECT_REF,
   });
 }

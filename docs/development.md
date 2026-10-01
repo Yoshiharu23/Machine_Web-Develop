@@ -22,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-ブラウザで `http://localhost:3000` を開く。終了はターミナルで `Ctrl+C`。
+ブラウザで `http://localhost:3000` を開く。現在の `npm run dev` はHTTPであり、HTTPSでは接続できない。`Ready`が出るまで起動ログを確認し、ターミナルを開いたままにする。`Ctrl+C`やターミナル終了で停止する。再起動時は再度 `npm run dev` を実行する。DBも使う場合の毎回の起動手順は[README](../README.md#2回目以降の起動)を参照。
 
 | URL | 内容 |
 | --- | --- |
@@ -100,6 +100,6 @@ playwright.config.ts            本番サーバー起動とPC・スマートフ�
 
 2026-09-25にnpmレジストリで安定版とpeerDependenciesを確認した。Next.js 16.3.6、React 19.3.0、Playwright 1.63.0を採用。TypeScript 6.0.3はtypescript-eslintの対応範囲（6.1未満）、ESLint 9.39.5はeslint-plugin-reactの対応範囲（9系まで）に合わせた。直接依存は完全なバージョン指定とし、package-lock.jsonをコミットする。
 
-開発者が依存更新をIssue・PRで行い、もう一方のレビューと同じ検証を通してYoshiharu23が取り込む。定期更新の自動化は未設定。
+開発者が依存更新をIssue・PRで行い、作成者以外の開発者1名のレビューと同じ検証を通してYoshiharu23が取り込む。定期更新の自動化は未設定。
 
 設定は[Next.jsの導入手順](https://nextjs.org/docs/app/getting-started/installation)、[ESLint設定](https://nextjs.org/docs/app/api-reference/config/eslint)、[Playwright連携](https://nextjs.org/docs/app/guides/testing/playwright)に沿う。テストは本番ビルドを対象にする。

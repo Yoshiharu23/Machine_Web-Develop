@@ -47,6 +47,12 @@ DriveはサークルのGoogle Workspace共有ドライブを使う方針です�
 ## 初回セットアップ
 
 各開発者が自分のPCにリポジトリをcloneし、そのルートで実行します。先に `node --version` が `v24.x`、`npm --version` が `11.x` であることを確認してください。`.node-version`を置くだけではNode.jsは自動で切り替わりません。
+```bash
+git clone https://github.com/Yoshiharu23/Machine_Web-Develop.git
+cd Machine_Web-Develop
+git switch main
+git pull --ff-only origin main
+```
 
 会員機能の開発にはDocker互換環境が必要です。Docker Desktopを使う場合はアプリを起動して `docker info` が成功することを確認します。Colimaを使う場合は、[導入手順](docs/supabase-development.md#初回セットアップ)の準備後、**同じターミナル**で次を実行します。このMacは `machine-web` プロファイルを使用しています。
 

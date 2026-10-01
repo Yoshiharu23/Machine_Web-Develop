@@ -56,6 +56,7 @@
 | ID | Issue | 優先度 |
 | --- | --- | --- |
 | B15 | [#15 公開コンテンツ・紹介画面](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/15) | P2 |
+| B15-01 | [#51 サークル紹介資料を基に公開サイトの情報・デザインを刷新する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/51) | P2 |
 | B16 | [#16 活動紹介・note連携](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/16) | P2 |
 | B17 | [#17 公開サイトのアクセス解析](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/17) | P2 |
 | B25 | [#30 お知らせ・公開情報の更新と承認を実装する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/30) | P2 |

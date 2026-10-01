@@ -1,13 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PublicNav } from "./public/public-nav";
 import styles from "./public-shell.module.css";
 export function PublicShell({ children }: { children: ReactNode }) {
-  return <>
-    <header className={`container ${styles.header}`}>
-      <Link href="/" className={styles.brand} aria-label="Machine Economics ホーム"><span className={styles.mark} aria-hidden="true">Me</span><span>Machine Economics<small>マシンエコノミクス</small></span></Link>
-      <nav aria-label="メインナビゲーション"><Link href="/#departments">3つの部門</Link><Link href="/contact">お問い合わせ</Link></nav>
+  return <div className={styles.site}>
+    <header className={styles.header}>
+      <Link href="/" className={styles.brand} aria-label="Machine Economics ホーム"><span className={styles.mark} aria-hidden="true">Me<span>.</span></span><span>Machine Economics<small>立命館大学 経済学AI研究会</small></span></Link>
+      <PublicNav />
     </header>
     {children}
-    <footer className={`container ${styles.footer}`}><span>Machine Economics</span><Link href="/">ホームに戻る</Link><span>学びと活動をつなぐ、サークルの拠点。</span></footer>
-  </>;
+    <footer className={styles.footer}>
+      <div><p className={styles.footerBrand}>Machine Economics<span>.</span></p><p>立命館大学 経済学AI研究会 マシンエコノミクス</p></div>
+      <div className={styles.footerLinks}><Link href="/circle">私たちが大切にしていること</Link><Link href="/activities">これまでの活動</Link><Link href="/">ホームに戻る</Link></div>
+      <div className={styles.footerBottom}><span>経済学 × 情報技術 × プログラミング</span><span>MEET. EXPLORE. CREATE.</span></div>
+    </footer>
+  </div>;
 }

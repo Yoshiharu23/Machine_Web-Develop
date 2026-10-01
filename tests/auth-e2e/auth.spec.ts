@@ -2,7 +2,7 @@ import { expect, test, type Page, type BrowserContext } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { writeFileSync, unlinkSync } from "node:fs";
-import { localClients } from "../../scripts/lib/local-supabase";
+import { localClients, readLocalStatus } from "../../scripts/lib/local-supabase";
 import { readFixturePassword } from "../../scripts/lib/fixtures";
 import { manageAccess } from "../../scripts/manage-access";
 
@@ -213,5 +213,54 @@ test("メール配送サーバー停止時は送信失敗を表示し、再試�
   } finally {
     execFileSync("docker", ["start", "supabase_inbucket_machine-web-develop"], { stdio: "pipe" });
     await admin.auth.admin.deleteUser(created.data.user!.id);
+  }
+});
+
+test("標準メールのPKCE再設定は同じブラウザーだけで完了し、GET・再利用・別ブラウザーを拒否", async ({ page, browser }) => {
+  const email = `pkce-${randomUUID()}@example.test`;
+  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const id = created.data.user!.id;
+  const outsider = await browser.newContext();
+  try {
+    await page.goto("/auth/recover");
+    await page.getByLabel("メールアドレス").fill(email);
+    await page.getByRole("button", { name: "再設定メールを送信" }).click();
+    await expect(page.getByRole("status")).toContainText("登録がある場合");
+    const received = await mail(email);
+    const customLink = new URL(received.HTML.match(/href="([^"]+)"/)![1].replaceAll("&amp;", "&"));
+    // ローカルの独自テンプレートから同じトークンを取り、標準ConfirmationURLの実Auth経路を通す。
+    const standardLink = new URL("/auth/v1/verify", readLocalStatus().url);
+    standardLink.searchParams.set("token", customLink.searchParams.get("token_hash")!);
+    standardLink.searchParams.set("type", "recovery");
+    standardLink.searchParams.set("redirect_to", `${origin}/auth/callback`);
+    await page.goto(standardLink.href);
+    await expect(page).toHaveURL(/\/auth\/callback\?code=/);
+    const callback = page.url();
+    await expect(page.getByRole("button", { name: "確認して続ける" })).toBeVisible();
+    await page.reload();
+    // callbackのGETだけではログインセッションを作らない。
+    expect((await page.context().cookies()).some(({ name }) => /^sb-.*-auth-token(?:\.\d+)?$/.test(name))).toBe(false);
+    const another = await outsider.newPage();
+    await another.goto(callback);
+    await another.getByRole("button", { name: "確認して続ける" }).click();
+    await expect(another.getByRole("status")).toContainText("リンクの期限が切れているか");
+    await page.getByRole("button", { name: "確認して続ける" }).click();
+    await expect(page.getByRole("heading", { name: "パスワードを設定" })).toBeVisible();
+    const secret = randomBytes(24).toString("base64url");
+    await page.getByLabel("新しいパスワード").fill(secret);
+    await page.getByLabel("パスワードの確認").fill(secret);
+    await page.getByRole("button", { name: "パスワードを保存" }).click();
+    await expect(page.getByRole("status")).toContainText("パスワードを設定しました");
+    const { data, error } = await localClients().publicClient().auth.signInWithPassword({ email, password: secret });
+    expect(error).toBeNull();
+    expect(data.user?.id).toBe(id);
+    await page.goto(callback);
+    await page.getByRole("button", { name: "確認して続ける" }).click();
+    await expect(page.getByRole("status")).toContainText("リンクの期限が切れているか");
+    await page.goto(`${origin}/auth/callback?code=${randomUUID()}&type=recovery&token_hash=${"a".repeat(30)}`);
+    await expect(page.getByRole("button", { name: "確認して続ける" })).toHaveCount(0);
+  } finally {
+    await outsider.close();
+    await admin.auth.admin.deleteUser(id);
   }
 });

@@ -1,4 +1,4 @@
-# B05 共通画面・デザイン
+# 共通画面・デザイン（B05・B15-01）
 
 公開入口・問い合わせ案内と会員向け画面の共通部品を定義する。認証・RLSは[B04](authentication.md)、役割の正本は[権限管理](access-control.md)。
 
@@ -6,7 +6,10 @@
 
 | ページ | 利用者・内容 |
 | --- | --- |
-| `/` | 公開。3部門の紹介、ログインと問い合わせへの導線 |
+| `/` | 公開。理念、45名・3部門、現在の活動日時・場所・テーマ、地域との交流、実績、FAQ、Instagram・問い合わせへの導線 |
+| `/circle` | 公開。理念、学び方、仲間、将来の目標 |
+| `/activities` | 公開。大学公式記事の実績、地域活動、過去の活動、Instagram |
+| `/departments/[slug]` | 公開。finance / ai-data / app-developmentの紹介。会員向け部門画面とは別 |
 | `/contact` | 公開。「窓口準備中」、ログイン・再設定の案内 |
 | `/login`、`/auth/*` | 共通の認証フォームと問い合わせ導線 |
 | `/app` | 有効会員のホーム。部門紹介と利用可能な部門ページへのリンク |
@@ -48,7 +51,9 @@ Next.jsのストリーミング開始後は、404や拒否の画面でもHTTPス
 
 ## 色・余白・共通部品
 
-正本は `src/app/globals.css` のCSS変数。スタイルはCSS Modulesを使用する。
+会員・認証画面の正本は `src/app/globals.css` のCSS変数。スタイルはCSS Modulesを使用する。
+
+公開ページは `PublicShell` 内に限定した深緑のインク・生成りの紙・朱色のアクセントと、研究ノートをイメージした図版・日本語の明朝見出しを使う。`src/components/public-shell.module.css` と `src/components/public/site.module.css` が正本。本文は18px、ナビゲーションは16px、補足は14〜16pxを基本とし、スマートフォンでも本文を縮小しない。外部フォント・SNS埋め込みは使わず、Instagramは通常の外部リンクで案内する。原稿と出典は[公開コンテンツ](public-content.md)を参照。
 
 | 用途 | 変数・値 |
 | --- | --- |

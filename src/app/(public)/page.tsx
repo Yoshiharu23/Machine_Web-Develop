@@ -1,40 +1,50 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { departments } from "@/features/departments/data";
-import styles from "./page.module.css";
+import { activities, circleFacts, communityActivities, faqs, publicDepartments, universityArticles, values } from "@/features/public/content";
+import { FieldGraphic } from "@/components/public/research-diagram";
+import { ResearchDesk } from "@/components/public/research-desk";
+import { CurrentActivities } from "@/components/public/current-activities";
+import { JoinBanner } from "@/components/public/join-banner";
+import { SocialLink } from "@/components/public/social-link";
+import styles from "@/components/public/site.module.css";
 
+export const metadata: Metadata = {
+  title: { absolute: "マシンエコノミクス | 立命館大学 経済学AI研究会 · Machine Economics" },
+  description: "経済学、AI・データ、実用的なプログラミング。45人の仲間と学び、大学・地域とつながる立命館大学の学術サークル、マシンエコノミクス。理念・3部門・活動を紹介します。",
+};
 export default function HomePage() {
-  return (
-    <main id="main-content" tabIndex={-1} className="container">
-        <section className={styles.hero} aria-labelledby="hero-title">
-          <div className={styles.heroCopy}>
-            <p className="eyebrow">LEARN. BUILD. CONNECT.</p>
-            <h1 id="hero-title">学びを、つなぐ。<br />アイデアを、かたちに。</h1>
-            <p className={styles.lead}>ファイナンス、AI・データ、アプリ開発。<br />それぞれの好奇心が交わる、私たちの活動拠点。</p>
-            <Link className="button" href="/login">会員ログイン <span aria-hidden="true">→</span></Link>
-          </div>
-          <div className={styles.visual} aria-hidden="true">
-            <div className={styles.orbit} />
-            <span className={styles.visualLabel}>OUR LEARNING NETWORK</span>
-            <div className={styles.center}>M<span>e</span><small>CONNECT THE DOTS</small></div>
-            <span className={`${styles.node} ${styles.nodeFinance}`}>01 / FINANCE</span>
-            <span className={`${styles.node} ${styles.nodeAi}`}>02 / AI & DATA</span>
-            <span className={`${styles.node} ${styles.nodeApp}`}>03 / DEVELOPMENT</span>
-            <span className={styles.visualFoot}>異なる視点から、ひとつ先へ。</span>
-          </div>
-        </section>
-
-        <section id="departments" className={styles.departments} aria-labelledby="departments-title">
-          <div className={styles.sectionHeading}><div><p className="eyebrow">OUR DEPARTMENTS</p><h2 id="departments-title">3つの分野から、広がる学び。</h2></div><span>興味を起点に、ともに学ぶ。</span></div>
-          <div className={styles.grid}>
-            {departments.map((department) => (
-              <article key={department.id} className={styles.department}>
-                <span className={styles.number}>{department.number}</span>
-                <p className={styles.english}>{department.english}</p>
-                <h3>{department.name}</h3><p>{department.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-    </main>
-  );
+  return <main id="main-content" tabIndex={-1}>
+    <section className={styles.hero} aria-labelledby="hero-title">
+      <div>
+        <p className={styles.eyebrow}>創設{circleFacts.year}年目の学術サークル</p>
+        <h1 id="hero-title">経済を読む。<br />データで試す。<br /><span className={styles.underlined}>自分でつくる。</span></h1>
+        <p className={styles.lead}>マシンエコノミクスは、経済学・AI・プログラミングを学ぶ45人が集まる、若く勢いのあるサークルです。研究も制作も地域との活動も、自分たちで広げています。</p>
+        <Link href="/circle" className={styles.primaryLink}>私たちについて <span aria-hidden="true">→</span></Link>
+      </div>
+      <ResearchDesk />
+    </section>
+    <section className={styles.facts} aria-label="サークルの現在"><div><span className={styles.factLabel}>サークルの仲間</span><strong>{circleFacts.members}<small>人</small></strong><span className={styles.factDate}>{circleFacts.confirmedAt}</span></div><div><span className={styles.factLabel}>興味を深める</span><strong>3<small>部門</small></strong><span className={styles.factDate}>ファイナンス / AI・データ / アプリ開発</span></div><div className={styles.factCommunity}><span className={styles.factLabel}>学びのフィールド</span><strong>大学から、地域へ。</strong><span className={styles.factDate}>立命の家・草津市キャンパスツアーなどに参加</span></div></section>
+    <CurrentActivities />
+    <section className={styles.section} aria-labelledby="about-title">
+      <div className={styles.sectionHeading}><p className={styles.eyebrow}>私たちの学び方</p><div><h2 id="about-title">ひとりで調べる。<br />集まって、話してみる。</h2><p>自分の「知りたい」を持ち寄る、開かれた学びのコミュニティ。<br />主体性と知的好奇心を大切に、学問と実践をつなぎます。</p></div></div>
+      <div className={styles.values}>{values.map((value) => <article key={value.number}><span className={styles.number}>{value.number}</span><h3>{value.title}</h3><p>{value.text}</p></article>)}</div>
+    </section>
+    <section id="departments" className={`${styles.section} ${styles.departmentsSection}`} aria-labelledby="departments-title">
+      <div className={styles.sectionHeading}><p className={styles.eyebrow}>研究と制作</p><div><h2 id="departments-title">何を研究しよう。<br />何をつくろう。</h2><p>ファイナンス、AI・データ、アプリ開発。<br />それぞれの専門性を育てながら、分野の境界を越えていく。</p></div></div>
+      <div className={styles.departmentGrid}>{publicDepartments.map((department) => <article key={department.id} className={styles.department} data-field={department.id}>
+        <div className={styles.departmentArt}><div><span>{department.number}</span><span aria-hidden="true">↗</span></div><FieldGraphic field={department.id} /></div>
+        <div className={styles.departmentBody}><h3>{department.name}</h3><p className={styles.departmentLead}>{department.lead}</p><p>{department.description}</p><Link href={`/departments/${department.id}`} className={styles.textLink}>{department.name}を知る <span aria-hidden="true">↗</span></Link></div>
+      </article>)}</div>
+    </section>
+    <section className={styles.community} aria-labelledby="community-title"><div className={styles.communityIntro}><p className={styles.eyebrow}>大学・地域とのつながり</p><h2 id="community-title">学んだことを、<br />地域の体験に。</h2><p>立命館大学とのつながりを深め、<br />大学と地域をつなぐ活動にも取り組んでいます。</p><Link href="/activities#community" className={styles.textLink}>大学・地域との活動を知る <span aria-hidden="true">↗</span></Link></div><div className={styles.communityList}>{communityActivities.map((activity,index) => <article key={activity.id}><span className={styles.number}>0{index+1}</span><h3>{activity.title}</h3><p>{activity.text}</p></article>)}</div></section>
+    <section className={styles.section} aria-labelledby="activities-title">
+      <div className={styles.sectionHeading}><p className={styles.eyebrow}>活動の記録</p><div><h2 id="activities-title">コンペも、講演会も。</h2><p>コンテスト、講演会、自主ゼミ。これまでの活動の一部をご紹介します。</p></div></div>
+      <article className={styles.achievement}><div className={styles.awardNumber} aria-hidden="true">日本大会<br /><strong>優勝</strong></div><div><p className={styles.eyebrow}>企業分析への挑戦</p><h3>{universityArticles[0].title}</h3><p>{universityArticles[0].description}</p><p className={styles.articleDate}>大学記事掲載日 <time dateTime="2024-01-11">2024.01.11</time></p><Link href="/activities#cfa" className={styles.textLink}>実績と大学の紹介記事を見る <span aria-hidden="true">↗</span></Link></div></article>
+      <div>{[...activities.slice(0,2), universityArticles[1]].map((activity,index) => <Link key={activity.id} href={`/activities#${activity.id}`} className={styles.activityRow}><span className={styles.number}>0{index+1}</span><span className={styles.activityCategory}>{activity.category}</span><h3>{activity.title}</h3><span className={styles.pastLabel}>過去の活動</span><span aria-hidden="true">↗</span></Link>)}</div>
+      <div className={styles.alignRight}><Link href="/activities" className={styles.textLink}>これまでの活動を見る <span aria-hidden="true">→</span></Link></div>
+    </section>
+    <section className={styles.vision} aria-labelledby="vision-title"><div><p className={styles.lightEyebrow}>これから取り組みたいこと</p><h2 id="vision-title">次は、何に<br />挑戦しよう。</h2></div><div><p>データ分析や研究発表、アプリ制作。<br />学びを実践に変え、やがて社会や学問の場で<br />活躍できる力を育てることを目指しています。</p><Link href="/circle#vision" className={styles.lightLink}>私たちが目指す未来 <span aria-hidden="true">↗</span></Link></div></section>
+    <section className={styles.section} aria-labelledby="faq-title"><div className={styles.sectionHeading}><p className={styles.eyebrow}>よくある質問</p><h2 id="faq-title">参加の前に、気になること。</h2></div><div className={styles.faqs}>{faqs.map((faq) => <details key={faq.question}><summary><span>{faq.question}</span><span className={styles.faqIcon} aria-hidden="true" /></summary><p>{faq.answer}</p></details>)}</div></section>
+    <SocialLink /><JoinBanner />
+  </main>;
 }

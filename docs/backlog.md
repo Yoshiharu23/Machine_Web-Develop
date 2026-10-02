@@ -79,6 +79,7 @@ B15の素材収集や文案作成は初期版と並行できる。公開情報�
 
 ## 追加管理・子課題
 
+- [B14-01 / #56：ログイン後に本人のユーザーネームを設定・変更できるようにする](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/56)
 - [G04 / #40：開発者の参加準備](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/40)
 - [G04-01 / #49：GOAT-masaの開発開始準備](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/49)
 - [B24-01 / #48：共有検証DBと検証用アプリ](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)

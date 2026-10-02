@@ -8,12 +8,12 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import styles from "./workspace.module.css";
 
 export function MemberShell({ workspace, path, children }: { workspace: Workspace; path: string; children: ReactNode }) {
-  const navigation = [{ href: "/app", label: "会員ホーム" }, { href: "/app/materials", label: "資料ライブラリ" }, { href: "/app/events", label: "活動・イベント" }];
+  const navigation = [{ href: "/app", label: "会員ホーム" }, { href: "/app/materials", label: "資料ライブラリ" }, { href: "/app/events", label: "活動・イベント" }, { href: "/app/me", label: "マイページ" }];
   if (managedDepartments(workspace).length) navigation.push({ href: "/app/manage", label: "運用管理" });
   return <div className={styles.shell}>
     <header className={styles.header}>
       <Link href="/app" prefetch={false} className={styles.brand}>Machine Economics<span>MEMBER WORKSPACE</span></Link>
-      <div className={styles.account}><span className={styles.name}>{workspace.displayName}</span><form action={logout}><SubmitButton>ログアウト</SubmitButton></form></div>
+      <div className={styles.account}><Link href="/app/me" prefetch={false} className={styles.name} aria-label={`ユーザーネームを変更：${workspace.displayName}`}>{workspace.displayName}</Link><form action={logout}><SubmitButton>ログアウト</SubmitButton></form></div>
     </header>
     <div className={styles.workspace}>
       <nav className={styles.sidebar} aria-label="会員画面のナビゲーション">

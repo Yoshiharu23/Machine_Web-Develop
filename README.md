@@ -2,7 +2,7 @@
 
 マシンエコノミクスのサークルWebアプリです。会員向けに資料・活動情報・メンバー情報をまとめ、外部向けにサークルや部門の活動を紹介します。
 
-**更新日：2026-10-02。B08の資料ライブラリに加え、B14-01のユーザーネーム設定を追加しました。Drive実接続はvetagevleが担当し、管理者への確認待ちです。**
+**更新日：2026-10-03。B08の資料ライブラリに加え、B14-01のユーザーネーム設定を追加しました。Drive実接続はvetagevleが担当し、管理者への確認待ちです。**
 
 ## 開発体制
 
@@ -33,13 +33,13 @@ vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projec
 | B09以降 | 既存資料の移行、会員管理、活動機能などは後続課題 |
 | [B14-01 / #56](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/56)：ユーザーネーム設定 | マイページから本人の表示名を変更可能。ヘッダーへ反映し、再ログイン後も保持。B14のその他のプロフィール機能は後続課題 |
 | 問い合わせ | 「窓口準備中」。具体的な方式・連絡先は[#37](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37)で決定 |
-| 共有検証・本番環境 | [共有検証アプリ](https://machine-web-staging.onrender.com)をRender Freeに配置済み。Supabase Freeの検証DBへ接続。初回パスワード設定への対応・実ログインと複数人での受け入れは確認中。本番は未構築。所有者・費用は[G03 / #23](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23)、環境整備は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)で管理 |
+| 共有検証・本番環境 | [共有検証アプリ](https://machine-web-staging.onrender.com)をRender Freeに配置済み。Supabase Freeの検証DBへ接続。所有者のログインとBrevo経由の試験メール配達を確認済み。他開発者の本人照合・会員設定・受け入れは[#58](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/58)で継続中。メール設定は[共有検証環境](docs/staging-environment.md)を参照。本番は未構築。所有者・費用は[G03 / #23](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23)、環境整備は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)で管理 |
 
 DriveはサークルのGoogle Workspace共有ドライブを使う方針です。管理者への問い合わせが必要なため接続を後回しにしており、実際の接続・アップロード・共有権限の検証は未完了です。
 
 ## ユーザーネームの設定
 
-ログイン後、ナビゲーションの「マイページ」またはヘッダーの自分の名前から設定画面（`/app/me`）を開きます。「ユーザーネーム（表示名）」へ日本語やニックネームを1〜80文字で入力し、「ユーザーネームを保存」を押してください。前後の空白は取り除かれます。ログインには引き続きメールアドレスを使います。共有検証アプリへ反映するには、この変更のマージと再デプロイが必要です。
+ログイン後、ナビゲーションの「マイページ」またはヘッダーの自分の名前から設定画面（`/app/me`）を開きます。「ユーザーネーム（表示名）」へ日本語やニックネームを1〜80文字で入力し、「ユーザーネームを保存」を押してください。前後の空白は取り除かれます。ログインには引き続きメールアドレスを使います。2026-10-03に共有検証アプリへ反映済みです。
 
 ## 技術構成
 

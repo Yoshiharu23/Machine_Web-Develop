@@ -1,6 +1,6 @@
 # 共有検証環境
 
-更新日：2026-10-01。親は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)、実作業は[B24-01 / #48](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)。ユーザーは共有検証環境の先行準備と無料枠のみの利用を指定した。
+更新日：2026-10-03。親は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)、実作業は[B24-01 / #48](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)。ユーザーは共有検証環境の先行準備と無料枠のみの利用を指定した。
 
 ## 構成と現在の状態
 
@@ -12,7 +12,7 @@
 | アプリ | [Render Free Web Service](https://machine-web-staging.onrender.com)をSingaporeに配置済み。main、自動デプロイOFF、ヘルスチェック `/login` |
 | 費用 | 無料枠のみ。有料への変更・追加課金・決済方法の登録は行わない。無料枠で利用不可なら停止して状況を記録する |
 | データ | 架空資料と本人別・役割別の検証アカウント。本番データをコピーしない |
-| 進捗 | 接続先の分離・配置前チェック・配置設定を実装済み。DBへの5件のSQL適用と13テーブルのRLS有効化を確認済み。公開URLを確認済み。本人ログイン・複数人の受け入れは未完了 |
+| 進捗 | 接続先の分離・配置前チェック・配置設定を実装済み。DBへの5件のSQL適用と13テーブルのRLS有効化を確認済み。公開URLを確認済み。所有者本人のログインとBrevo経由の試験メール配達を確認済み。他開発者の本人照合・会員設定・受け入れは継続中 |
 
 Next.jsのNode.jsサーバー機能を利用する。[render.yaml](../render.yaml)はFreeを明示し、自動デプロイを無効にする。Yoshiharu23が対象コミットのCI成功とDB適用結果を確認して手動配備する。2026-10-01にCI成功済みのmain `d46d2e2` を初回配置した。PRごとのプレビューから同じ共有DBへ自動接続しない。
 
@@ -43,13 +43,51 @@ Advisorの確認結果：セキュリティERRORは0。資料管理の2つのSEC
 
 ### パスワード設定と無料メールの制約
 
-新しいSupabase Freeプロジェクトでは標準SMTP利用時にメールテンプレートを編集できない。[公式変更履歴](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)。現在配置済みの `d46d2e2` は独自テンプレートのtoken_hash方式のみ対応しているため、標準メールのPKCE callback対応を追加するPRのレビュー・マージ・再配置が必要。
+新しいSupabase Freeプロジェクトでは標準SMTP利用時にメールテンプレートを編集できない。[公式変更履歴](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)。PR #54の標準メールPKCE callback対応はマージ済み。2026-10-02に `55dfc90d` を再配置し、所有者本人からログイン成功の報告を受けた。
 
 対応版の配置後は、本人が検証アプリの「パスワードを忘れた方・メールの再送」から送信し、**同じブラウザー**でメール内リンクを開く。「確認して続ける」を押して12文字以上のパスワードを設定し、ログインする。パスワード・メールリンク・認証コードはチャットやIssueへ貼らない。ブラウザーが違う、期限切れ、使用済みの場合は最初から再送する。
 
 PKCEではメール内のSupabase確認URLが先に消費され、アプリでは確認ボタンのPOSTでコードをセッションへ交換する。アプリcallbackのGETは交換しないが、標準メール自体のリンクスキャンによる消費を完全には防げない。従来のtoken_hash方式は維持する。管理画面の「Send password recovery」はアプリのverifier Cookieを作らないため、この手順には使わない。
 
-標準SMTPには送信先・送信数制限がある。本人への配送も実測するまで成功扱いにしない。他の開発者のメール配送、招待受諾、資料操作・権限回収、3名それぞれの受け入れは残件。無料枠で配送できなければ無料の外部SMTP等を別途選定し、有料契約へ自動変更しない。
+標準SMTPはSupabase組織のチーム登録アドレスに送信先が限定されるため、2026-10-02にBrevoの外部SMTPへ切り替えた。メール配送だけのためにSupabase管理権限を付与しない。他の開発者のメール配送、招待受諾、資料操作・権限回収、3名それぞれの受け入れは残件。
+
+## 認証メールの配送（B24-01-02 / #58）
+
+[メール配送課題 #58](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/58)で管理する。Supabase Authが確認リンクを発行し、Brevoがメールを配送する。RenderへSMTPキーを設定する必要はない。
+
+| Supabase SMTPの項目 | 設定 |
+| --- | --- |
+| Enable custom SMTP | 有効 |
+| Sender email address | BrevoでVerifiedとなった所有者の送信元。実値は管理画面で管理 |
+| Sender name | Machine-economics |
+| Host / Port | `smtp-relay.brevo.com` / `587` |
+| Username | **Brevo SMTP画面のLogin**。キーの名前やBrevoログイン用メールとは別 |
+| Password | **SMTPキーの値**。APIキー、キーの名前、Brevoのログインパスワードを使わない |
+| Minimum interval per user | 60秒 |
+
+設定はSupabaseのAuthentication → Emails → SMTP Settingsで保存する。キーはチャット・Issue・Git・スクリーンショットへ記録しない。更新時は新しいSMTPキーを設定して配達確認してから古いキーを無効化し、Brevo画面の有効期限も管理する。
+
+2026-10-02の試験では `535 5.7.8 Authentication failed` が発生した。UsernameにSMTPキーの名前が入っていたため、BrevoのLoginへ修正した。その後、検証アプリの再設定フォームから所有者宛てに送信し、**2026-10-02 18:07 JSTのSent / Deliveredを2026-10-03にBrevoログで確認**した。Deliveredは相手側メールサーバーへの配達を示す。本人の受信箱・迷惑メールフォルダーでの受信やリンク操作、他の宛先への配達は別途確認する。
+
+無料枠は確認時点でBrevoが1日300通。Supabaseの外部SMTP有効化時の案内は1時間30通であり、実際の上限は両サービスの設定に従う。送信元がGmailのため、試験メールのFromはBrevo側ドメインへ置換されていた。独自ドメインなしの暫定構成として実配送を確認し、恒久運用の送信ドメイン認証は別途検討する。有料プラン・ドメイン購入は行っていない。[Supabase標準SMTPの制限](https://supabase.com/docs/guides/auth/auth-smtp)、[Brevo無料枠](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan)、[送信元置換の仕様](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders)。
+
+### 招待メールのテンプレート
+
+2026-10-03、クラウドのInvite userを[検証環境用テンプレート](../supabase/templates/invite-staging.html)へ更新。件名は「【Machine Economics】会員アカウントへの招待」。`SiteURL`が検証アプリのOrigin（末尾スラッシュなし）であることを確認し、`{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=invite`へ直接案内する。Dashboardからの招待でも、可変のRedirectToに依存せず確認画面を開ける。GETでは検証せず、アプリの確認ボタンのPOSTで既存の`verifyOtp`を使う。再読込後に本文の保存を確認し、実在する招待先での受諾試験は本人照合後に行う。
+
+ローカル用の`invite.html`・`config.toml`は変更しない。クラウドのReset passwordは配達確認済みの標準PKCEテンプレートを維持する。
+
+### 他の開発者の利用開始
+
+1. 本人のメールアドレスと既存AuthアカウントのUUIDを所有者が照合する。推測で既存アカウントの資格・パスワードを変更しない。
+2. アプリ側の有効な会員レコードも必要。Authだけにユーザーを追加しても会員画面は使えない。本人照合後、最小の一般会員資格を設定して監査を記録し、所属・運用役割は別途合意する。
+3. 招待未受諾者は招待メール、受諾済みの登録者は検証アプリの再設定画面を使う。再設定フォームは未登録宛先でも登録有無を明かさないため、画面の送信案内だけで配達成功と判定しない。
+4. BrevoのTransactional → Email → Logsで対象のSent / Deliveredまたは失敗理由を確認する。本文プレビューや認証リンクをIssueへ転記しない。
+5. 本人がメールを受信し、同じブラウザーでリンクを開いてパスワードを設定する。その後、本人専用アカウントで会員ホーム・マイページと許可範囲を確認する。
+
+## ユーザーネーム設定の配置（2026-10-03）
+
+PR #57マージ後のmain `0bc5fd5e7af90fb035fc846f9b3741dde3976ecb`（[CI成功](https://github.com/Yoshiharu23/Machine_Web-Develop/actions/runs/36959241429)）を手動再配置。`dep-db0d0tm0tbcc73fa7lk0`がLiveとなり、会員ナビゲーション・ヘッダーから`/app/me`で本人の表示名を変更できる版を配信する。Free・自動デプロイOFFを維持し、DBマイグレーションは追加していない。
 
 ## DB作成・初期設定
 

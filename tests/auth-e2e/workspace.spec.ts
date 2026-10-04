@@ -31,8 +31,8 @@ test("共通導線、所属部門、資料・イベントの空状態と権限�
   await expect(page.getByRole("form", { name: "資料の検索条件" })).toBeVisible();
   await expect(page.getByRole("status")).toContainText("閲覧できる資料：3件");
   await expect(page.getByRole("link", { name: /登録|アップロード/ })).toHaveCount(0);
-  await navigation.getByRole("link", { name: "活動・イベント", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "活動予定の掲載を準備しています" })).toBeVisible();
+  await navigation.getByRole("link", { name: "活動・出席", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "掲載されている活動はありません" })).toBeVisible();
   for (const route of ["/app/departments/ai-data", "/app/manage"]) {
     await page.goto(route);
     await expect(page.getByRole("heading", { name: "このページを利用する権限がありません。" })).toBeVisible();
@@ -73,8 +73,8 @@ test("既存セッションの役割回収を次の画面遷移で反映し、�
   try {
     await login(page, "operator@example.test");
     await admin.from("member_operation_roles").delete().eq("member_id", operator);
-    await page.getByRole("navigation", { name: "会員画面のナビゲーション" }).getByRole("link", { name: "活動・イベント", exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("活動・イベント");
+    await page.getByRole("navigation", { name: "会員画面のナビゲーション" }).getByRole("link", { name: "活動・出席", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("活動・出席");
     await expect(page.getByRole("link", { name: "運用管理", exact: true })).toHaveCount(0);
     await page.goto("/app/manage");
     await expect(page.getByRole("heading", { name: "このページを利用する権限がありません。" })).toBeVisible();
@@ -105,7 +105,7 @@ test("読み込み中、DB障害、再試行による復旧を表示する", asy
   } finally { container("start"); }
   await expect.poll(async () => !(await admin.from("departments").select("id")).error).toBe(true);
   await page.getByRole("button", { name: "再試行する" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("活動・イベント");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("活動・出席");
 });
 
 test("404から戻れ、狭い画面とキーボードでも共通ナビゲーションを操作できる", async ({ page }) => {

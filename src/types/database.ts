@@ -1,6 +1,8 @@
 // マイグレーションに対応する型。DB変更時は合わせて更新する。
 type Table<Row, Insert> = { Row: Row; Insert: Insert; Update: Partial<Insert>; Relationships: [] };
 type Membership = { member_id: string; department_id: string };
+export type Activity = { id: string; title: string; description: string; location: string; department_id: string | null; starts_at: string; ends_at: string; cancelled: boolean; created_by: string; created_at: string };
+export type ActivityInput = Pick<Activity, "title" | "description" | "location" | "department_id" | "starts_at" | "ends_at" | "cancelled">;
 export type MaterialInsert = {
   id: string; title: string; description?: string; file_url: string;
   file_type: "pdf" | "colab" | "youtube" | "other"; academic_year?: number | null;
@@ -15,6 +17,8 @@ type MemberInsert = { id: string; display_name: string; status?: "active" | "sus
 export type Database = {
   public: {
     Tables: {
+      activities: Table<Activity, ActivityInput & { id?: string; created_by?: string }>;
+      activity_attendance: Table<{ activity_id: string; member_id: string; attended_at: string }, { activity_id: string; member_id: string; attended_at?: string }>;
       material_audit: Table<{ id: string; occurred_at: string; actor_id: string; material_id: string; request_id: string; action: string; outcome: string; code: string; reason: string; before_revision: number | null; after_revision: number | null }, never>;
       material_requests: Table<{ actor_id: string; request_id: string; material_id: string; fingerprint: string; result: unknown; created_at: string }, never>;
       material_categories: Table<{ id: string; name: string }, { id: string; name: string }>;
@@ -31,6 +35,8 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      record_attendance: { Args: { target: string }; Returns: string };
+      activity_roster: { Args: { target: string }; Returns: { member_id: string; display_name: string; attended_at: string }[] };
       search_materials: { Args: { keyword?: string; department_filter?: string; year_filter?: string; category_filter?: string; tag_filter?: string; sort_order?: string; page_number?: number }; Returns: unknown };
       list_managed_materials: { Args: { page_number?: number; target_id?: string }; Returns: unknown };
       mutate_material: { Args: { request_id: string; target_id: string; operation: string; expected_revision: number; metadata: unknown; visibility: string; reason: string }; Returns: unknown };

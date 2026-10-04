@@ -35,7 +35,7 @@
 | B07 | [#7 Drive連携・運用担当による資料更新](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/7) | P1 |
 | B08 | [#8 一覧・検索・フィルタ・閲覧](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/8) | P1 |
 | B09 | [#9 既存資料の試験移行・会員試用](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/9) | P1 |
-| B10 | [#10 活動・出席の既存フォームへの導線](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/10) | P1 |
+| B10 | [#10 活動ごとの出席ボタンと出席管理](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/10) | P1 |
 | B11 | [#11 試験提供・運用手順を整える](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/11) | P1 |
 | B05の子課題 | [#37 問い合わせ窓口の方式・連絡先・運用担当を決定する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37) | P1 |
 | B22 | [#27 会員招待・所属・利用停止の運用管理画面を実装する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/27) | P1 |
@@ -66,7 +66,7 @@
 | ID | Issue | 優先度 |
 | --- | --- | --- |
 | B18 | [#18 RAGチャットボット](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/18) | P3 |
-| B19 | [#19 出席DB統合・個人向け履歴](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/19) | P3 |
+| B19 | [#19 出席の個人履歴・集計・訂正と既存データ移行](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/19) | P3 |
 | B20 | [#20 追加ストレージ・通知拡張](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/20) | P3 |
 
 ## 着手と完了の判断

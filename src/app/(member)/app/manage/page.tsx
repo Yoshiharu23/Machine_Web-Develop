@@ -13,6 +13,7 @@ export default function ManagePage() {
       <ul className={styles.scopeList}>{managedDepartments(workspace).map(({ id, name }) => <li key={id} className={styles.badge}>{name}</li>)}</ul>
       <p>運用できる範囲と資料を閲覧できる範囲は異なります。機密資料の閲覧には個別の許可が必要です。</p>
     </section>
+    <section className={styles.section}><StatePanel title="活動・出席の管理"><p>活動の日時・案内・中止を設定し、担当する活動の出席者を確認できます。</p><Link className="button" href="/app/manage/events" prefetch={false}>活動管理へ</Link></StatePanel></section>
     <section className={styles.section}><StatePanel title="資料の登録・更新">
       <p>担当範囲と閲覧許可のある資料を管理できます。Drive接続は確認待ちです。</p>
       <Link className="button" href="/app/manage/materials" prefetch={false}>資料管理へ</Link>

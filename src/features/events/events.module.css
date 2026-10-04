@@ -1,0 +1,16 @@
+.toolbar { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin:1.5rem 0; }
+.list { display:grid; gap:1.2rem; }
+.card { border:1px solid var(--line); border-left:5px solid var(--green); padding:clamp(1rem,3vw,2rem); border-radius:var(--radius-md); background:var(--surface); overflow-wrap:anywhere; }
+.card h2 { font-size:clamp(1.25rem,3vw,1.6rem); margin:.7rem 0; }
+.card p { margin:.6rem 0; }
+.details { white-space:pre-wrap; }
+.status { font-weight:700; color:var(--green); }
+.form { display:grid; gap:1.2rem; max-width:48rem; }
+.form label { display:grid; gap:.5rem; font-weight:600; }
+.form input, .form textarea, .form select { width:100%; min-width:0; font:inherit; padding:.7rem; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); }
+.form textarea { min-height:8rem; }
+.form .checkbox { display:flex; align-items:center; gap:.7rem; }
+.checkbox input { width:auto; }
+.message { padding:1rem; background:var(--green-soft); border-left:4px solid var(--green); margin-bottom:1.5rem; }
+.roster { list-style:none; padding:0; }
+.roster li { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem; border-bottom:1px solid var(--line); padding:1rem 0; overflow-wrap:anywhere; }

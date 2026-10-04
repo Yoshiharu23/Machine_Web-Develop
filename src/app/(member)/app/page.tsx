@@ -13,7 +13,7 @@ export default function MemberPage() {
     <header className={styles.intro}><p className="eyebrow">MEMBER HOME</p><h1>学びのつづきは、ここから。</h1><p>あなたの部門や活動の情報を、ひとつの場所に。</p></header>
     <div className={styles.quickLinks}>
       <Link className="button" href="/app/materials" prefetch={false}>資料ライブラリへ</Link>
-      <Link className="button" href="/app/events" prefetch={false}>活動・イベントへ</Link>
+      <Link className="button" href="/app/events" prefetch={false}>活動・出席へ</Link>
       {managedDepartments(workspace).length > 0 && <Link className="button" href="/app/manage" prefetch={false}>運用管理へ</Link>}
     </div>
     <section className={styles.section} aria-labelledby="departments-title">

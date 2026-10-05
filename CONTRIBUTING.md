@@ -1,6 +1,6 @@
 # 開発の進め方
 
-開発者はYoshiharu23・vetagevle・GOAT-masaの3名です。日常運用はYoshiharu23以外の数名が担当します。[権限管理](docs/access-control.md) と [Projects運用](docs/project-management.md) に従います。
+開発者はYoshiharu23・vetagevle・GOAT-masaの3名です。検証環境の運用担当者はYoshiharu23、本番はアプリ開発部門長（氏名未定）です。[権限管理](docs/access-control.md) と [Projects運用](docs/project-management.md) に従います。
 
 ## 作業の流れ
 

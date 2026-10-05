@@ -1,0 +1,16 @@
+.card { max-width: 760px; padding: 32px; margin-top: 28px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.card h2 { font-size: 1.5rem; margin-bottom: 12px; }
+.card p { font-size: 1.05rem; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0; margin: 28px 0 0; border: 0; min-width: 0; }
+.legend { font-weight: 700; margin-bottom: 20px; }
+.fields label { display: block; min-width: 0; font-size: 1rem; font-weight: 700; }
+.optional { margin-left: .6rem; font-size: .85rem; color: var(--muted); font-weight: 400; }
+.fields input, .fields select { display: block; width: 100%; min-height: 52px; padding: 12px; margin-top: 8px; border: 1px solid var(--muted); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: inherit; font-size: 1.125rem; }
+.hint { color: var(--muted); }
+.error, .success { padding: 14px 16px; border-left: 4px solid; overflow-wrap: anywhere; }
+.error { color: #802b20; background: #fff1ec; }
+.success { color: var(--green); background: var(--green-soft); }
+.card button { font-size: 1rem; }
+.departments { display: flex; gap: 12px; flex-wrap: wrap; list-style: none; padding: 0; }
+.departments li { background: var(--green-soft); border-radius: var(--radius-md); padding: 8px 16px; font-weight: 700; }
+@media (max-width: 700px) { .card { padding: 24px 20px; } .fields { grid-template-columns: 1fr; gap: 20px; } .card button { width: 100%; } }

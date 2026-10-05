@@ -1,4 +1,5 @@
 // マイグレーションに対応する型。DB変更時は合わせて更新する。
+import type { BasicProfile } from "../features/profile/validation.ts";
 type Table<Row, Insert> = { Row: Row; Insert: Insert; Update: Partial<Insert>; Relationships: [] };
 type Membership = { member_id: string; department_id: string };
 export type Activity = { id: string; title: string; description: string; location: string; department_id: string | null; starts_at: string; ends_at: string; cancelled: boolean; created_by: string; created_at: string };
@@ -28,6 +29,7 @@ export type Database = {
       contact_messages: Table<{ actor_id: string | null; id: string; thread_id: string; sender: string; body: string; created_at: string; request_id: string | null }, { thread_id: string; sender: string; body: string; created_at?: string; request_id?: string }>;
       contact_events: Table<{ attempts: number; next_attempt_at: string; lease_token: string | null; lease_until: string | null; last_error: string | null; id: string; thread_id: string; kind: string; message_id: string; state: string; created_at: string }, { thread_id: string; kind: string; message_id: string; created_at?: string; state?: string; attempts?: number; next_attempt_at?: string; lease_until?: string; lease_token?: string | null }>;
 
+      member_profiles: Table<BasicProfile & { member_id: string }, BasicProfile & { member_id: string }>;
       activities: Table<Activity, ActivityInput & { id?: string; created_by?: string }>;
       activity_attendance: Table<{ activity_id: string; member_id: string; attended_at: string }, { activity_id: string; member_id: string; attended_at?: string }>;
       material_audit: Table<{ id: string; occurred_at: string; actor_id: string; material_id: string; request_id: string; action: string; outcome: string; code: string; reason: string; before_revision: number | null; after_revision: number | null }, never>;

@@ -26,7 +26,7 @@ export type Database = {
       contact_staff: Table<{ member_id: string }, { member_id: string }>;
       contact_threads: Table<{ assigned_to: string | null; revision: number; id: string; identity_id: string; request_id: string; request_fingerprint: string; category: string; nickname: string; status: string; created_at: string; completed_at: string | null }, { id?: string; identity_id: string; request_id: string; request_fingerprint: string; category: string; nickname?: string; status?: string; assigned_to?: string | null; completed_at?: string | null }>;
       contact_messages: Table<{ actor_id: string | null; id: string; thread_id: string; sender: string; body: string; created_at: string; request_id: string | null }, { thread_id: string; sender: string; body: string; created_at?: string; request_id?: string }>;
-      contact_events: Table<{ attempts: number; next_attempt_at: string; lease_token: string | null; lease_until: string | null; last_error: string | null; id: string; thread_id: string; kind: string; message_id: string; state: string; created_at: string }, { thread_id: string; kind: string; message_id: string; state?: string; attempts?: number; next_attempt_at?: string; lease_until?: string; lease_token?: string | null }>;
+      contact_events: Table<{ attempts: number; next_attempt_at: string; lease_token: string | null; lease_until: string | null; last_error: string | null; id: string; thread_id: string; kind: string; message_id: string; state: string; created_at: string }, { thread_id: string; kind: string; message_id: string; created_at?: string; state?: string; attempts?: number; next_attempt_at?: string; lease_until?: string; lease_token?: string | null }>;
 
       activities: Table<Activity, ActivityInput & { id?: string; created_by?: string }>;
       activity_attendance: Table<{ activity_id: string; member_id: string; attended_at: string }, { activity_id: string; member_id: string; attended_at?: string }>;
@@ -46,6 +46,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      contact_notification_health: { Args: Record<string, never>; Returns: unknown };
       cleanup_contact_data: { Args: { dry_run?: boolean; target_emails?: string[] }; Returns: unknown };
       claim_contact_events: { Args: { batch_size?: number; target_events?: string[] }; Returns: unknown };
       finish_contact_event: { Args: { event_id: string; token: string; delivered: boolean }; Returns: boolean };

@@ -88,8 +88,8 @@ export async function handleContactRequest(request: Request, mode: "local" | "st
       payload = { ...payload, body: p.body.replace(/\r\n?/g,"\n"), request_id: p.request_id };
     }
     const result = await db.rpc("contact_session_action", { session_digest: sessionDigest(token), operation: p.action, payload });
-    if (result.error) return reply({ error: result.error.code === "42501" ? "verify_again" : result.error.code === "P0001" ? "rate_limited" : "save_failed" }, 400);
+    if (result.error) return reply({ error: result.error.code === "42501" ? "verify_again" : result.error.code === "P0001" ? "rate_limited" : "save_failed" }, result.error.code === "P0001" ? 429 : 400);
     const data = result.data as { error?: string };
-    return reply(data, data.error ? data.error === "unauthorized" ? 401 : 400 : 200);
+    return reply(data, data.error ? data.error === "unauthorized" ? 401 : data.error === "rate_limited" ? 429 : 400 : 200);
   } catch { return reply({ error: "invalid_or_unavailable" }, 400); }
 }

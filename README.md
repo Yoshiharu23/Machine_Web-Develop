@@ -2,7 +2,7 @@
 
 マシンエコノミクスのサークルWebアプリです。会員向けに資料・活動情報・メンバー情報をまとめ、外部向けにサークルや部門の活動を紹介します。
 
-**更新日：2026-10-04。B10の活動ごとの出席ボタンと活動管理を追加しました。共有検証環境への反映はマージ後です。Drive実接続はvetagevleが担当し、管理者への確認待ちです。**
+**更新日：2026-10-05。B10の出席・活動管理を共有検証環境へ反映し、Yoshiharu23の運用Write権限と検証用活動を設定しました。Drive実接続はvetagevleが担当し、管理者への確認待ちです。**
 
 ## 開発体制
 
@@ -11,7 +11,7 @@
 | Yoshiharu23 | 開発・技術責任者。実装、レビュー、マージ、リリース、インフラ権限管理 |
 | vetagevle | 開発者。B07のDrive連携、検証、PR作成、レビュー |
 | GOAT-masa | 開発者。担当Issueの実装、検証、PR作成、レビュー。初回担当は調整中 |
-| 運用責任者・運用担当者 | Yoshiharu23以外の数名を想定。氏名・担当範囲は[G01 / #21](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/21)で確定 |
+| 運用担当者 | 検証環境：Yoshiharu23（3部門のアプリ内Writeを設定済み）。本番：アプリ開発部門長（氏名未定）。本番の本人・範囲と運用責任者は[G01 / #21](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/21)で確定 |
 
 各開発者は`main`から`feature/<作業内容>`を作り、Issueごとに主担当を決めます。原則として作成者以外の開発者1名がPRをレビューし、CI成功後にYoshiharu23がマージします。開発権限とアプリの運用権限は別です。[権限方針](docs/access-control.md)・[開発手順](CONTRIBUTING.md)を参照してください。
 
@@ -30,13 +30,17 @@ vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projec
 | [B07 / #7](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/7)：資料更新 | 担当資料の登録・編集・非表示・復元、監査・同時更新対策を実装。新規資料は接続確認待ち。Drive接続は保留 |
 | [B08 / #8](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/8)：資料ライブラリ | 部門・年度・カテゴリ・タグ・日本語検索、並び替え、ページ分割、詳細、資料を開く際の再認可を追加。Drive実環境の閲覧確認は接続後 |
 | [B15-01 / #51](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/51)：公開紹介 | トップ・理念・3部門詳細・活動と実績・問い合わせを刷新。本文を大きくした研究ノート風の紹介に更新。現在の活動日・場所・テーマ、大学・草津市の公式記事を掲載し、Instagramのサークルアイコンを使用。原稿の根拠は[公開コンテンツ](docs/public-content.md) |
-| [B10 / #10](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/10)：活動・出席 | 活動ごとの出席ボタン、重複防止、時間・所属・資格の検査、運用者の活動登録・編集・中止と出席者一覧を追加。参加予定は設けない。[操作・配置手順](docs/attendance.md)。共有検証環境へのDB適用・配置はマージ後 |
+| [B10 / #10](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/10)：活動・出席 | 活動ごとの出席ボタン、重複防止、時間・所属・資格の検査、運用者の活動登録・編集・中止と出席者一覧を追加。参加予定は設けない。[操作・配置手順](docs/attendance.md)。2026-10-05に共有DBへ適用・アプリ配置済み |
 | B09などの後続課題 | 既存資料の移行、会員管理、予定連携、出席の集計・訂正など |
 | [B14-01 / #56](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/56)：ユーザーネーム設定 | マイページから本人の表示名を変更可能。ヘッダーへ反映し、再ログイン後も保持。B14のその他のプロフィール機能は後続課題 |
 | 問い合わせ | 「窓口準備中」。具体的な方式・連絡先は[#37](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37)で決定 |
 | 共有検証・本番環境 | [共有検証アプリ](https://machine-web-staging.onrender.com)をRender Freeに配置済み。Supabase Freeの検証DBへ接続。所有者のログインとBrevo経由の試験メール配達を確認済み。他開発者の本人照合・会員設定・受け入れは[#58](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/58)で継続中。メール設定は[共有検証環境](docs/staging-environment.md)を参照。本番は未構築。所有者・費用は[G03 / #23](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/23)、環境整備は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)で管理 |
 
 DriveはサークルのGoogle Workspace共有ドライブを使う方針です。管理者への問い合わせが必要なため接続を後回しにしており、実際の接続・アップロード・共有権限の検証は未完了です。
+
+## 共有検証アプリの操作
+
+活動の検証は[活動・出席](https://machine-web-staging.onrender.com/app/events)から行います。Yoshiharu23は「運用管理」→「活動管理」で3部門の活動を更新できます。検証用の未来3件・過去3件と、登録時に6時間の受付時間を設けた出席確認用1件を用意しました。時間の経過で受付中の活動も過去へ移るため、再検証時は日時を編集するか新しい活動を作ってください。詳細は[検証用活動](docs/attendance.md#共有検証環境で試す)を参照してください。
 
 ## ユーザーネームの設定
 

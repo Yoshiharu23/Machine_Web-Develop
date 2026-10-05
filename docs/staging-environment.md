@@ -1,6 +1,6 @@
 # 共有検証環境
 
-更新日：2026-10-03。親は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)、実作業は[B24-01 / #48](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)。ユーザーは共有検証環境の先行準備と無料枠のみの利用を指定した。
+更新日：2026-10-05。親は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)、実作業は[B24-01 / #48](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)。ユーザーは共有検証環境の先行準備と無料枠のみの利用を指定した。
 
 ## 構成と現在の状態
 
@@ -12,7 +12,7 @@
 | アプリ | [Render Free Web Service](https://machine-web-staging.onrender.com)をSingaporeに配置済み。main、自動デプロイOFF、ヘルスチェック `/login` |
 | 費用 | 無料枠のみ。有料への変更・追加課金・決済方法の登録は行わない。無料枠で利用不可なら停止して状況を記録する |
 | データ | 架空資料と本人別・役割別の検証アカウント。本番データをコピーしない |
-| 進捗 | 接続先の分離・配置前チェック・配置設定を実装済み。DBへの5件のSQL適用と13テーブルのRLS有効化を確認済み。公開URLを確認済み。所有者本人のログインとBrevo経由の試験メール配達を確認済み。他開発者の本人照合・会員設定・受け入れは継続中 |
+| 進捗 | DBへの6件のSQL適用済み（出席用2テーブルを含む）。所有者本人のログインとBrevo経由の試験メール配達を確認済み。他開発者の会員設定は完了し、本人による受け入れは継続中。Yoshiharu23の運用Writeと検証用活動7件を設定済み |
 
 Next.jsのNode.jsサーバー機能を利用する。[render.yaml](../render.yaml)はFreeを明示し、自動デプロイを無効にする。Yoshiharu23が対象コミットのCI成功とDB適用結果を確認して手動配備する。2026-10-01にCI成功済みのmain `d46d2e2` を初回配置した。PRごとのプレビューから同じ共有DBへ自動接続しない。
 
@@ -88,6 +88,16 @@ PKCEではメール内のSupabase確認URLが先に消費され、アプリで�
 ## ユーザーネーム設定の配置（2026-10-03）
 
 PR #57マージ後のmain `0bc5fd5e7af90fb035fc846f9b3741dde3976ecb`（[CI成功](https://github.com/Yoshiharu23/Machine_Web-Develop/actions/runs/36959241429)）を手動再配置。`dep-db0d0tm0tbcc73fa7lk0`がLiveとなり、会員ナビゲーション・ヘッダーから`/app/me`で本人の表示名を変更できる版を配信する。Free・自動デプロイOFFを維持し、DBマイグレーションは追加していない。
+
+## 出席機能の配置と検証担当（2026-10-05）
+
+PR #62のmain `4cc11987da3fe0dfeaa0aef00ddaf77b93735ec0`（[CI成功](https://github.com/Yoshiharu23/Machine_Web-Develop/actions/runs/37202518848)）を配備。Render `dep-db1ggqtg1s2s73a2t46g` は11:17 JSTにLive。先に出席マイグレーションを適用し、MCPの自動採番履歴の当該1行をリポジトリの `20261004030825` へ揃え、6件の履歴を照合した。
+
+出席2テーブルのRLS、公開RPC2件のanon実行不可、直接書き込みの拒否を確認。既存会員・Authユーザーは保持した。公開・ログイン画面200、未ログインの出席・活動管理からログインへの遷移、配備後のアプリerrorログ0件を確認。詳細は[#48の配置記録](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)。
+
+その後、ユーザー指定に従いYoshiharu23へ`operator`と3部門の担当範囲を付与し、監査1件を記録した。これは検証アプリ内のWriteで、本人プロフィール・所属・他の会員の役割は維持。運用責任者への昇格や本番・インフラの追加権限は付与していない。本番担当はアプリ開発部門長（氏名未定）とする。権限の境界は[権限管理](access-control.md)を参照。
+
+共有検証DBへ架空活動7件を登録し、Yoshiharu23のDBロールで登録・閲覧・編集・出席者取得を検証した。配置や設定を再実行して活動を重複登録しない。活動IDや日時はDBの現状を確認し、画面から更新する。[検証用活動と操作手順](attendance.md#共有検証環境で試す)を参照。
 
 ## DB作成・初期設定
 

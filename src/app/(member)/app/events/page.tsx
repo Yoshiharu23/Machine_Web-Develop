@@ -6,7 +6,7 @@ import { currentMember } from "@/lib/auth/member";
 import { departments } from "@/features/departments/data";
 import { managedDepartments } from "@/features/workspace/permissions";
 import { attendActivity } from "@/features/events/actions";
-import { EventMessage } from "@/features/events/components";
+import { ActivityLocation, EventMessage } from "@/features/events/components";
 import { SubmitButton } from "@/features/events/submit-button";
 import { attendanceState, eventDate } from "@/features/events/validation";
 import styles from "@/features/events/events.module.css";
@@ -37,7 +37,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         const state = attendanceState(a, now.getTime()), at = recorded.get(a.id);
         return <article key={a.id} className={styles.card} aria-label={a.title}>
           <p className="eyebrow">{departments.find((d) => d.id === a.department_id)?.name ?? "全部門共通"}</p><h2>{a.title}</h2>
-          <p>{eventDate(a.starts_at)} ～ {eventDate(a.ends_at)}</p>{a.location && <p>場所：{a.location}</p>}{a.description && <p className={styles.details}>{a.description}</p>}
+          <p>{eventDate(a.starts_at)} ～ {eventDate(a.ends_at)}</p><ActivityLocation location={a.location} />{a.description && <p className={styles.details}>{a.description}</p>}
           <p className={styles.status}>{state}</p>
           {at ? <p className={styles.status}>出席済み · {eventDate(at)}</p> : state === "出席受付中" ? <form action={attendActivity}><input type="hidden" name="activity_id" value={a.id} /><SubmitButton>出席する</SubmitButton></form> : <p>{state === "中止" ? "この活動は中止されました。" : state === "受付前" ? "開始時刻になったら、このページを再読み込みしてください。" : "出席の受付は終了しました。"}</p>}
         </article>;

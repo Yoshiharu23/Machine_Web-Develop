@@ -44,6 +44,14 @@ test("出席の実DB検証：本人識別・時間・二重要求・所属・運
     assert.equal((await operator.client.rpc("activity_roster", { target: ids[1] })).error?.code, "42501");
     assert.equal((await lead.client.rpc("activity_roster", { target: ids[1] })).data?.length, 2);
     assert.equal((await member.client.from("activities").insert(base)).error?.code, "42501");
+    assert.deepEqual((await member.client.from("activities").update({ location: "会員による変更" }).eq("id", ids[0]).select("id")).data, []);
+    assert.deepEqual((await operator.client.from("activities").update({ location: "担当外の変更" }).eq("id", ids[0]).select("id")).data, []);
+    const moved = await operator.client.from("activities").update({ location: "担当部門の新教室" }).eq("id", ids[6]).select("location").single();
+    assert.equal(moved.error, null); assert.equal(moved.data?.location, "担当部門の新教室");
+    const sharedLocation = await lead.client.from("activities").update({ location: "共通活動の新教室" }).eq("id", ids[1]).select("location").single();
+    assert.equal(sharedLocation.error, null);
+    assert.equal((await member.client.from("activities").select("location").eq("id", ids[1]).single()).data?.location, "共通活動の新教室");
+    assert.equal((await member.client.from("activities").select("location").eq("id", ids[0]).single()).data?.location, base.location);
     assert.equal((await operator.client.from("activities").insert({ ...base, department_id: null })).error?.code, "42501");
     assert.deepEqual((await operator.client.from("activities").update({ cancelled: true }).eq("id", ids[0]).select("id")).data, []);
     assert.equal((await operator.client.from("activities").update({ cancelled: true }).eq("id", ids[6]).select("id")).data?.length, 1);

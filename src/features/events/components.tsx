@@ -22,9 +22,13 @@ export function ActivityForm({ activity, workspace }: { activity?: Activity; wor
     <label>開始日時（日本時間）<input type="datetime-local" name="starts_at" required defaultValue={activity ? localDateTime(activity.starts_at) : undefined} /></label>
     <label>終了日時（日本時間）<input type="datetime-local" name="ends_at" required defaultValue={activity ? localDateTime(activity.ends_at) : undefined} /></label>
     <p>開始から終了まで出席を受け付けます。記録済みの出席時刻は、活動の編集や中止でも保持されます。</p>
-    <label>場所<input name="location" maxLength={200} defaultValue={activity?.location} /></label>
+    <label>場所<input name="location" maxLength={200} defaultValue={activity?.location} placeholder="例：アクロスウィング アドバンスラーニングルーム" aria-describedby="activity-location-help" /></label>
+    <p id="activity-location-help">建物名・教室名などを200文字以内で記入してください。決まっていない場合は空欄にすると「未定」と表示されます。施設の予約が必要な場合は、別途予約してから場所を記入してください。</p>
     <label>案内<textarea name="description" maxLength={2000} defaultValue={activity?.description} /></label>
     <label className={styles.checkbox}><input type="checkbox" name="cancelled" defaultChecked={activity?.cancelled} />この活動を中止する</label>
     <SubmitButton>{activity ? "活動を保存" : "活動を登録"}</SubmitButton><Link href="/app/manage/events" prefetch={false}>活動管理に戻る</Link>
   </form>;
+}
+export function ActivityLocation({ location }: { location: string }) {
+  return <p className={styles.location}>場所：{location.trim() || "未定"}</p>;
 }

@@ -404,6 +404,7 @@ npm run test:auth
 | 文書 | 内容 |
 | --- | --- |
 | [開発環境と検証](docs/development.md) | 初回起動、設定例、テスト、本番ビルド、コード配置 |
+| [Windows開発環境とテスト実行](docs/windows-setup.md) | PowerShell、Docker Desktop、ローカルSupabase、テストの構築手順 |
 | [開発用Supabase](docs/supabase-development.md) | Docker、DB初期化、架空ユーザー、Auth・DB接続、リセット・停止 |
 | [公開コンテンツ](docs/public-content.md) | 紹介ページの構成、PDF・大学記事の出典、現在の人数・3部門、更新時の注意 |
 | [共通画面・デザイン](docs/ui.md) | ページ構成、権限に応じた導線、状態表示、色・余白・共通部品 |

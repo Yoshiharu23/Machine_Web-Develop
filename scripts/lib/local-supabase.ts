@@ -4,13 +4,13 @@ import { createClient } from "@supabase/supabase-js";
 import { readSupabasePublicConfig } from "../../src/lib/supabase/config.ts";
 import type { Database } from "../../src/types/database.ts";
 
-export const cli = resolve("node_modules/.bin/supabase");
+export const cli = resolve(`node_modules/.bin/supabase${process.platform === "win32" ? ".cmd" : ""}`);
 
 export function readLocalStatus() {
   // .envやremoteのproject-refは入力にしない。起動中のローカルCLIからのみ取得。
   let status;
   try {
-    status = JSON.parse(execFileSync(cli, ["status", "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+    status = JSON.parse(execFileSync(cli, ["status", "--output", "json"], { encoding: "utf8", shell: process.platform === "win32", stdio: ["ignore", "pipe", "pipe"] }));
   } catch {
     throw new Error("ローカルSupabaseの状態を取得できません。Dockerを起動しnpm run db:startを実行してください。");
   }

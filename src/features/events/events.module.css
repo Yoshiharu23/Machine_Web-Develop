@@ -4,6 +4,7 @@
 .card h2 { font-size:clamp(1.25rem,3vw,1.6rem); margin:.7rem 0; }
 .card p { margin:.6rem 0; }
 .details { white-space:pre-wrap; }
+.location { font-weight:600; }
 .status { font-weight:700; color:var(--green); }
 .form { display:grid; gap:1.2rem; max-width:48rem; }
 .form label { display:grid; gap:.5rem; font-weight:600; }

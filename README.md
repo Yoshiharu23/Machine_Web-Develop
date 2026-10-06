@@ -43,6 +43,12 @@ DriveはサークルのGoogle Workspace共有ドライブを使う方針です�
 
 活動の検証は[活動・出席](https://machine-web-staging.onrender.com/app/events)から行います。Yoshiharu23は「運用管理」→「活動管理」で3部門の活動を更新できます。検証用の未来3件・過去3件と、登録時に6時間の受付時間を設けた出席確認用1件を用意しました。時間の経過で受付中の活動も過去へ移るため、再検証時は日時を編集するか新しい活動を作ってください。詳細は[検証用活動](docs/attendance.md#共有検証環境で試す)を参照してください。
 
+## 活動場所の登録・変更
+
+B13は2026-10-06の方針変更により、活動管理の「場所」欄で管理します。運用担当者が「運用管理」→「活動管理」から対象活動を開き、建物名・教室名などを200文字以内で入力して保存します。場所は会員の「活動・出席」と活動管理一覧に表示し、未入力なら「未定」とします。場所が変わった場合も同じ活動を編集します。
+
+施設予約が必要な場合はアプリ外で行います。予約システムや活動場所のSlack自動通知は追加しません。既存の運用権限・会員の閲覧範囲を引き継ぎ、DB更新は不要です。今回の画面変更はPRマージ後のアプリ再配置で反映します。[活動場所の運用手順](docs/attendance.md#活動場所の管理b13)を参照してください。
+
 ## マイページの設定
 
 ログイン後、ナビゲーションの「マイページ」またはヘッダーの自分の名前から設定画面（`/app/me`）を開きます。「ユーザーネーム（表示名）」へ日本語やニックネームを1〜80文字で入力し、「ユーザーネームを保存」を押してください。前後の空白は取り除かれます。ログインには引き続きメールアドレスを使います。2026-10-03に共有検証アプリへ反映済みです。
@@ -59,6 +65,12 @@ B14-02では同じマイページに「基本情報」を追加しました。�
 採用理由は[技術選定](docs/technology.md)、環境の詳細は[開発環境と検証](docs/development.md)を参照してください。
 
 ## 初回セットアップ
+
+利用する環境に合わせて手順を選んでください。以下のColima・`brew`の操作はMac用です。
+
+- [Windows：WSL 2＋Docker Desktop](#windowsでのセットアップ)
+- [GitHub Codespaces：GitHub上の開発環境](#github-codespacesでのセットアップ)
+- Mac：このまま以下へ進む
 
 各開発者が自分のPCにリポジトリをcloneし、そのルートで実行します。先に `node --version` が `v24.x`、`npm --version` が `11.x` であることを確認してください。`.node-version`を置くだけではNode.jsは自動で切り替わりません。
 ```bash
@@ -91,6 +103,262 @@ npm run dev
 `http://localhost:3000`でアプリを開きます。`db:reset`は自分のローカルDBを削除・再作成するため、初回以外は必要な手元データを保全してください。`db:env`はローカル接続用の`.env.local`を生成します。架空アカウントとパスワードの確認方法は[DB開発手順](docs/supabase-development.md)に記載しています。
 
 公開ページだけを確認する場合は、`npm ci` → `npm run dev`で起動できます。ログインと会員機能にはDBが必要です。
+
+## Windowsでのセットアップ
+
+Windows 11で、**WSL 2のUbuntu 24.04＋Docker Desktop**を使う手順です。WSLはWindows内でLinuxを動かす仕組みです。現行のDBスクリプトに合わせ、Node.js・Git・npmコマンドはUbuntu側で実行します。WindowsネイティブのPowerShell／Git Bashでの開発手順とは分けています。
+
+この手順は公式資料とリポジトリの実装を照合して記載しています。Windows実機での実行は未確認です。本人PCでの起動・テスト結果は[#40](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/40)／[#49](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/49)へ記録してください。
+
+### 1. WSL 2とUbuntuを用意する（PowerShell）
+
+初めてWSLを使う場合は、Windowsの「ターミナル」または「PowerShell」を**管理者として実行**し、次を実行してPCを再起動します。既にUbuntuがある場合は新規インストールを省き、その名前を以降のコマンドで使ってください。
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+再起動後、PowerShellで確認します。
+
+```powershell
+wsl --update
+wsl --version
+wsl --list --verbose
+```
+
+Ubuntuの行の`VERSION`が`2`なら準備できています。`1`なら`wsl --set-version Ubuntu-24.04 2`で切り替えます。Ubuntuを初めて開いた際にLinux用のユーザー名・パスワードを設定してください。GitHubやアプリのログイン情報とは別です。詳しくは[MicrosoftのWSL導入手順](https://learn.microsoft.com/ja-jp/windows/wsl/install)を参照してください。
+
+### 2. Docker DesktopをUbuntuと連携する（Windowsの画面）
+
+[Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/)の動作要件を確認してインストールし、起動します。
+
+1. Settings → Generalで「Use the WSL 2 based engine」を有効にします。環境によっては既定で有効で、項目が表示されません。
+2. Settings → Resources → WSL Integrationで、使用するUbuntu（例：Ubuntu-24.04）を有効にして適用します。
+3. Docker Desktopが起動済みになるまで待ちます。WSL Integrationが表示されない場合は、DockerがLinux containersモードになっているか確認します。
+
+Ubuntu内へ別のDocker Engineを重ねてインストールする必要はありません。[Docker公式のWSL連携手順](https://docs.docker.com/desktop/features/wsl/)を参照してください。
+
+### 3. UbuntuでNode.js 24・npm 11を用意する
+
+ここからはWindows Terminalの**Ubuntuタブ**で実行します。PowerShellから開く場合は次のコマンドを使います。
+
+```powershell
+wsl -d Ubuntu-24.04
+```
+
+Ubuntuで必要なツールを用意し、[nvmの公式手順](https://github.com/nvm-sh/nvm#installing-and-updating)でNode.jsを導入します。下記のcurl行はnvmの公式インストーラーを取得して実行します。
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl ca-certificates
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash
+source ~/.bashrc
+nvm install 24
+nvm alias default 24
+nvm use 24
+node --version
+npm --version
+node -p "process.platform"
+docker info
+```
+
+順に`v24.x`、`11.x`、`linux`であることと、`docker info`が接続エラーなく終了することを確認します。npmだけ11系でない場合は、Ubuntu側のNode.js 24を使っていることを確認してから`npm install -g npm@11`を実行します。Node.jsの対象バージョンは[.node-version](.node-version)と[公式ダウンロード](https://nodejs.org/en/download)を参照してください。
+
+### 4. GitHubへログインしてリポジトリを取得する（Ubuntu）
+
+GitHub CLIは[公式のUbuntu向け配布元](https://github.com/cli/cli/blob/trunk/docs/install_linux.md)から導入します。Ubuntu標準の古いパッケージを避けるため、先に公式配布元を登録します。以下もUbuntuで1行ずつ実行してください。
+
+```bash
+sudo mkdir -p -m 755 /etc/apt/keyrings
+curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /tmp/githubcli-archive-keyring.gpg
+sudo install -m 644 /tmp/githubcli-archive-keyring.gpg /etc/apt/keyrings/githubcli-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+sudo apt-get update
+sudo apt-get install -y gh
+gh --version
+```
+
+リポジトリへのアクセス権がある**自分のGitHubアカウント**でログインします。招待されている場合は先にGitHub上で承認してください。
+
+```bash
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git
+mkdir -p ~/projects
+cd ~/projects
+git clone https://github.com/Yoshiharu23/Machine_Web-Develop.git
+cd Machine_Web-Develop
+git switch main
+git pull --ff-only origin main
+pwd
+ls package.json
+```
+
+ブラウザーが自動で開かない場合は、`gh auth login`に表示されたURLをWindowsのブラウザーで開き、表示されたコードを入力します。[GitHub CLIの認証手順](https://cli.github.com/manual/gh_auth_login)。認証コードやトークンをチャット・Issueへ貼らないでください。
+
+**リポジトリのルート**とは、`package.json`と`README.md`がある最上位のフォルダーです。この例では`/home/自分のLinuxユーザー名/projects/Machine_Web-Develop`です。以降のnpmコマンドはここで実行します。既にUbuntu内へclone済みなら、そのフォルダーへ移動すれば十分です。
+
+開発ファイルはUbuntu内の`~/projects`へ置きます。Windows側の`C:\`（Ubuntuでは`/mnt/c/`）やOneDrive上のコピー、Windowsで作った`node_modules`をこの作業に流用しないでください。[Microsoftのファイル配置ガイド](https://learn.microsoft.com/en-us/windows/wsl/filesystems)も参照してください。
+
+### 5. ローカルDBとアプリを初回起動する（Ubuntu）
+
+Docker Desktopを起動したまま、リポジトリのルートで**1行ずつ**実行します。エラーが出たら次の行へ進まず、下の対処表を確認してください。初回の`db:start`はDockerイメージの取得に時間がかかります。
+
+```bash
+npm ci
+npm run db:start
+npm run db:reset
+npm run db:env
+npm run db:test
+npm run dev
+```
+
+`db:reset`は**自分のローカルDBを削除・再作成**して架空データを入れます。既に必要な手元データがある場合は、先に保全してください。`db:env`で`.env.local`を自動生成するため、共有検証環境のキーのコピーや、Supabaseクラウドのアカウント作成は不要です。CLIも`npm ci`で入り、グローバルインストールは不要です。[Supabaseのローカル開発](https://supabase.com/docs/guides/local-development)。
+
+`db:test`が失敗0件で終了し、`npm run dev`に`Ready`が表示されたら、Windowsのブラウザーで[http://localhost:3000](http://localhost:3000)を開きます。ターミナルは開いたままにします。公開ページだけなら、Docker・DBの手順を省いて`npm ci` → `npm run dev`でも確認できます。
+
+ログイン確認には`member@example.test`を使います。別のUbuntuタブを開き、リポジトリのルートで次を実行すると、そのPCで生成された架空アカウント用パスワードを確認できます。
+
+```bash
+cd ~/projects/Machine_Web-Develop
+cat supabase/.temp/test-password
+```
+
+このパスワードは共有検証アプリ用とは別です。画面共有・Issue・Gitへ載せないでください。ほかの役割の架空アカウント、Studio・ローカルメール画面は[DB開発手順](docs/supabase-development.md#初期スキーマとデータ)を参照してください。
+
+### 6. 2回目以降の起動・終了・テスト（Ubuntu）
+
+WindowsでDocker Desktopを起動し、Ubuntuで次を実行します。通常の再起動では`db:reset`は使いません。
+
+```bash
+cd ~/projects/Machine_Web-Develop
+nvm use 24
+docker info
+npm run db:start
+npm run dev
+```
+
+アプリを終了するときは、そのターミナルで`Ctrl+C`を押します。DBも停止する場合は、続けて`npm run db:stop`を実行します。ローカルDBのデータは保持されます。WindowsではMac向けの`brew`・`colima`・Colima用`DOCKER_HOST`設定は使いません。
+
+変更を検証する際は`npm run dev`を終了してから[検証コマンド](#検証)を順番に実行します。Ubuntuで初めてブラウザーテストを行う際は、通常の`npm run test:install`に代えて次を実行するとChromiumと必要なOSライブラリを用意できます。OSライブラリ導入時はsudoのパスワード入力を求められることがあります。
+
+```bash
+npx --no-install playwright install --with-deps chromium
+```
+
+### Windowsでよくあるつまずき
+
+| 症状 | 確認・対処 |
+| --- | --- |
+| `wsl --install`が失敗する | Windows Update、PCの仮想化設定、[WSLの導入トラブル対応](https://learn.microsoft.com/ja-jp/windows/wsl/troubleshooting#installation-issues)を確認する |
+| Ubuntuで`docker`が見つからない／接続できない | WindowsでDocker Desktopを起動し、使用中のUbuntuのWSL Integrationを有効にする。Mac用の`DOCKER_HOST`を設定していないか確認する |
+| `nvm`が見つからない | Ubuntuタブを開き直すか`source ~/.bashrc`を実行する |
+| `npm.ps1`の実行制限、`process.platform`が`win32`、パスが`/mnt/c/...` | 実行場所やNode.jsがWindows側になっている。Ubuntuタブで`nvm use 24`を実行し、`node -p "process.platform"`が`linux`であることを確認する。PowerShellの実行ポリシー変更は不要 |
+| `package.json`がない／`ENOENT` | `cd ~/projects/Machine_Web-Develop`の後、`pwd`と`ls package.json`を確認する |
+| `.env.local`を上書きできない | 手書きの既存ファイルは保護される。エディター等で別名に退避してから`npm run db:env`を再実行する |
+| `db:start`でポート競合、メモリ・ディスク不足 | Docker Desktopと起動ログを確認する。他のローカルSupabaseと同じポートを同時使用しない。必要なデータを保全し、原因を直してから再実行する |
+| `localhost:3000`が開かない／3001等になる | `Ready`と起動ログを確認する。3000を使用している自分の別サーバーを終了して再起動する。HTTPを使用し、認証のため3000で起動する |
+| テスト会員でログインできない | ローカルの`http://localhost:3000/login`で、同じPCの`supabase/.temp/test-password`を使う。再seedするとパスワードが変わる |
+
+## GitHub Codespacesでのセットアップ
+
+CodespacesはGitHub上で動く、自分専用のLinux開発環境です。Windows・Macとも利用でき、Node.jsとDockerはCodespace内で動かします。PCへのNode.js・Dockerの導入は不要です。ブラウザーで編集・公開ページのプレビュー・DBテストができ、**会員機能の手動確認には自分のPCのGitHub CLIも使います**。
+
+この手順は公式資料と現行コードに基づく案内で、Codespaces上での実行は未確認です。新しいCodespaceを自動作成する設定（`.devcontainer`）は追加していません。[GitHubの既定の開発環境](https://docs.github.com/en/codespaces/setting-up-your-project-for-codespaces/adding-a-dev-container-configuration/introduction-to-dev-containers)を使用します。
+
+### 1. 無料枠を確認してCodespaceを作る（GitHubの画面）
+
+個人アカウントには月ごとの利用枠があり、計算時間とストレージが消費されます。無制限に無料ではありません。作成前に自分のGitHubの課金設定で残量と支出上限を確認し、無料枠を超える有料利用を有効にしないでください。枠を使い切ったら停止し、ローカル開発へ切り替えるか翌月まで待ちます。[GitHubの料金・利用枠](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)。
+
+1. 自分のGitHubアカウントで[リポジトリ](https://github.com/Yoshiharu23/Machine_Web-Develop)を開く。招待がある場合は承認する。
+2. ブランチを`main`にし、**Code → Codespaces → Create codespace on main**を選ぶ。課金先とマシン種類も確認する。
+3. ブラウザー版VS Codeが開いたら、**Terminal → New Terminal**でBashターミナルを開く。
+
+ここから手順4までは**Codespaces内のターミナル**で実行します。リポジトリは既に取得されているので、再度cloneしません。
+
+```bash
+cd /workspaces/Machine_Web-Develop
+pwd
+ls package.json
+nvm install 24
+nvm use 24
+node --version
+npm --version
+node -p "process.platform"
+npm ci
+```
+
+`v24.x`・`11.x`・`linux`を確認します。既定イメージにはnvm等のツールがありますが、内容は更新されます。`nvm`が見つからない場合は新しいBashターミナルで確認し、必要なら上のWindows手順3のnvm導入部分を使ってください。ファイルを変更する前には最新の`main`から`feature/<作業内容>`ブランチを作ります。[開発の進め方](CONTRIBUTING.md)。
+
+### 2. 公開ページをブラウザーで見る（DB不要）
+
+```bash
+npm run build
+npm run start -- --hostname 0.0.0.0 --port 3000
+```
+
+`Ready`の表示後、VS Code下部の**Ports**で`3000`を追加し、公開範囲を**Private**のまま「Open in Browser」を選びます。GitHubへの認証後、`https://...-3000.app.github.dev`形式のURLで公開ページを確認できます。[ポート転送の公式手順](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace)。
+
+このURLは現在の認証の戻り先に含まれていません。会員情報の保存やパスワード再設定も含めて確認する場合は、手順3〜5へ進んでください。このプレビューはビルド済みの内容なので、編集を反映するには`Ctrl+C`で停止し、再度buildとstartを実行します。手順5の接続では`npm run dev`による開発中の自動反映も利用できます。
+
+### 3. Codespace専用のDBを用意する
+
+プレビューを`Ctrl+C`で止めてから、同じCodespaceのリポジトリのルートで1行ずつ実行します。
+
+```bash
+docker info
+npm run db:start
+npm run db:reset
+npm run db:env
+npm run db:test
+```
+
+`docker info`が成功することが前提です。Dockerへ接続できない場合は次へ進まず、Codespaceの構築ログとDockerの状態を確認してください。イメージ取得に時間がかかることがあります。メモリ・ディスク不足の場合も自動的に有料マシンへ変更せず、無料枠やローカル環境を確認します。
+
+ここでいう「ローカルDB」は**Codespace内の自分専用のDB**です。共有検証環境のSupabaseへ接続する操作ではありません。`db:reset`はこのDBを削除・再作成するため、初回以外は必要なデータを保全します。`.env.local`は`db:env`で生成し、共有検証環境のキーをコピーしたり、接続先を`app.github.dev`に書き換えたりしません。
+
+### 4. 自動テストを実行する（Codespaces内）
+
+`db:test`が失敗0件で終了したら、ブラウザーテスト用のChromiumとOSライブラリを導入できます。
+
+```bash
+npx --no-install playwright install --with-deps chromium
+```
+
+アプリの開発サーバー・プレビューを停止して、[検証コマンド](#検証)を順に実行します（`test:install`は上のコマンドで実施済み）。自動テストはCodespace内のlocalhostを使うため、PCへのポート転送は不要です。DBテスト・`test:auth`はこの専用DBだけに対して実行し、複数のテストを同時実行しません。
+
+### 5. 会員機能を自分のPCのブラウザーで確認する
+
+まず**Codespaces内**で開発サーバーを起動したままにします。
+
+```bash
+npm run dev -- --hostname 0.0.0.0 --port 3000
+```
+
+次に**自分のPC**へ[GitHub CLI](https://cli.github.com/)をインストールし、WindowsならPowerShell、Macならターミナルで以下を実行します。これはCodespaces内のターミナルで実行するコマンドではありません。
+
+```sh
+gh auth login --hostname github.com --git-protocol https --web
+gh codespace ports forward 3000:3000 54321:54321 54324:54324 --repo Yoshiharu23/Machine_Web-Develop
+```
+
+自分のCodespaceを選択し、転送用ターミナルを開いたままにします。認証スコープ不足の案内が出たら、PC側で`gh auth refresh --hostname github.com --scopes codespace`を実行して再試行します。PC側の同じポートを使う別の開発サーバーやローカルSupabaseがある場合は、先にそちらを停止してください。[GitHub CLIのポート転送](https://cli.github.com/manual/gh_codespace_ports_forward)は既定でPCの`127.0.0.1`だけを待ち受けます。`--all-interfaces`は付けません。
+
+| PCで開くURL | 用途 |
+| --- | --- |
+| `http://127.0.0.1:3000/login` | 会員ログイン・プロフィール・出席などの操作確認 |
+| `http://127.0.0.1:54324` | 架空ユーザー宛てのローカル認証メールの確認（外部へは配信されない） |
+
+Supabase APIの`54321`も転送するため、ブラウザーからの認証処理がCodespaceのDBへ届きます。ログインは`member@example.test`、パスワードは**Codespaces内**で`cat supabase/.temp/test-password`を実行して確認します。再設定メールのリンクも同じPCのブラウザーで開き、リンクに含まれる`localhost`／`127.0.0.1`をプレビューURLに置き換えないでください。
+
+Portsの公開範囲はすべて**Private**に保ち、DB・API・Studio・メール画面をPublicへ変更しません。`.env.local`やテスト用パスワード、メール内の認証リンクは共有・コミットしないでください。本人PCでのセットアップ確認が必要な[#49](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/49)は、Codespacesでの成功だけで完了扱いにしません。
+
+### 6. 作業を保存・停止し、次回再開する
+
+変更は`feature/`ブランチへコミット・pushし、PRを作成します。終了時はアプリとPC側のポート転送をそれぞれ`Ctrl+C`で止め、Codespaces内で`npm run db:stop`を実行します。その後、[自分のCodespaces一覧](https://github.com/codespaces)の対象の「…」から**Stop codespace**を選びます。ブラウザーのタブを閉じるだけで停止したとは判断しません。
+
+停止中もストレージの利用量は残ります。不要なCodespaceを削除する際は、先に変更のpushと必要なデータの保全を確認してください。Codespaceは共有検証環境や永続バックアップの代わりにはしません。[利用料金・停止時の扱い](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)。
+
+次回は同じCodespaceを開き、リポジトリのルートで`nvm use 24` → `docker info` → `npm run db:start` → `npm run dev -- --hostname 0.0.0.0 --port 3000`を実行します。PC側も手順5のポート転送を再開します。通常の再開時に`db:reset`は不要です。Codespaceを新規作成した場合は初回手順から用意し直してください。
 
 ## 2回目以降の起動
 
@@ -136,6 +404,7 @@ npm run test:auth
 | 文書 | 内容 |
 | --- | --- |
 | [開発環境と検証](docs/development.md) | 初回起動、設定例、テスト、本番ビルド、コード配置 |
+| [Windows開発環境とテスト実行](docs/windows-setup.md) | PowerShell、Docker Desktop、ローカルSupabase、テストの構築手順 |
 | [開発用Supabase](docs/supabase-development.md) | Docker、DB初期化、架空ユーザー、Auth・DB接続、リセット・停止 |
 | [公開コンテンツ](docs/public-content.md) | 紹介ページの構成、PDF・大学記事の出典、現在の人数・3部門、更新時の注意 |
 | [共通画面・デザイン](docs/ui.md) | ページ構成、権限に応じた導線、状態表示、色・余白・共通部品 |

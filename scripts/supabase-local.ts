@@ -9,7 +9,7 @@ if (extra.length) throw new Error("追加の接続先やフラグは受け付け
 function run(args: string[]) {
   try {
     // start/statusが返す管理用キーをCIログに出さない。
-    execFileSync(cli, args, { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 32 * 1024 * 1024 });
+    execFileSync(cli, args, { shell: process.platform === "win32", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 32 * 1024 * 1024 });
   } catch (error) {
     const stderr = (error as { stderr?: Buffer }).stderr?.toString() || "";
     // Docker起動・image取得・SQL失敗の診断。stdoutの認証情報は出力しない。

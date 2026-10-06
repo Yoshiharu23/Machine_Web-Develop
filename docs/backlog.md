@@ -48,7 +48,7 @@
 | ID | Issue | 優先度 |
 | --- | --- | --- |
 | B12 | [#12 活動予定の登録・編集・キャンセル](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/12) | P2 |
-| B13 | [#13 部屋予約後のSlack通知](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/13) | P2 |
+| B13 | [#13 活動場所の管理を活動管理の場所欄に統一する](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/13) | P2 |
 | B14 | [#14 内部プロフィール・マイページ](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/14) | P2 |
 
 ## M4：公開サイトの充実

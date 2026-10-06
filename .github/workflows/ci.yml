@@ -121,6 +121,10 @@ jobs:
         run: npx --no-install playwright install --with-deps chromium
       - name: Verify authentication flows in desktop and mobile browsers
         run: npm run test:auth
+      - name: Verify contact staging guards without external delivery
+        run: npx --no-install playwright test --config playwright.contact-staging.config.ts
+      - name: Verify contact conversations in desktop and mobile browsers
+        run: npx --no-install playwright test --config playwright.contact-auth.config.ts
       - name: Stop local Supabase
         if: always()
         run: npm run db:stop

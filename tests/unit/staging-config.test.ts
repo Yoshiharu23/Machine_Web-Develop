@@ -36,3 +36,19 @@ test("配置前チェックはDB・アプリ設定の不足と不一致を拒否
   assert.equal(checkStaging(env).url, config.url);
   for (const key of Object.keys(env)) assert.throws(() => checkStaging({ ...env, [key]: undefined }));
 });
+
+test("問い合わせの有効化時は専用設定も配置前に検証し、無効時は既存会員機能を妨げない", () => {
+  const base = { NEXT_PUBLIC_APP_ENV: "staging", NEXT_PUBLIC_SUPABASE_PROJECT_REF: ref,
+    NEXT_PUBLIC_SUPABASE_URL: config.url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: config.publishableKey,
+    APP_ORIGIN: "https://machine-web-staging.onrender.com" };
+  assert.equal(checkStaging({ ...base, CONTACT_STAGING_ENABLED: "0" }).url, config.url);
+  assert.throws(() => checkStaging({ ...base, CONTACT_STAGING_ENABLED: "true" }));
+  assert.throws(() => checkStaging({ ...base, CONTACT_STAGING_ENABLED: "1" }));
+  const enabled = { ...base, CONTACT_STAGING_ENABLED: "1", CONTACT_STAGING_SECRET_KEY: "sb_secret_fake",
+    CONTACT_CODE_SECRET: "a".repeat(64), CONTACT_STAGING_ALLOWED_EMAILS: "tester@example.test",
+    CONTACT_RESEND_API_KEY: "re_fake", CONTACT_MAIL_FROM: "contact@example.test" };
+  assert.equal(checkStaging(enabled).url, config.url);
+  for (const key of ["CONTACT_STAGING_SECRET_KEY", "CONTACT_CODE_SECRET", "CONTACT_STAGING_ALLOWED_EMAILS", "CONTACT_RESEND_API_KEY", "CONTACT_MAIL_FROM"]) {
+    assert.throws(() => checkStaging({ ...enabled, [key]: undefined }));
+  }
+});

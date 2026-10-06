@@ -18,6 +18,17 @@ type MemberInsert = { id: string; display_name: string; status?: "active" | "sus
 export type Database = {
   public: {
     Tables: {
+      contact_receipts: Table<{ message_id: string; reader_type: string; reader_id: string; seen_at: string }, { message_id: string; reader_type: string; reader_id: string; seen_at?: string }>;
+      contact_challenges: Table<{ email: string; challenge_id: string; code_digest: string | null; expires_at: string; last_sent_at: string; attempts: number; window_start: string; sends: number; failures: number }, { email: string; challenge_id: string; code_digest?: string | null; expires_at: string; last_sent_at: string; attempts?: number; window_start?: string; sends?: number; failures?: number }>;
+      contact_sessions: Table<{ digest: string; identity_id: string; expires_at: string }, { digest: string; identity_id: string; expires_at?: string }>;
+      contact_auth_budget: Table<{ id: boolean; window_start: string; sends: number }, { id?: boolean; window_start?: string; sends?: number }>;
+
+      contact_identities: Table<{ id: string; email: string; verified_at: string; created_at: string }, { id?: string; email: string; verified_at: string }>;
+      contact_staff: Table<{ member_id: string }, { member_id: string }>;
+      contact_threads: Table<{ assigned_to: string | null; revision: number; id: string; identity_id: string; request_id: string; request_fingerprint: string; category: string; nickname: string; status: string; created_at: string; completed_at: string | null }, { id?: string; identity_id: string; request_id: string; request_fingerprint: string; category: string; nickname?: string; status?: string; assigned_to?: string | null; completed_at?: string | null }>;
+      contact_messages: Table<{ actor_id: string | null; id: string; thread_id: string; sender: string; body: string; created_at: string; request_id: string | null }, { thread_id: string; sender: string; body: string; created_at?: string; request_id?: string }>;
+      contact_events: Table<{ attempts: number; next_attempt_at: string; lease_token: string | null; lease_until: string | null; last_error: string | null; id: string; thread_id: string; kind: string; message_id: string; state: string; created_at: string }, { thread_id: string; kind: string; message_id: string; created_at?: string; state?: string; attempts?: number; next_attempt_at?: string; lease_until?: string; lease_token?: string | null }>;
+
       member_profiles: Table<BasicProfile & { member_id: string }, BasicProfile & { member_id: string }>;
       activities: Table<Activity, ActivityInput & { id?: string; created_by?: string }>;
       activity_attendance: Table<{ activity_id: string; member_id: string; attended_at: string }, { activity_id: string; member_id: string; attended_at?: string }>;
@@ -37,6 +48,19 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      contact_notification_health: { Args: Record<string, never>; Returns: unknown };
+      cleanup_contact_data: { Args: { dry_run?: boolean; target_emails?: string[] }; Returns: unknown };
+      claim_contact_events: { Args: { batch_size?: number; target_events?: string[] }; Returns: unknown };
+      finish_contact_event: { Args: { event_id: string; token: string; delivered: boolean }; Returns: boolean };
+
+      contact_staff_action: { Args: { operation: string; payload?: unknown }; Returns: unknown };
+
+      request_contact_code: { Args: { target_email: string; new_challenge: string; new_digest: string }; Returns: boolean };
+      verify_contact_code: { Args: { challenge: string; supplied_digest: string; session_digest: string }; Returns: boolean };
+      contact_session_action: { Args: { session_digest: string; operation: string; payload?: unknown }; Returns: unknown };
+
+      create_contact_intake: { Args: { verified_identity: string; submission_id: string; selected_category: string; display_nickname: string; message_body: string }; Returns: string };
+
       record_attendance: { Args: { target: string }; Returns: string };
       activity_roster: { Args: { target: string }; Returns: { member_id: string; display_name: string; attended_at: string }[] };
       search_materials: { Args: { keyword?: string; department_filter?: string; year_filter?: string; category_filter?: string; tag_filter?: string; sort_order?: string; page_number?: number }; Returns: unknown };

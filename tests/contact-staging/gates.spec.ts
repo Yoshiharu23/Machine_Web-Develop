@@ -1,0 +1,24 @@
+import { expect, test } from "@playwright/test";
+test("共有検証画面と配信前の拒否条件を確認し、秘密値をブラウザーへ渡さない", async ({ page, request }, info) => {
+  const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/contact/conversation");
+  await expect(page.getByRole("main")).toContainText("共有検証の参加者向け画面");
+  await expect(page.getByLabel("メールアドレス", { exact: true })).toBeVisible();
+  expect(await page.content()).not.toContain("sb_secret_fake");
+  expect(await page.content()).not.toContain("re_fake");
+  await page.screenshot({ path: info.outputPath("contact-staging.png"), fullPage: true });
+  const headers = { origin: "https://staging.example.test", host: "staging.example.test" };
+  const badOrigin = await request.post("/api/contact/conversation", { headers: { ...headers, origin: "https://attacker.example" }, data: { action: "request_code", email: "tester@example.test" } });
+  expect(badOrigin.status()).toBe(403);
+  const badHost = await request.post("/api/contact/conversation", { headers: { ...headers, host: "attacker.example", "x-forwarded-host": "staging.example.test" }, data: { action: "list" } });
+  expect(badHost.status()).toBe(403);
+  const outsider = await request.post("/api/contact/conversation", { headers, data: { action: "request_code", email: "stranger@example.test" } });
+  expect(outsider.status()).toBe(400); expect(await outsider.json()).toHaveProperty("error", "test_participant_only");
+  expect((await request.post("/api/contact/conversation", { headers, data: { action: "list" } })).status()).toBe(401);
+  expect((await request.post("/api/contact/staff", { headers, data: { action: "list" } })).status()).toBe(401);
+  expect((await page.goto("/contact/local"))?.status()).toBe(404);
+  expect((await request.post("/api/contact/local", { headers, data: { action: "list" } })).status()).toBe(503);
+  await page.goto("/contact/staff"); await expect(page.getByRole("main")).toContainText("共有検証の担当者画面");
+  await page.goto("/contact"); await expect(page.getByRole("main")).toContainText("窓口準備中");
+  expect(errors).toEqual([]);
+});

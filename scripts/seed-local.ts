@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { localClients } from "./lib/local-supabase.ts";
 import { fixtures, writeFixturePassword } from "./lib/fixtures.ts";
-import { materialFixtures } from "./lib/material-fixtures.ts";
+import { materialContentFixtures, materialFixtures } from "./lib/material-fixtures.ts";
 
 export async function seedLocal() {
   const { admin } = localClients();
@@ -59,6 +59,22 @@ export async function seedLocal() {
       const granted = await admin.from("resource_grants").insert({ resource_id: fixture.id, member_id: ids.get("member@example.test")! });
       if (granted.error) throw new Error("架空資料の個別許可を作成できませんでした。");
     }
+  }
+  for (const fixture of materialContentFixtures) {
+    const content = await admin.from("material_contents").upsert({
+      material_id: fixture.material_id, drive_file_id: `fixture-${fixture.material_id}`,
+      drive_revision: "fixture-1", content_hash: `fixture-${fixture.material_id}-content`,
+      status: "ready", mime_type: "application/pdf", extracted_at: new Date().toISOString(), error_code: null,
+    });
+    if (content.error) throw new Error("検索本文の初期化に失敗しました。");
+    const cleared = await admin.from("material_chunks").delete().eq("material_id", fixture.material_id);
+    if (cleared.error) throw new Error("検索チャンクの初期化に失敗しました。");
+    const chunk = await admin.from("material_chunks").insert({
+      material_id: fixture.material_id, chunk_index: 0, content: fixture.content,
+      page_number: fixture.page_number, section_title: fixture.section_title,
+      content_hash: `fixture-${fixture.material_id}-chunk-0`,
+    });
+    if (chunk.error) throw new Error("検索チャンクの投入に失敗しました。");
   }
   writeFixturePassword(fixturePassword);
   console.log(`Local fixtures ready: ${fixtures.length} synthetic accounts. Credentials kept in ignored local state.`);

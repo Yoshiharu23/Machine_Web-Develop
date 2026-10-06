@@ -87,6 +87,7 @@ npm run test:auth
 | 文書 | 内容 |
 | --- | --- |
 | [開発環境と検証](docs/development.md) | 初回起動、設定例、テスト、本番ビルド、コード配置 |
+| [Windows開発環境とテスト実行](docs/windows-setup.md) | PowerShell、Docker Desktop、ローカルSupabase、テストの構築手順 |
 | [開発用Supabase](docs/supabase-development.md) | Docker、DB初期化、架空ユーザー、Auth・DB接続、リセット・停止 |
 | [共通画面・デザイン](docs/ui.md) | ページ構成、権限に応じた導線、状態表示、色・余白・共通部品 |
 | [資料管理（Drive接続前）](docs/material-management.md) | 操作画面、担当・閲覧権限、確認待ち、監査、再試行、残るDrive対応 |

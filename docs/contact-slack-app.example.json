@@ -1,0 +1,12 @@
+{
+  "display_information": { "name": "問い合わせ受付", "description": "フォームの受付から専用チャンネルへ案内する" },
+  "features": {
+    "bot_user": { "display_name": "問い合わせ受付", "always_online": false },
+    "slash_commands": [
+      { "command": "/soudan", "url": "https://contact.example.test/api/contact/slack/command", "description": "受付コードから相談チャンネルを開く", "usage_hint": "受付コード", "should_escape": false },
+      { "command": "/soudan-close", "url": "https://contact.example.test/api/contact/slack/command", "description": "担当者が相談を終了する", "usage_hint": "確認", "should_escape": false }
+    ]
+  },
+  "oauth_config": { "scopes": { "bot": ["commands", "groups:write", "groups:read", "chat:write", "users:read"] } },
+  "settings": { "org_deploy_enabled": false, "socket_mode_enabled": false, "token_rotation_enabled": false }
+}

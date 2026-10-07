@@ -18,6 +18,8 @@ type MemberInsert = { id: string; display_name: string; status?: "active" | "sus
 export type Database = {
   public: {
     Tables: {
+      slack_contact_requests: Table<{ closed_by: string | null; closed_at: string | null; id: string; request_id: string; fingerprint: string; claim_digest: string; nickname: string; body: string; created_at: string; expires_at: string; slack_user_id: string | null; state: string; channel_id: string | null; attempts: number; next_attempt_at: string; lease_token: string | null; lease_until: string | null; last_error: string | null }, { request_id: string; fingerprint: string; claim_digest: string; nickname: string; body: string; created_at?: string; expires_at?: string; state?: string; attempts?: number; next_attempt_at?: string; lease_until?: string; channel_id?: string; slack_user_id?: string }>;
+
       contact_receipts: Table<{ message_id: string; reader_type: string; reader_id: string; seen_at: string }, { message_id: string; reader_type: string; reader_id: string; seen_at?: string }>;
       contact_challenges: Table<{ email: string; challenge_id: string; code_digest: string | null; expires_at: string; last_sent_at: string; attempts: number; window_start: string; sends: number; failures: number }, { email: string; challenge_id: string; code_digest?: string | null; expires_at: string; last_sent_at: string; attempts?: number; window_start?: string; sends?: number; failures?: number }>;
       contact_sessions: Table<{ digest: string; identity_id: string; expires_at: string }, { digest: string; identity_id: string; expires_at?: string }>;
@@ -48,6 +50,13 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      submit_slack_contact: { Args: { nonce: string; claim_hash: string; display_name: string; message_body: string }; Returns: unknown };
+      claim_slack_contact: { Args: { claim_hash: string; slack_user: string }; Returns: unknown };
+      lease_slack_contact: { Args: Record<string, never>; Returns: unknown };
+      close_slack_contact: { Args: { channel: string; actor: string }; Returns: boolean };
+      checkpoint_slack_contact: { Args: { target: string; lease: string; channel: string | null }; Returns: boolean };
+      finish_slack_contact: { Args: { target: string; lease: string; channel: string | null; success: boolean }; Returns: boolean };
+
       contact_notification_health: { Args: Record<string, never>; Returns: unknown };
       cleanup_contact_data: { Args: { dry_run?: boolean; target_emails?: string[] }; Returns: unknown };
       claim_contact_events: { Args: { batch_size?: number; target_events?: string[] }; Returns: unknown };

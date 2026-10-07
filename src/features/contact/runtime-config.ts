@@ -6,6 +6,7 @@ export type ContactRuntime = {
 };
 export function contactRuntime(env: Record<string, string | undefined>, mode: "local" | "staging"): ContactRuntime | null {
   try {
+    if (env.CONTACT_SLACK_ENABLED === "1") return null;
     if (mode === "local") {
       if (env.NODE_ENV !== "development" || env.CONTACT_LOCAL_ENABLED !== "1" || !env.CONTACT_LOCAL_KEY || !env.CONTACT_CODE_SECRET) return null;
       return { mode, url: "http://127.0.0.1:54321", key: env.CONTACT_LOCAL_KEY, origin: "http://127.0.0.1:3102", secret: env.CONTACT_CODE_SECRET,

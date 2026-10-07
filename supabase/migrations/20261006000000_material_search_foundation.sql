@@ -64,7 +64,7 @@ begin
     where char_length(term) > 0
   ), visible as (
     select m.id, m.title, m.description, m.file_type, m.academic_year, m.category_id,
-      m.file_url, c.chunk_index, c.content, c.page_number, c.section_title,
+      m.file_url, c.chunk_index, c.content, c.page_number as chunk_page_number, c.section_title,
       (case when strpos(lower(m.title || E'\n' || m.description), query.phrase) > 0 then 4 else 0 end
         + (select count(*)::integer from terms where strpos(lower(m.title || E'\n' || m.description || E'\n' || c.content), terms.term) > 0)
         + case when strpos(lower(c.content), query.phrase) > 0 then 3 else 0 end) as score
@@ -80,7 +80,7 @@ begin
     select id, max(title) as title, max(description) as description, max(file_type) as file_type,
       max(academic_year) as academic_year, max(category_id) as category_id, max(file_url) as file_url,
       max(score) as score,
-      jsonb_agg(jsonb_build_object('content', content, 'page_number', page_number,
+      jsonb_agg(jsonb_build_object('content', content, 'page_number', chunk_page_number,
         'section_title', section_title) order by score desc, chunk_index) as matches
     from visible group by id
   ), paged as (

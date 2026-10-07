@@ -38,17 +38,17 @@ test("確認済み・readyの本文だけを閲覧権限内で検索し、該当
       mime_type: "application/pdf",
     })))).error, null);
     assert.equal((await admin.from("material_chunks").insert([{
-      material_id: visibleId, chunk_index: 0, content: "機械学習の勉強会では分類モデルを扱いました。",
+      material_id: visibleId, chunk_index: 0, content: "B07統合専用語の勉強会では分類モデルを扱いました。",
       page_number: 4, section_title: "機械学習入門", content_hash: randomUUID(),
     }, {
-      material_id: pendingId, chunk_index: 0, content: "機械学習の非公開取り込み本文です。",
+      material_id: pendingId, chunk_index: 0, content: "B07統合専用語の非公開取り込み本文です。",
       page_number: 1, section_title: "非公開", content_hash: randomUUID(),
     }, {
-      material_id: privateId, chunk_index: 0, content: "機械学習の機密本文です。",
+      material_id: privateId, chunk_index: 0, content: "B07統合専用語の機密本文です。",
       page_number: 2, section_title: "機密", content_hash: randomUUID(),
     }])).error, null);
 
-    const result = await client.rpc("search_material_content", { keyword: "機械学習 分類" });
+    const result = await client.rpc("search_material_content", { keyword: "B07統合専用語" });
     assert.equal(result.error, null);
     const data = result.data as MaterialSearchResults;
     assert.equal(data.total, 1);

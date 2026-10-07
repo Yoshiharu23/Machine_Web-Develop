@@ -52,3 +52,25 @@ test("問い合わせの有効化時は専用設定も配置前に検証し、�
     assert.throws(() => checkStaging({ ...enabled, [key]: undefined }));
   }
 });
+
+
+test("Slack受付の有効化時は設定不足を配置前に拒否し、停止中は秘密値を要求しない", () => {
+  const base = { NEXT_PUBLIC_APP_ENV: "staging", NEXT_PUBLIC_SUPABASE_PROJECT_REF: ref,
+    NEXT_PUBLIC_SUPABASE_URL: config.url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: config.publishableKey,
+    APP_ORIGIN: "https://machine-web-staging.onrender.com" };
+  assert.equal(checkStaging({ ...base, CONTACT_SLACK_ENABLED: "0" }).url, config.url);
+  assert.throws(() => checkStaging({ ...base, CONTACT_SLACK_ENABLED: "true" }));
+  assert.throws(() => checkStaging({ ...base, CONTACT_SLACK_ENABLED: "1" }));
+  const enabled = { ...base, CONTACT_SLACK_ENABLED: "1", CONTACT_SLACK_DB_KEY: "sb_secret_fake",
+    CONTACT_SLACK_TEAM_ID: "TTEST00001", CONTACT_SLACK_APP_ID: "ATEST00001",
+    CONTACT_SLACK_INVITE_URL: "https://join.slack.com/t/example/shared_invite/zt-fake",
+    CONTACT_SLACK_SIGNING_SECRET: "a".repeat(32), CONTACT_SLACK_CLAIM_SECRET: "b".repeat(64),
+    CONTACT_SLACK_BOT_TOKEN: "xoxb-fake", CONTACT_SLACK_STAFF_IDS: "USTAFF001" };
+  assert.equal(checkStaging(enabled).url, config.url);
+  for (const key of Object.keys(enabled).filter(k => k.startsWith("CONTACT_SLACK_") && k !== "CONTACT_SLACK_ENABLED")) {
+    assert.throws(() => checkStaging({ ...enabled, [key]: undefined }), `Missing ${key}`);
+  }
+  for (const patch of [{ CONTACT_SLACK_INVITE_URL: "https://evil.test/invite" }, { CONTACT_SLACK_STAFF_IDS: "" }, { CONTACT_SLACK_DB_KEY: "sb_publishable_fake" }, { CONTACT_STAGING_ENABLED: "1" }]) {
+    assert.throws(() => checkStaging({ ...enabled, ...patch }));
+  }
+});

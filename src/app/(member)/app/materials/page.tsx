@@ -55,6 +55,7 @@ async function Results({ filters }: { filters: LibraryFilters }) {
         <p className={`${styles.description} ${styles.excerpt}`}>{item.description}</p>
         <ul className={styles.tags} aria-label="タグ">{item.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
         <p className={styles.meta}>登録：{new Intl.DateTimeFormat("ja-JP", { dateStyle: "medium", timeZone: "Asia/Tokyo" }).format(new Date(item.created_at))}</p>
+        <Link className="button" href={`/api/materials/${item.id}/source`} prefetch={false} target="_blank" rel="noopener noreferrer">Driveで開く（新しいタブ）</Link>
       </li>)}</ul>}
     <nav aria-label="資料のページ切り替え" className={styles.actions}>
       {filters.page > 1 && <Link href={libraryUrl(filters, filters.page - 1)} prefetch={false}>前のページ</Link>}

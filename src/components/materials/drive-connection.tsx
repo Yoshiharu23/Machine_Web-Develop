@@ -55,6 +55,6 @@ export function DriveConnection() {
     </div>
     {loading && progress && <p role="status">取得中：フォルダ {progress.foldersProcessed}件、ファイル {progress.fileCount}件を確認済み</p>}
     {error && <p role="alert">{error}</p>}
-    {files && <div><p role="status">取得件数：{files.length}件</p>{files.length > 0 ? <ul>{files.map((file) => <li key={file.id}>{file.name} <span className={styles.meta}>({file.mimeType})</span></li>)}</ul> : <p>共有ドライブに対象ファイルはありません。</p>}</div>}
+    {files && <p role="status">Google Driveの取得が完了しました（{files.length}件）。</p>}
   </section>;
 }

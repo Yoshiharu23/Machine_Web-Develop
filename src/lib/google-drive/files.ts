@@ -39,17 +39,15 @@ export async function listAllGoogleDriveFiles(
   fetchImpl: typeof fetch = fetch,
   accessToken = process.env.GOOGLE_DRIVE_ACCESS_TOKEN?.trim(),
 ): Promise<GoogleDriveFile[]> {
-  const files: GoogleDriveFile[] = [];
+  const files = new Map<string, GoogleDriveFile>();
   const rootFolderId = config().folderId;
   const folders: Array<string | null> = rootFolderId ? [rootFolderId] : [null];
   const visited = new Set<string>();
   const queued = new Set<string>(rootFolderId ? [rootFolderId] : []);
-  while (folders.length) {
-    const folderId = folders.shift() ?? null;
-    if (folderId) {
-      if (visited.has(folderId)) continue;
-      visited.add(folderId);
-    }
+  const concurrency = 8;
+
+  async function listFolder(folderId: string | null) {
+    const folderFiles: GoogleDriveFile[] = [];
     let pageToken: string | undefined;
     const pageTokens = new Set<string>();
     do {
@@ -58,20 +56,37 @@ export async function listAllGoogleDriveFiles(
       }
       if (pageToken) pageTokens.add(pageToken);
       const page = await listGoogleDriveFiles(pageToken, fetchImpl, accessToken, folderId);
-      for (const file of page.files) {
+      folderFiles.push(...page.files);
+      pageToken = page.nextPageToken ?? undefined;
+    } while (pageToken);
+    return folderFiles;
+  }
+
+  while (folders.length) {
+    const batch: Array<string | null> = [];
+    while (folders.length && batch.length < concurrency) {
+      const folderId = folders.shift() ?? null;
+      if (folderId && visited.has(folderId)) continue;
+      if (folderId) {
+        visited.add(folderId);
+      }
+      batch.push(folderId);
+    }
+    const results = await Promise.all(batch.map((folderId) => listFolder(folderId)));
+    for (const folderFiles of results) {
+      for (const file of folderFiles) {
         if (file.mimeType === googleDriveFolderMimeType) {
           if (!visited.has(file.id) && !queued.has(file.id)) {
             queued.add(file.id);
             folders.push(file.id);
           }
         } else {
-          if (!files.some((existingFile) => existingFile.id === file.id)) files.push(file);
+          files.set(file.id, file);
         }
       }
-      pageToken = page.nextPageToken ?? undefined;
-    } while (pageToken);
+    }
   }
-  return files;
+  return [...files.values()];
 }
 
 export type { GoogleDriveFile } from "./files-core";

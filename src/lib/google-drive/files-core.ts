@@ -38,7 +38,7 @@ export function buildGoogleDriveFilesUrl(
   url.searchParams.set("driveId", driveId);
   url.searchParams.set("includeItemsFromAllDrives", "true");
   url.searchParams.set("supportsAllDrives", "true");
-  url.searchParams.set("pageSize", "100");
+  url.searchParams.set("pageSize", "1000");
   url.searchParams.set("orderBy", "modifiedTime desc");
   url.searchParams.set("fields", "nextPageToken,files(id,name,mimeType,webViewLink,modifiedTime,version,trashed)");
   if (pageToken) url.searchParams.set("pageToken", pageToken);

@@ -7,6 +7,7 @@ test("共有ドライブのファイル一覧URLは対象ドライブとフォ�
   assert.equal(url.origin, "https://www.googleapis.com");
   assert.equal(url.searchParams.get("driveId"), "drive-id-12345");
   assert.equal(url.searchParams.get("includeItemsFromAllDrives"), "true");
+  assert.equal(url.searchParams.get("pageSize"), "1000");
   assert.equal(url.searchParams.get("pageToken"), "next-token");
   assert.match(url.searchParams.get("q") ?? "", /folder-id-12345/);
 });

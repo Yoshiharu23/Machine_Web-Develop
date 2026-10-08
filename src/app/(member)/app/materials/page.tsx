@@ -7,6 +7,7 @@ import { materialCategories } from "@/features/materials/validation";
 import { categoryLabels, typeLabels, libraryUrl, parseLibraryFilters, type LibraryFilters } from "@/features/materials/library";
 import { searchLibrary } from "@/lib/auth/material-library";
 import { searchAndSummarizeMaterialContent } from "@/lib/auth/material-search";
+import { DriveConnection } from "@/components/materials/drive-connection";
 import styles from "@/components/materials/library.module.css";
 
 export const metadata = { title: "資料ライブラリ" };
@@ -69,6 +70,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
   const parsed = parseLibraryFilters(params);
   return <WorkspacePage path="/app/materials">{() => <>
     <p className="eyebrow">LIBRARY</p><h1>資料ライブラリ</h1><p>部門の学びを探して、次の活動につなげましょう。</p>
+    <DriveConnection />
     <ContentSearch keyword={content} />
     <ContentResults keyword={content} />
     {parsed.ok ? <><Filters key={libraryUrl(parsed.filters)} filters={parsed.filters} /><Results filters={parsed.filters} /></> : <StatePanel title="検索条件を確認してください"><p>年度は1900〜9999、年度なしは「なし」と入力してください。キーワードは100文字、タグは40文字までです。</p><Link href="/app/materials" prefetch={false}>検索条件をリセット</Link></StatePanel>}

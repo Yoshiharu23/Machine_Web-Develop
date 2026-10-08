@@ -1,0 +1,62 @@
+export type GoogleDriveFile = {
+  id: string;
+  name: string;
+  mimeType: string;
+  webViewLink: string | null;
+  modifiedTime: string | null;
+  version: string | null;
+  trashed: boolean;
+};
+
+type GoogleDriveFilesResponse = {
+  files?: unknown;
+  nextPageToken?: unknown;
+};
+
+const driveFilesEndpoint = "https://www.googleapis.com/drive/v3/files";
+
+export function buildGoogleDriveFilesUrl(
+  driveId: string,
+  folderId: string | null,
+  pageToken?: string,
+): string {
+  const url = new URL(driveFilesEndpoint);
+  const parent = folderId ? `'${folderId}' in parents and ` : "";
+  url.searchParams.set("q", `${parent}trashed = false`);
+  url.searchParams.set("corpora", "drive");
+  url.searchParams.set("driveId", driveId);
+  url.searchParams.set("includeItemsFromAllDrives", "true");
+  url.searchParams.set("supportsAllDrives", "true");
+  url.searchParams.set("pageSize", "100");
+  url.searchParams.set("orderBy", "modifiedTime desc");
+  url.searchParams.set("fields", "nextPageToken,files(id,name,mimeType,webViewLink,modifiedTime,version,trashed)");
+  if (pageToken) url.searchParams.set("pageToken", pageToken);
+  return url.href;
+}
+
+function parseFile(value: unknown): GoogleDriveFile | null {
+  if (!value || typeof value !== "object") return null;
+  const file = value as Record<string, unknown>;
+  if (typeof file.id !== "string" || typeof file.name !== "string" || typeof file.mimeType !== "string") return null;
+  return {
+    id: file.id,
+    name: file.name,
+    mimeType: file.mimeType,
+    webViewLink: typeof file.webViewLink === "string" ? file.webViewLink : null,
+    modifiedTime: typeof file.modifiedTime === "string" ? file.modifiedTime : null,
+    version: typeof file.version === "string" ? file.version : null,
+    trashed: file.trashed === true,
+  };
+}
+
+export function parseGoogleDriveFilesResponse(value: unknown): { files: GoogleDriveFile[]; nextPageToken: string | null } {
+  if (!value || typeof value !== "object") throw new Error("Google Drive files response is invalid.");
+  const body = value as GoogleDriveFilesResponse;
+  if (!Array.isArray(body.files)) throw new Error("Google Drive files response is invalid.");
+  const files = body.files.map(parseFile);
+  if (files.some((file) => file === null)) throw new Error("Google Drive file metadata is invalid.");
+  return {
+    files: files as GoogleDriveFile[],
+    nextPageToken: typeof body.nextPageToken === "string" ? body.nextPageToken : null,
+  };
+}

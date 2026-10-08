@@ -32,6 +32,7 @@
 - 資料ライブラリにOAuth接続と共有ドライブ一覧の検証UIを追加
 - 対象フォルダ配下のサブフォルダを再帰探索
 - 大量ファイルに備えて1ページ1,000件、サブフォルダは最大8件ずつ並列取得
+- 大量データ取得はジョブ化し、開始API・進捗確認・完了結果取得を分離
 
 ### 2.2 現在の資料検索
 
@@ -120,6 +121,8 @@
 - `GET /api/google-drive/connect`：会員認証後にGoogle OAuthへ遷移
 - `GET /api/google-drive/callback`：state検証後に認可コードをアクセストークンへ交換
 - `GET /api/google-drive/files`：会員認証とHttpOnly Cookieを確認して共有ドライブ一覧を取得
+- `POST /api/google-drive/files`：一覧取得ジョブを開始し、ジョブIDを返す
+- `GET /api/google-drive/files?jobId=...`：一覧取得ジョブの進捗または完了結果を返す
 - `GOOGLE_DRIVE_CLIENT_ID`、`GOOGLE_DRIVE_CLIENT_SECRET`、共有ドライブID、対象フォルダIDをサーバー環境変数で使用
 
 現在はローカル接続確認の最小実装であり、リフレッシュトークンの永続保管、複数管理者、失効処理、Supabaseへの自動同期は未実装である。資料ライブラリの検証UIから接続と一覧取得を確認できる。

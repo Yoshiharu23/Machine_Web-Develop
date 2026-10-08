@@ -1,18 +1,34 @@
 import { cookies } from "next/headers";
 import { currentMember } from "@/lib/auth/member";
-import { listAllGoogleDriveFiles } from "@/lib/google-drive/files";
+import { getGoogleDriveListingJob, startGoogleDriveListingJob, toGoogleDriveListingJobResponse } from "@/lib/google-drive/listing-jobs";
 import { googleDriveTokenCookie } from "@/lib/google-drive/oauth";
 
-export async function GET() {
+async function authenticatedDriveRequest() {
   const member = await currentMember();
-  if (!member.ok) return Response.json({ error: "認証が必要です。" }, { status: member.status });
+  if (!member.ok) return { response: Response.json({ error: "認証が必要です。" }, { status: member.status }) };
   const accessToken = (await cookies()).get(googleDriveTokenCookie)?.value;
-  if (!accessToken) return Response.json({ error: "Google Driveを接続してください。" }, { status: 401 });
-  try {
-    const files = await listAllGoogleDriveFiles(fetch, accessToken);
-    return Response.json({ files }, { headers: { "Cache-Control": "private, no-store" } });
-  } catch (error) {
-    console.error("Google Drive file listing failed", error);
-    return Response.json({ error: "Google Driveの資料一覧を取得できません。" }, { status: 502 });
-  }
+  if (!accessToken) return { response: Response.json({ error: "Google Driveを接続してください。" }, { status: 401 }) };
+  return { member, accessToken };
+}
+
+export async function POST() {
+  const auth = await authenticatedDriveRequest();
+  if ("response" in auth) return auth.response;
+  const job = startGoogleDriveListingJob(auth.member.member.id, auth.accessToken);
+  return Response.json(toGoogleDriveListingJobResponse(job), {
+    status: 202,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
+export async function GET(request: Request) {
+  const auth = await authenticatedDriveRequest();
+  if ("response" in auth) return auth.response;
+  const jobId = new URL(request.url).searchParams.get("jobId");
+  if (!jobId) return Response.json({ error: "ジョブIDが必要です。" }, { status: 400 });
+  const job = getGoogleDriveListingJob(auth.member.member.id, jobId);
+  if (!job) return Response.json({ error: "一覧取得ジョブが見つかりません。" }, { status: 404 });
+  return Response.json(toGoogleDriveListingJobResponse(job), {
+    headers: { "Cache-Control": "private, no-store" },
+  });
 }

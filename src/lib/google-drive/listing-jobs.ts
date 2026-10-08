@@ -1,0 +1,73 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { listAllGoogleDriveFiles } from "./files";
+import type { GoogleDriveFile } from "./files-core";
+
+type DriveListingJob = {
+  id: string;
+  memberId: string;
+  status: "running" | "completed" | "failed";
+  files: GoogleDriveFile[];
+  foldersProcessed: number;
+  startedAt: number;
+  error: string | null;
+};
+
+const jobs = new Map<string, DriveListingJob>();
+const jobLifetimeMs = 30 * 60 * 1000;
+
+function removeExpiredJobs() {
+  const expiresBefore = Date.now() - jobLifetimeMs;
+  for (const [id, job] of jobs) {
+    if (job.startedAt < expiresBefore) jobs.delete(id);
+  }
+}
+
+export function startGoogleDriveListingJob(memberId: string, accessToken: string) {
+  removeExpiredJobs();
+  const existing = [...jobs.values()].find((job) => job.memberId === memberId && job.status === "running");
+  if (existing) return existing;
+
+  const job: DriveListingJob = {
+    id: randomUUID(),
+    memberId,
+    status: "running",
+    files: [],
+    foldersProcessed: 0,
+    startedAt: Date.now(),
+    error: null,
+  };
+  jobs.set(job.id, job);
+
+  void listAllGoogleDriveFiles(fetch, accessToken, (progress) => {
+    job.foldersProcessed = progress.foldersProcessed;
+    job.files = progress.files;
+  }).then((files) => {
+    job.status = "completed";
+    job.files = files;
+  }).catch((error: unknown) => {
+    console.error("Google Drive listing job failed", error);
+    job.status = "failed";
+    job.error = "Google Driveの資料一覧を取得できませんでした。";
+  });
+
+  return job;
+}
+
+export function getGoogleDriveListingJob(memberId: string, jobId: string) {
+  removeExpiredJobs();
+  const job = jobs.get(jobId);
+  if (!job || job.memberId !== memberId) return null;
+  return job;
+}
+
+export function toGoogleDriveListingJobResponse(job: DriveListingJob) {
+  return {
+    jobId: job.id,
+    status: job.status,
+    files: job.status === "completed" ? job.files : [],
+    foldersProcessed: job.foldersProcessed,
+    fileCount: job.files.length,
+    error: job.error,
+  };
+}

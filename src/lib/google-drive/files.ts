@@ -38,6 +38,7 @@ export async function listGoogleDriveFiles(
 export async function listAllGoogleDriveFiles(
   fetchImpl: typeof fetch = fetch,
   accessToken = process.env.GOOGLE_DRIVE_ACCESS_TOKEN?.trim(),
+  onProgress?: (progress: { files: GoogleDriveFile[]; foldersProcessed: number }) => void,
 ): Promise<GoogleDriveFile[]> {
   const files = new Map<string, GoogleDriveFile>();
   const rootFolderId = config().folderId;
@@ -84,6 +85,7 @@ export async function listAllGoogleDriveFiles(
           files.set(file.id, file);
         }
       }
+      onProgress?.({ files: [...files.values()], foldersProcessed: visited.size });
     }
   }
   return [...files.values()];

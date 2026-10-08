@@ -9,27 +9,40 @@ export function DriveConnection() {
   const [files, setFiles] = useState<DriveFile[] | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState<{ foldersProcessed: number; fileCount: number } | null>(null);
 
   async function loadFiles() {
     setLoading(true);
     setError("");
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 60_000);
     try {
-      const response = await fetch("/api/google-drive/files", { cache: "no-store", signal: controller.signal });
+      const response = await fetch("/api/google-drive/files", { method: "POST", cache: "no-store" });
       const value: unknown = await response.json();
-      if (!response.ok || !value || typeof value !== "object" || !Array.isArray((value as { files?: unknown }).files)) {
+      if (!response.ok || !value || typeof value !== "object" || typeof (value as { jobId?: unknown }).jobId !== "string") {
         throw new Error(response.status === 401 ? "先にGoogle Driveを接続してください。" : "共有ドライブの一覧を取得できませんでした。");
       }
-      setFiles((value as { files: DriveFile[] }).files);
+      const jobId = (value as { jobId: string }).jobId;
+      await pollJob(jobId);
     } catch (cause) {
-      setError(cause instanceof DOMException && cause.name === "AbortError"
-        ? "共有ドライブの取得がタイムアウトしました。対象フォルダの範囲を確認してください。"
-        : cause instanceof Error ? cause.message : "共有ドライブの一覧を取得できませんでした。");
+      setError(cause instanceof Error ? cause.message : "共有ドライブの一覧を取得できませんでした。");
       setFiles(null);
     } finally {
-      window.clearTimeout(timeout);
       setLoading(false);
+    }
+  }
+
+  async function pollJob(jobId: string) {
+    for (;;) {
+      const response = await fetch(`/api/google-drive/files?jobId=${encodeURIComponent(jobId)}`, { cache: "no-store" });
+      const value: unknown = await response.json();
+      if (!response.ok || !value || typeof value !== "object") throw new Error("共有ドライブの取得状況を確認できませんでした。");
+      const job = value as { status?: string; files?: DriveFile[]; foldersProcessed?: number; fileCount?: number; error?: string | null };
+      setProgress({ foldersProcessed: job.foldersProcessed ?? 0, fileCount: job.fileCount ?? 0 });
+      if (job.status === "completed") {
+        setFiles(job.files ?? []);
+        return;
+      }
+      if (job.status === "failed") throw new Error(job.error ?? "共有ドライブの一覧を取得できませんでした。");
+      await new Promise((resolve) => window.setTimeout(resolve, 1500));
     }
   }
 
@@ -40,6 +53,7 @@ export function DriveConnection() {
       <a className="button" href="/api/google-drive/connect">Google Driveに接続</a>
       <button className="button" type="button" onClick={loadFiles} disabled={loading}>{loading ? "取得中…" : "接続済みの一覧を取得"}</button>
     </div>
+    {loading && progress && <p role="status">取得中：フォルダ {progress.foldersProcessed}件、ファイル {progress.fileCount}件を確認済み</p>}
     {error && <p role="alert">{error}</p>}
     {files && <div><p role="status">取得件数：{files.length}件</p>{files.length > 0 ? <ul>{files.map((file) => <li key={file.id}>{file.name} <span className={styles.meta}>({file.mimeType})</span></li>)}</ul> : <p>共有ドライブに対象ファイルはありません。</p>}</div>}
   </section>;

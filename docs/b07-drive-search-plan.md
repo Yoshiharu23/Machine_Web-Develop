@@ -1,170 +1,206 @@
-# B07 Drive資料検索システム 計画・進捗
+# B07 Google Drive資料検索・閲覧 計画と進捗
 
 更新日：2026-10-08
 
-## 1. 目的
+## 1. 現在の方針
 
-Google Workspace共有ドライブに保存された資料を、会員がサイトから安全に開ける最小構成を先に完成させる。本文の閲覧はアプリ内で配信せず、権限確認済みのGoogle Driveリンクへ遷移させる。Databricks連携はこの後の別フェーズとする。
+まずはDatabricksを使わず、会員がサイト上の資料一覧からGoogle Driveの資料を安全に開ける最小構成を完成させる。
 
-この構成では、次の役割を分離する。
+資料本文はアプリケーションで直接配信せず、認可確認後にGoogle Driveへ遷移させる。Google Drive内の資料を自動取得する連携と、AIによる意味検索・要約は、最小構成の安定後に別フェーズで追加する。
 
-- **Supabase**：会員認証、会員資格、資料メタデータ、部門・機密ACL、検索前後の認可
-- **Google Drive**：資料本体と最終的なファイル閲覧権限
-- **Next.js**：検索画面、検索API、Driveリンクへの安全な遷移
+### システムの役割
 
-## 2. 採用方針
+- **Supabase**：会員認証、会員資格、資料メタデータ、資料状態、部門・機密ACL
+- **Google Drive**：資料本体とDrive側の閲覧権限
+- **Next.js**：資料一覧、検索画面、認可付きDriveリンク
+- **Databricks**：現在は保留。将来のAI検索候補
 
-### 段階導入
+## 2. 現在の実装範囲
 
-まずSupabaseに登録した資料メタデータの`file_url`へ、会員向け資料一覧・詳細画面から遷移する。本文はNext.jsで取得・配信せず、Google Drive側で閲覧する。
+### 2.1 資料一覧・閲覧
 
-### 本文の扱い
+- 会員向け資料一覧を表示
+- タイトル、説明、カテゴリ、年度、タグを表示
+- 資料詳細画面を表示
+- 一覧と詳細から「Driveで開く（新しいタブ）」を表示
+- `/api/materials/[id]/source`を経由してDriveへ遷移
+- 遷移前にログイン、会員資格、資料状態、ACLを再確認
+- アプリ側でDrive本文をプロキシ配信しない
+- Google Drive URLのファイルID抽出とPDFプレビューURL生成を共通ヘルパーに集約
 
-アプリはDrive本文のプロキシや永続的な本文配信を行わない。資料一覧と検索結果には、資料情報と`/api/materials/<id>/source`経由のDriveリンクだけを表示する。
+### 2.2 現在の資料検索
 
-### 認可
+資料検索の**検証版**は実装済みである。
 
-1. Supabaseでログイン状態、会員資格、資料状態、部門・機密ACLを確認する。
-2. 検索対象の資料IDをSupabase側で確定する。
-3. その資料ID一覧だけをDatabricksへ送る。
-4. Databricksの応答をSupabaseの許可済みIDと再照合する。
-5. Driveリンクへの遷移時にもアプリ側で再認可する。
+- 会員向け自然文検索フォーム
+- `GET /api/material-search?q=...`検索API
+- Supabaseの`material_chunks`を対象にした語句検索
+- `ready`かつ確認済みで、会員に閲覧権限がある資料だけを返す
+- `pending`、非表示、ACL未許可の資料を除外
+- 該当チャンクのページ番号・見出し・本文を表示
+- 検証用の短縮要約を表示
+- 結果から資料ID経由でDriveへ遷移
 
-DatabricksやDriveの応答だけを信頼して検索結果を返さない。
+ただし、この検索はGoogle Driveを直接探索するものではない。現在は、Supabaseへ登録済みの資料本文チャンクを検索している。
 
-## 3. 実装済み
+### 2.3 本文検索のデータ基盤
 
-### データ基盤
+- `material_contents`：資料本文の取り込み状態
+- `material_chunks`：本文をページ・見出し付きに分割した検索単位
+- `search_material_content`：認可済み資料を対象にした検索RPC
+- `list_searchable_materials`：検索可能資料の一覧RPC
+- 本文テーブルへの直接参照を制限する権限制御
 
-- `material_contents`：資料本文の取り込み状態を管理
-- `material_chunks`：本文をページ・見出し付きの検索単位へ分割
-- `search_material_content`：認可済み資料だけを対象にした語句検索RPC
-- `list_searchable_materials`：Databricksへ渡す検索可能資料カタログ
-- 会員から本文テーブルを直接参照できない権限制御
+## 3. 検索の現在地
 
-### 最小検証版
+| 機能 | 状態 | 内容 |
+|---|---|---|
+| 資料メタデータ検索 | 実装済み | Supabaseの資料一覧を条件検索 |
+| 本文キーワード検索 | 検証版実装済み | 登録済みの本文チャンクを検索 |
+| Google Drive直接検索 | 未実装 | Drive APIによるファイル探索は未接続 |
+| AI意味検索 | 未実装 | embeddingやベクトル検索は未接続 |
+| AI要約 | 検証版のみ | 検索チャンクを使った短縮表示 |
+| Driveリンク表示 | 実装済み | 認可付きAPI経由でDriveへ遷移 |
+| Drive本文のサイト内表示 | 対象外 | Drive側で閲覧する方針 |
 
-- ログイン会員向けの自然文検索フォーム
-- `/api/material-search?q=...` 検索API
-- `ready`、確認済み、閲覧権限ありの資料だけを返す検索
-- `pending`、非表示、機密ACL未許可の資料を除外
-- 架空資料3件を使ったローカルseed
-- 根拠チャンクから生成する検証用短縮要約
-- 資料タイトル、要約、該当箇所、ページ、見出しの表示
-- 資料ID経由で安全にDriveへ遷移するリンク
+## 4. 実装済みファイルと主な役割
 
-### Databricks切り替え
+- `src/app/(member)/app/materials/page.tsx`
+  - 資料一覧、メタデータ検索、本文検索結果、Driveリンクを表示
+- `src/app/(member)/app/materials/[id]/page.tsx`
+  - 資料詳細とDrive遷移を表示
+- `src/app/api/material-search/route.ts`
+  - 会員向け本文検索API
+- `src/lib/auth/material-search.ts`
+  - 検索時の会員認証・資料認可・結果整形
+- `src/lib/auth/material-library.ts`
+  - 閲覧可能な資料一覧・詳細の取得
+- `src/app/api/materials/[id]/source/route.ts`
+  - 認可後に保存済みの資料URLへリダイレクト
+- `supabase/migrations/20261006000000_material_search_foundation.sql`
+  - 本文、チャンク、検索RPC、検索権限制御
 
-`MATERIAL_SEARCH_PROVIDER`で検索プロバイダーを切り替える。
+## 5. 検証済みの内容
 
-| 設定 | 動作 |
-|---|---|
-| `fake` | Supabaseの架空本文を使った語句検索と検証用要約 |
-| `databricks` | Supabaseで許可した資料IDをDatabricksへ送り、応答を再照合 |
+以下はローカル環境で検証済みである。
 
-Databricks設定時に接続情報が不足している場合や通信・応答形式に問題がある場合は503を返し、Fakeへ黙ってフォールバックしない。トークンはサーバー環境変数だけで管理し、ブラウザへ返さない。
-
-### テスト・検証済み
-
+- `npm run db:reset`：成功
+- `npm run db:test`：39件成功
+- `npm run test:unit`：41件成功
+- `npm run test:e2e`：22件成功
 - `npm run typecheck`：成功
 - `npm run lint`：成功
 - `npm run build`：成功
-- `npm run test:unit`：27件成功
 - `npm run check:docs`：成功
-- Databricks応答に含まれる未許可資料IDの除外テスト：成功
 
-Docker Desktop / ローカルSupabaseが起動できないため、DB統合テストは未実行。
+検証用seedには架空の会員、資料、本文チャンクを使用している。実際のGoogle Drive資料を自動取得して検証したものではない。
 
-## 4. 未完了
+## 6. 未実装・保留事項
 
-### Google Drive実接続
+### 6.1 Google Drive連携
 
-- 共有ドライブの管理者・対象フォルダ・認証方式の確定
-- サービスアカウントまたはOAuthの採用判断
-- Driveファイル一覧取得、選択、アップロード
+- Google CloudプロジェクトとDrive APIの準備
+- OAuthまたはサービスアカウントの認証方式決定
+- 対象共有ドライブ・フォルダの決定
+- Driveファイル一覧の自動取得
 - DriveファイルIDとSupabase資料IDの紐付け
-- PDF・Office・Googleドキュメントなど対象形式の確定
-- Drive共有権限とSupabase ACLの同期
-- 元Driveリンクへの直接アクセス確認
-- 退任、担当変更、機密許可変更時の権限反映
-- Drive APIとDBの片方だけ成功した場合の再試行・補償
-- 容量、ファイル種類、重複、レート制限への対応
+- Driveの更新日時、版、削除状態の同期
+- PDF、Office、Googleドキュメントなど対象形式の決定
+- Drive本文の取得とチャンク化
+- Drive側権限とSupabase ACLの同期
+- API障害、重複、リンク切れ、レート制限への対応
 
-### Databricks実接続
+### 6.2 リファクタリング後に追加する接続境界
 
-- Databricks Workspace、Google Drive Connector、認証方式の確定
-- AI Search endpointの実URL・認証仕様の確定
-- 実際の検索応答をアプリ内契約へ変換するAdapterの作成
-- embedding対象、インデックス更新頻度、削除反映の設計
-- Mosaic AIの要約モデル、プロンプト、費用上限の確定
-- 検索・要約のタイムアウト、リトライ、監視、ログ保持期間の確定
-- Databricks障害時の503表示と復旧手順のE2E確認
+- Google DriveのファイルIDを資料メタデータと別管理できる同期処理
+- Drive APIクライアントをサーバー専用モジュールとして追加
+- URLからの直接参照と、Drive APIで取得したメタデータを同じ資料モデルへ変換
+- 取得・同期処理と会員向け表示・認可処理を分離
+- Google Drive以外の外部URLを新規登録しない運用への移行
 
-現在のDatabricks応答契約は検証用の暫定形式である。
+### 6.3 AI検索・要約
 
-```json
-{
-  "items": [
-    {
-      "material_id": "資料ID",
-      "score": 0.9,
-      "summary": "要約",
-      "matches": []
-    }
-  ]
-}
-```
+- embeddingまたは検索インデックスの設計
+- 自然文による意味検索
+- 検索結果の関連度、ページング、空結果の扱い
+- 要約の根拠チャンク表示
+- AIプロンプトの送信仕様
+- タイムアウト、リトライ、費用上限、ログ保持方針
 
-## 5. 次の実装計画
+### 6.4 Databricks
 
-### フェーズ1：環境・契約の確定
+Databricks連携は現在保留している。既存コードには検証用の切り替えと応答フィルタリングがあるが、実Workspace、実AI Search endpoint、Google Drive Connectorには接続していない。
 
-1. 共有ドライブ管理者から対象ドライブ、フォルダ、認証方式、閲覧権限の回答を得る。
-2. Databricks Workspace、AI Search、Google Drive Connectorの利用可否を確認する。
-3. 実APIの認証・リクエスト・レスポンス・エラー形式を確定する。
-4. 検索対象形式、更新頻度、費用上限、ログ保持期間を決める。
+再開する場合は、Google Driveの取り込み方式と検索データの構成を確定した後に、以下を改めて設計する。
 
-### フェーズ2：Drive取り込み
+- Databricks Workspaceと認証方式
+- Google Drive Connectorまたは別の取り込み方式
+- AI Search endpointの契約
+- Supabase ACLとの二重フィルタ
+- AI要約モデル、プロンプト、障害時の表示
 
-1. Driveファイル一覧とSupabase資料メタデータを同期する。
-2. ファイルID、版、更新日時、削除状態を保存する。
-3. 対象形式を本文・ページ・見出しのチャンクへ変換する。
-4. 取り込み失敗を記録し、再試行・補償可能にする。
+## 7. 今後の実装フェーズ
 
-### フェーズ3：Databricks検索
+### フェーズ1：最小閲覧構成の確定
 
-1. 確定したAPI契約に合わせてDatabricks Adapterを更新する。
-2. Supabase ACLとDatabricks検索結果の二重フィルタを維持する。
-3. semantic search、キーワード検索、スコア閾値、ページングを検証する。
-4. 要約の根拠チャンクとDriveリンクの対応を確認する。
+1. Google Driveのテスト資料URLをSupabaseへ登録する。
+2. 会員が資料一覧からDriveを開けることを確認する。
+3. 未ログイン、資格停止、ACL未許可、資料非表示で遷移できないことを確認する。
+4. Drive側でログインや閲覧権限が必要な場合の画面表示を確認する。
+5. Google Drive URLのホスト・形式検証を強化する。
 
-### フェーズ4：実環境検証
+### フェーズ2：Driveメタデータ同期
 
-1. 機密・部門限定・確認待ち・非表示資料で認可テストを行う。
-2. Drive側の権限変更とSupabase側の権限変更をそれぞれ検証する。
-3. Databricks停止、タイムアウト、形式不正、空結果を検証する。
-4. 検索結果からDrive本文を開けることを確認する。
-5. 秘密情報がブラウザ、ログ、レスポンスに漏れないことを確認する。
+1. 対象共有ドライブとフォルダを決定する。
+2. 認証方式と秘密情報の保管方法を決定する。
+3. Driveファイル一覧を取得する。
+4. ファイルID、タイトル、URL、更新日時、MIMEタイプをSupabaseへ同期する。
+5. 重複、削除、リンク切れ、同期失敗を扱う。
 
-## 6. 完了条件
+### フェーズ3：本文検索の実データ化
 
-- 会員が自然文で検索できる。
-- Supabaseで閲覧を許可された資料だけが表示される。
-- Databricksの未許可資料IDが結果へ混入しない。
-- 結果に要約、根拠箇所、資料情報、Driveリンクが表示される。
-- 本文はアプリから直接配信されず、Driveで閲覧できる。
-- Driveの権限変更・資料非表示・会員資格変更が検索とリンク遷移へ反映される。
-- Databricks障害時にFakeへ自動フォールバックせず、利用者へ検索 unavailable を返す。
-- 実Drive、Databricks、Supabase統合テストが成功する。
+1. 対象ファイルから本文を取得する。
+2. PDF・Office・Googleドキュメントの変換方式を決める。
+3. ページ・見出しを保持してチャンク化する。
+4. 既存のACL付き検索RPCへ登録する。
+5. 実Drive資料で検索結果とDriveリンクの対応を確認する。
 
-## 7. 設定項目
+### フェーズ4：AI検索・要約
 
-`.env.local` のサーバー側設定でのみ指定する。
+1. キーワード検索と意味検索の併用方式を決定する。
+2. AIへ渡す資料範囲をACLで制限する。
+3. 検索結果、要約、根拠箇所、Driveリンクを統合する。
+4. ユーザーの検索プロンプトをサーバー側からAIへ送信する。
+5. 実データ、空結果、障害、権限変更を検証する。
 
-```dotenv
-MATERIAL_SEARCH_PROVIDER=fake
-DATABRICKS_SEARCH_ENDPOINT=
-DATABRICKS_TOKEN=
-```
+## 8. 完了条件
 
-`DATABRICKS_TOKEN`はコミットせず、`NEXT_PUBLIC_*`にも設定しない。実接続を有効化する場合は、ステージング環境で疎通・認可・秘密情報非漏えいを確認してから共有環境へ反映する。
+### 現在の最小構成
+
+- 会員がサイト上で資料一覧を検索できる
+- 会員が許可された資料だけを表示できる
+- 一覧・詳細からDriveを安全に開ける
+- 資格停止・ACL変更・資料非表示が遷移に反映される
+- アプリがDrive本文を直接配信しない
+
+### 最終的な検索システム
+
+- Drive内の対象資料が自動同期される
+- 実Drive本文を検索できる
+- 自然文による意味検索ができる
+- AIが要約と根拠箇所を返す
+- 結果から元資料のDriveリンクを開ける
+- 検索対象と結果がSupabase ACLに従う
+- Drive・検索基盤・AIの障害を利用者へ明示できる
+
+## 9. 設定とセキュリティ
+
+現在の最小構成では、実Google APIやDatabricksの認証情報は不要である。
+
+将来外部サービスへ接続する場合は、以下を守る。
+
+- OAuth client secret、サービスアカウント鍵、API tokenをGitへコミットしない
+- `NEXT_PUBLIC_*`へ秘密情報を設定しない
+- ブラウザからGoogle Drive APIやDatabricksへ直接接続しない
+- 外部検索結果をそのまま信頼せず、Supabase ACLで再照合する
+- Driveリンクへの遷移時にもアプリ側で再認可する

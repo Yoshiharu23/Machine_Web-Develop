@@ -35,6 +35,7 @@
 - 大量データ取得はジョブ化し、開始API・進捗確認・完了結果取得を分離
 - 取得済みのDriveメタデータはSupabaseへ保存し、通常操作ではキャッシュを再利用
 - Drive側の変更を反映する場合だけ「Driveを再同期」を実行
+- 検索時はSupabaseのキャッシュを名前・MIMEタイプで絞り込み、Drive全体を取得しない
 
 ### 2.2 現在の資料検索
 
@@ -125,6 +126,7 @@
 - `GET /api/google-drive/files`：会員認証とHttpOnly Cookieを確認して共有ドライブ一覧を取得
 - `POST /api/google-drive/files`：一覧取得ジョブを開始し、ジョブIDを返す
 - `GET /api/google-drive/files?jobId=...`：一覧取得ジョブの進捗または完了結果を返す
+- `GET /api/google-drive/files?q=...`：保存済みキャッシュだけを検索し、該当資料を最大50件返す
 
 Drive一覧キャッシュの保存には、サーバー専用の`SUPABASE_SERVICE_ROLE_KEY`が必要である。この値はブラウザーへ返さず、`.env.local`やホスティング環境のサーバー側環境変数だけに設定する。未設定またはマイグレーション未適用の場合もDrive取得自体は完了するが、永続キャッシュは作成されないため、設定後に「Driveを再同期」を実行する。
 - `GOOGLE_DRIVE_CLIENT_ID`、`GOOGLE_DRIVE_CLIENT_SECRET`、共有ドライブID、対象フォルダIDをサーバー環境変数で使用

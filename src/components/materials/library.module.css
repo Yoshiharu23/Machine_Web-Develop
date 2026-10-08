@@ -19,10 +19,11 @@
 .driveSearch { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
 .driveSearch label { display: grid; gap: 6px; max-width: 560px; font-size: .88rem; font-weight: 700; }
 .driveSearch input { width: 100%; min-height: 42px; padding: 9px 10px; background: var(--background); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-md); font: inherit; }
-.driveSearch .results { max-height: 420px; margin-block: 14px 0; padding: 4px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow-y: auto; }
+.driveSearch .button { margin-top: 14px; }
+.driveResults { max-height: 420px; margin-block: 14px 0; padding: 4px; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow-y: auto; }
 .driveResult { min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--background); }
 .driveResultName { display: block; overflow: hidden; color: var(--ink); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .driveResult .meta { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media(max-width: 700px) { .filters, .results { grid-template-columns: 1fr; } .keyword { grid-column: auto; } .filters, .card, .preview { padding: 18px; } }
-@media(max-width: 1000px) { .driveSearch .results { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media(max-width: 700px) { .driveSearch .results { grid-template-columns: 1fr; max-height: 360px; } }
+@media(max-width: 1000px) { .driveResults { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width: 700px) { .driveResults { grid-template-columns: 1fr; max-height: 360px; } }

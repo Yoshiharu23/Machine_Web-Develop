@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { currentMember } from "@/lib/auth/member";
 import { getGoogleDriveListingJob, startGoogleDriveListingJob, toGoogleDriveListingJobResponse } from "@/lib/google-drive/listing-jobs";
 import { googleDriveTokenCookie } from "@/lib/google-drive/oauth";
+import { searchCachedGoogleDriveFiles } from "@/lib/google-drive/listing-cache";
 
 async function authenticatedDriveRequest() {
   const member = await currentMember();
@@ -23,6 +24,19 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const keyword = new URL(request.url).searchParams.get("q")?.trim() ?? "";
+  if (keyword) {
+    const member = await currentMember();
+    if (!member.ok) return Response.json({ error: "認証が必要です。" }, { status: member.status });
+    if ([...keyword].length > 100) return Response.json({ error: "検索語は100文字以内で入力してください。" }, { status: 400 });
+    try {
+      const files = await searchCachedGoogleDriveFiles(keyword);
+      return Response.json({ files }, { headers: { "Cache-Control": "private, no-store" } });
+    } catch (error) {
+      console.error("Google Drive cache search failed", error);
+      return Response.json({ error: "取得済み資料を検索できません。初回同期と設定を確認してください。" }, { status: 503 });
+    }
+  }
   const auth = await authenticatedDriveRequest();
   if ("response" in auth) return auth.response;
   const jobId = new URL(request.url).searchParams.get("jobId");

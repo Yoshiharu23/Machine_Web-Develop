@@ -6,6 +6,13 @@ import {
   type GoogleDriveFile,
 } from "./files-core";
 
+export class GoogleDriveListingError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+    this.name = "GoogleDriveListingError";
+  }
+}
+
 function config() {
   const driveId = process.env.GOOGLE_DRIVE_SHARED_DRIVE_ID?.trim();
   const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID?.trim() || null;
@@ -31,7 +38,7 @@ export async function listGoogleDriveFiles(
     cache: "no-store",
     redirect: "error",
   });
-  if (!response.ok) throw new Error(`Google Drive file listing failed (${response.status}).`);
+  if (!response.ok) throw new GoogleDriveListingError(response.status, `Google Drive file listing failed (${response.status}).`);
   return parseGoogleDriveFilesResponse(await response.json());
 }
 

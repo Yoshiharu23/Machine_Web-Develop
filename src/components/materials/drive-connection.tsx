@@ -18,7 +18,7 @@ export function DriveConnection() {
       const response = await fetch("/api/google-drive/files", { method: "POST", cache: "no-store" });
       const value: unknown = await response.json();
       if (!response.ok || !value || typeof value !== "object" || typeof (value as { jobId?: unknown }).jobId !== "string") {
-        throw new Error(response.status === 401 ? "先にGoogle Driveを接続してください。" : "共有ドライブの一覧を取得できませんでした。");
+        throw new Error(response.status === 401 ? "先にGoogle Driveを接続してください。" : "共有ドライブの一覧取得を開始できませんでした。");
       }
       const jobId = (value as { jobId: string }).jobId;
       await pollJob(jobId);
@@ -34,7 +34,7 @@ export function DriveConnection() {
     for (;;) {
       const response = await fetch(`/api/google-drive/files?jobId=${encodeURIComponent(jobId)}`, { cache: "no-store" });
       const value: unknown = await response.json();
-      if (!response.ok || !value || typeof value !== "object") throw new Error("共有ドライブの取得状況を確認できませんでした。");
+      if (!response.ok || !value || typeof value !== "object") throw new Error(response.status === 401 ? "Google Driveの接続が切れています。もう一度接続してください。" : "共有ドライブの取得状況を確認できませんでした。");
       const job = value as { status?: string; files?: DriveFile[]; foldersProcessed?: number; fileCount?: number; error?: string | null };
       setProgress({ foldersProcessed: job.foldersProcessed ?? 0, fileCount: job.fileCount ?? 0 });
       if (job.status === "completed") {

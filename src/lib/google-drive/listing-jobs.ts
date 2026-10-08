@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { listAllGoogleDriveFiles } from "./files";
+import { GoogleDriveListingError, listAllGoogleDriveFiles } from "./files";
 import type { GoogleDriveFile } from "./files-core";
 
 type DriveListingJob = {
@@ -48,7 +48,13 @@ export function startGoogleDriveListingJob(memberId: string, accessToken: string
   }).catch((error: unknown) => {
     console.error("Google Drive listing job failed", error);
     job.status = "failed";
-    job.error = "Google Driveの資料一覧を取得できませんでした。";
+    job.error = error instanceof GoogleDriveListingError && error.status === 401
+      ? "Google Driveの認証が期限切れです。もう一度接続してください。"
+      : error instanceof GoogleDriveListingError && error.status === 403
+        ? "共有ドライブまたは対象フォルダへの権限がありません。Googleアカウントの権限を確認してください。"
+        : error instanceof GoogleDriveListingError && error.status === 429
+          ? "Google Driveへのアクセスが集中しています。しばらく待ってから再試行してください。"
+          : "Google Driveの資料一覧を取得できませんでした。";
   });
 
   return job;

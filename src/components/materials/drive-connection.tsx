@@ -11,11 +11,11 @@ export function DriveConnection() {
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState<{ foldersProcessed: number; fileCount: number } | null>(null);
 
-  async function loadFiles() {
+  async function loadFiles(forceRefresh = false) {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/google-drive/files", { method: "POST", cache: "no-store" });
+      const response = await fetch(`/api/google-drive/files${forceRefresh ? "?refresh=1" : ""}`, { method: "POST", cache: "no-store" });
       const value: unknown = await response.json();
       if (!response.ok || !value || typeof value !== "object" || typeof (value as { jobId?: unknown }).jobId !== "string") {
         throw new Error(response.status === 401 ? "先にGoogle Driveを接続してください。" : "共有ドライブの一覧取得を開始できませんでした。");
@@ -51,7 +51,8 @@ export function DriveConnection() {
     <p>共有ドライブのファイル一覧を確認します。資料の登録・本文取り込みはまだ行いません。</p>
     <div className={styles.actions}>
       <a className="button" href="/api/google-drive/connect">Google Driveに接続</a>
-      <button className="button" type="button" onClick={loadFiles} disabled={loading}>{loading ? "取得中…" : "接続済みの一覧を取得"}</button>
+      <button className="button" type="button" onClick={() => loadFiles()} disabled={loading}>{loading ? "取得中…" : "取得済み資料を確認"}</button>
+      <button className="button" type="button" onClick={() => loadFiles(true)} disabled={loading}>Driveを再同期</button>
     </div>
     {loading && progress && <p role="status">取得中：フォルダ {progress.foldersProcessed}件、ファイル {progress.fileCount}件を確認済み</p>}
     {error && <p role="alert">{error}</p>}

@@ -1,0 +1,56 @@
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
+import type { GoogleDriveFile } from "./files-core";
+
+function adminClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) throw new Error("Supabase service role configuration is missing.");
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000) }) },
+  });
+}
+
+function scope() {
+  const driveId = process.env.GOOGLE_DRIVE_SHARED_DRIVE_ID?.trim();
+  const rootFolderId = process.env.GOOGLE_DRIVE_FOLDER_ID?.trim() || null;
+  if (!driveId) throw new Error("Google Drive shared drive is not configured.");
+  return { driveId, rootFolderId };
+}
+
+export async function readCachedGoogleDriveFiles(): Promise<GoogleDriveFile[]> {
+  const { driveId, rootFolderId } = scope();
+  const client = adminClient();
+  const query = client.from("google_drive_listing_files").select("drive_file_id,name,mime_type,web_view_link,modified_time,drive_version").eq("drive_id", driveId);
+  const scoped = query.eq("root_folder_id", rootFolderId ?? "");
+  const { data, error } = await scoped.order("modified_time", { ascending: false, nullsFirst: false });
+  if (error) throw new Error(`Google Drive cache read failed: ${error.message}`);
+  return data.map((file) => ({
+    id: file.drive_file_id, name: file.name, mimeType: file.mime_type,
+    webViewLink: file.web_view_link, modifiedTime: file.modified_time,
+    version: file.drive_version, trashed: false,
+  }));
+}
+
+export async function writeCachedGoogleDriveFiles(files: GoogleDriveFile[]): Promise<void> {
+  const { driveId, rootFolderId } = scope();
+  const client = adminClient();
+  const rows = files.map((file) => ({
+    drive_id: driveId, root_folder_id: rootFolderId ?? "", drive_file_id: file.id, name: file.name,
+    mime_type: file.mimeType, web_view_link: file.webViewLink, modified_time: file.modifiedTime,
+    drive_version: file.version, synced_at: new Date().toISOString(),
+  }));
+  const { error: upsertError } = rows.length
+    ? await client.from("google_drive_listing_files").upsert(rows, { onConflict: "drive_id,root_folder_id,drive_file_id" })
+    : { error: null };
+  if (upsertError) throw new Error(`Google Drive cache write failed: ${upsertError.message}`);
+  const keepIds = files.map((file) => file.id);
+  const deleteQuery = client.from("google_drive_listing_files").delete().eq("drive_id", driveId);
+  const scoped = deleteQuery.eq("root_folder_id", rootFolderId ?? "");
+  const { error: deleteError } = keepIds.length
+    ? await scoped.not("drive_file_id", "in", `(${keepIds.join(",")})`)
+    : await scoped;
+  if (deleteError) throw new Error(`Google Drive cache cleanup failed: ${deleteError.message}`);
+}

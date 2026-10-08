@@ -11,10 +11,11 @@ async function authenticatedDriveRequest() {
   return { member, accessToken };
 }
 
-export async function POST() {
+export async function POST(request: Request) {
   const auth = await authenticatedDriveRequest();
   if ("response" in auth) return auth.response;
-  const job = startGoogleDriveListingJob(auth.member.member.id, auth.accessToken);
+  const forceRefresh = new URL(request.url).searchParams.get("refresh") === "1";
+  const job = await startGoogleDriveListingJob(auth.member.member.id, auth.accessToken, forceRefresh);
   return Response.json(toGoogleDriveListingJobResponse(job), {
     status: 202,
     headers: { "Cache-Control": "private, no-store" },

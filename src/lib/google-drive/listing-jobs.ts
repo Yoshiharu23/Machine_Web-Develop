@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { GoogleDriveListingError, listAllGoogleDriveFiles } from "./files";
+import { readCachedGoogleDriveFiles, writeCachedGoogleDriveFiles } from "./listing-cache";
 import type { GoogleDriveFile } from "./files-core";
 
 type DriveListingJob = {
@@ -23,10 +24,21 @@ function removeExpiredJobs() {
   }
 }
 
-export function startGoogleDriveListingJob(memberId: string, accessToken: string) {
+export async function startGoogleDriveListingJob(memberId: string, accessToken: string, forceRefresh = false) {
   removeExpiredJobs();
   const existing = [...jobs.values()].find((job) => job.memberId === memberId && job.status === "running");
   if (existing) return existing;
+  if (!forceRefresh) {
+    const cachedFiles = await readCachedGoogleDriveFiles();
+    if (cachedFiles.length > 0) {
+      const cachedJob: DriveListingJob = {
+        id: randomUUID(), memberId, status: "completed", files: cachedFiles,
+        foldersProcessed: 0, startedAt: Date.now(), error: null,
+      };
+      jobs.set(cachedJob.id, cachedJob);
+      return cachedJob;
+    }
+  }
 
   const job: DriveListingJob = {
     id: randomUUID(),
@@ -45,6 +57,9 @@ export function startGoogleDriveListingJob(memberId: string, accessToken: string
   }).then((files) => {
     job.status = "completed";
     job.files = files;
+    return writeCachedGoogleDriveFiles(files);
+  }).then(() => {
+    job.status = "completed";
   }).catch((error: unknown) => {
     console.error("Google Drive listing job failed", error);
     job.status = "failed";

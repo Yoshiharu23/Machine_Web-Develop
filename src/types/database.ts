@@ -53,6 +53,13 @@ export type Database = {
       material_categories: Table<{ id: string; name: string }, { id: string; name: string }>;
       materials: Table<Required<MaterialInsert>, MaterialInsert>;
       material_departments: Table<{ material_id: string; department_id: string }, { material_id: string; department_id: string }>;
+      google_drive_listing_files: Table<{
+        drive_id: string; root_folder_id: string; drive_file_id: string; name: string; mime_type: string;
+        web_view_link: string | null; modified_time: string | null; drive_version: string | null; synced_at: string;
+      }, {
+        drive_id: string; root_folder_id?: string; drive_file_id: string; name: string; mime_type: string;
+        web_view_link?: string | null; modified_time?: string | null; drive_version?: string | null; synced_at?: string;
+      }>;
       departments: Table<{ id: string; name: string }, { id: string; name: string }>;
       members: Table<{ id: string; display_name: string; status: "active" | "suspended" | "withdrawn"; created_at: string }, MemberInsert>;
       department_memberships: Table<Membership, Membership>;

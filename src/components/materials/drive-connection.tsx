@@ -10,6 +10,7 @@ export function DriveConnection() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState<{ foldersProcessed: number; fileCount: number } | null>(null);
+  const [query, setQuery] = useState("");
 
   async function loadFiles(forceRefresh = false) {
     setLoading(true);
@@ -57,5 +58,18 @@ export function DriveConnection() {
     {loading && progress && <p role="status">取得中：フォルダ {progress.foldersProcessed}件、ファイル {progress.fileCount}件を確認済み</p>}
     {error && <p role="alert">{error}</p>}
     {files && <p role="status">Google Driveの取得が完了しました（{files.length}件）。</p>}
+    {files && <div className={styles.filters} aria-label="取得済みDrive資料の検索">
+      <label className={styles.keyword}>資料名・種類で検索
+        <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="ファイル名やPDFなど" />
+      </label>
+      {query.trim() && <ul className={styles.results}>
+        {files.filter((file) => `${file.name} ${file.mimeType}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0, 50).map((file) => (
+          <li key={file.id} className={styles.card}>
+            <a href={file.webViewLink ?? "#"} target="_blank" rel="noopener noreferrer">{file.name}</a>
+            <span className={styles.meta}> ({file.mimeType})</span>
+          </li>
+        ))}
+      </ul>}
+    </div>}
   </section>;
 }

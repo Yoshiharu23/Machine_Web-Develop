@@ -29,7 +29,12 @@ export async function startGoogleDriveListingJob(memberId: string, accessToken: 
   const existing = [...jobs.values()].find((job) => job.memberId === memberId && job.status === "running");
   if (existing) return existing;
   if (!forceRefresh) {
-    const cachedFiles = await readCachedGoogleDriveFiles();
+    let cachedFiles: GoogleDriveFile[] = [];
+    try {
+      cachedFiles = await readCachedGoogleDriveFiles();
+    } catch (error) {
+      console.error("Google Drive listing cache read failed", error);
+    }
     if (cachedFiles.length > 0) {
       const cachedJob: DriveListingJob = {
         id: randomUUID(), memberId, status: "completed", files: cachedFiles,
@@ -57,9 +62,9 @@ export async function startGoogleDriveListingJob(memberId: string, accessToken: 
   }).then((files) => {
     job.status = "completed";
     job.files = files;
-    return writeCachedGoogleDriveFiles(files);
-  }).then(() => {
-    job.status = "completed";
+    return writeCachedGoogleDriveFiles(files).catch((error: unknown) => {
+      console.error("Google Drive listing cache write failed", error);
+    });
   }).catch((error: unknown) => {
     console.error("Google Drive listing job failed", error);
     job.status = "failed";

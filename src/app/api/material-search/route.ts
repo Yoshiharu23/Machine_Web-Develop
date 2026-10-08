@@ -1,4 +1,4 @@
-import { searchAndSummarizeMaterialContent } from "@/lib/auth/material-search";
+import { searchMaterialContent } from "@/lib/auth/material-search";
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -11,9 +11,9 @@ export async function GET(request: Request) {
   if (!Number.isSafeInteger(page) || page < 1 || page > 10000) {
     return Response.json({ error: "ページ番号が不正です。" }, { status: 400 });
   }
-  const result = await searchAndSummarizeMaterialContent(keyword, page);
+  const result = await searchMaterialContent(keyword, page);
   if (!result.ok) return Response.json({ error: "検索を利用できません。" }, { status: result.status });
-  return Response.json({ ...result.data, mode: result.mode }, {
+  return Response.json(result.data, {
     headers: { "Cache-Control": "private, no-store, max-age=0" },
   });
 }

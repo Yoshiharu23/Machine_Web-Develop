@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import type { GoogleDriveFile } from "./files-core";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -40,7 +41,7 @@ function escapeLike(value: string) {
 
 export async function searchCachedGoogleDriveFiles(keyword: string): Promise<GoogleDriveFile[]> {
   const { driveId, rootFolderId } = scope();
-  const client = adminClient();
+  const client = await createSupabaseServerClient();
   const pattern = `%${escapeLike(keyword)}%`;
   const query = client.from("google_drive_listing_files")
     .select("drive_file_id,name,mime_type,web_view_link,modified_time,drive_version")

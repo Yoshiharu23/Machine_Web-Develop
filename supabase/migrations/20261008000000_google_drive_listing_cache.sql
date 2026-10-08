@@ -16,7 +16,10 @@ create index google_drive_listing_files_scope_idx
 
 alter table public.google_drive_listing_files enable row level security;
 revoke all on public.google_drive_listing_files from public, anon, authenticated;
+grant select on public.google_drive_listing_files to authenticated;
 grant all on public.google_drive_listing_files to service_role;
+create policy google_drive_listing_read on public.google_drive_listing_files
+  for select to authenticated using ((select private.is_active_member()));
 
 comment on table public.google_drive_listing_files is
   'Google Drive一覧の永続キャッシュ。本文やアクセストークンは保存しない。';

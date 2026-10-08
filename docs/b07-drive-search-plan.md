@@ -86,7 +86,7 @@
 
 - `npm run db:reset`：成功
 - `npm run db:test`：39件成功
-- `npm run test:unit`：41件成功
+- `npm run test:unit`：46件成功
 - `npm run test:e2e`：22件成功
 - `npm run typecheck`：成功
 - `npm run lint`：成功
@@ -158,6 +158,8 @@ Databricks連携は現在保留している。既存コードには検証用の�
 5. 重複、削除、リンク切れ、同期失敗を扱う。
 
 ファイル一覧取得のAPI境界、ページング、応答変換、資料同期候補への変換は実装済み。ただし、認証情報の設定とSupabaseへの同期処理は未実装である。
+
+ここが、現在の最小構成からGoogle Drive API実接続へ進む境界である。次に必要なのは、Google Cloud側の認証情報と対象共有ドライブを確定したうえで、同期候補をSupabaseへ登録・更新する処理である。
 
 ### フェーズ3：本文検索の実データ化
 

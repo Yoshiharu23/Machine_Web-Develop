@@ -80,6 +80,10 @@ export function toMaterialCandidate(file: GoogleDriveFile): GoogleDriveMaterialC
     return null;
   }
   if (fileUrl.protocol !== "https:" || !["drive.google.com", "docs.google.com"].includes(fileUrl.hostname)) return null;
+  const pathMatch = fileUrl.hostname === "drive.google.com"
+    ? /^\/file\/d\/([A-Za-z0-9_-]{10,})\/(?:view|preview)$/u.exec(fileUrl.pathname)
+    : /^\/document\/d\/([A-Za-z0-9_-]{10,})\/(?:edit|view)$/u.exec(fileUrl.pathname);
+  if (!pathMatch || pathMatch[1] !== file.id) return null;
   return {
     driveFileId: file.id,
     title: file.name,

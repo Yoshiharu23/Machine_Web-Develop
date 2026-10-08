@@ -37,4 +37,5 @@ test("Driveファイルを資料同期候補へ変換し、対象外URLと削除
   });
   assert.equal(toMaterialCandidate({ ...file, webViewLink: "https://example.test/file.pdf" }), null);
   assert.equal(toMaterialCandidate({ ...file, trashed: true }), null);
+  assert.equal(toMaterialCandidate({ ...file, webViewLink: "https://drive.google.com/file/d/another-file-12345/view" }), null);
 });

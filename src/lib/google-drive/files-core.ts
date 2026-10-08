@@ -24,6 +24,7 @@ type GoogleDriveFilesResponse = {
 };
 
 const driveFilesEndpoint = "https://www.googleapis.com/drive/v3/files";
+export const googleDriveFolderMimeType = "application/vnd.google-apps.folder";
 
 export function buildGoogleDriveFilesUrl(
   driveId: string,

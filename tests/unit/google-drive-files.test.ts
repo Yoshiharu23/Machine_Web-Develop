@@ -11,6 +11,11 @@ test("共有ドライブのファイル一覧URLは対象ドライブとフォ�
   assert.match(url.searchParams.get("q") ?? "", /folder-id-12345/);
 });
 
+test("サブフォルダを指定した一覧URLは親フォルダ条件を含める", () => {
+  const url = new URL(buildGoogleDriveFilesUrl("drive-id-12345", "nested-folder-12345"));
+  assert.equal(url.searchParams.get("q"), "'nested-folder-12345' in parents and trashed = false");
+});
+
 test("Driveファイル一覧の応答をアプリ内モデルへ変換する", () => {
   const result = parseGoogleDriveFilesResponse({
     files: [{ id: "file-12345", name: "資料.pdf", mimeType: "application/pdf", webViewLink: "https://drive.google.com/file/d/file-12345/view", modifiedTime: "2026-10-08T00:00:00Z", version: "7", trashed: false }],

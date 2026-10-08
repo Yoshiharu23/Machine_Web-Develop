@@ -1,6 +1,7 @@
 import "server-only";
 import {
   buildGoogleDriveFilesUrl,
+  googleDriveFolderMimeType,
   parseGoogleDriveFilesResponse,
   type GoogleDriveFile,
 } from "./files-core";
@@ -19,10 +20,11 @@ export async function listGoogleDriveFiles(
   pageToken?: string,
   fetchImpl: typeof fetch = fetch,
   accessToken = process.env.GOOGLE_DRIVE_ACCESS_TOKEN?.trim(),
+  parentFolderId: string | null | undefined = undefined,
 ): Promise<{ files: GoogleDriveFile[]; nextPageToken: string | null }> {
   const { driveId, folderId } = config();
   if (!accessToken) throw new Error("Google Drive access token is not configured.");
-  const response = await fetchImpl(buildGoogleDriveFilesUrl(driveId, folderId, pageToken), {
+  const response = await fetchImpl(buildGoogleDriveFilesUrl(driveId, parentFolderId === undefined ? folderId : parentFolderId, pageToken), {
     method: "GET",
     headers: { Authorization: `Bearer ${accessToken}` },
     signal: AbortSignal.timeout(10_000),
@@ -38,12 +40,26 @@ export async function listAllGoogleDriveFiles(
   accessToken = process.env.GOOGLE_DRIVE_ACCESS_TOKEN?.trim(),
 ): Promise<GoogleDriveFile[]> {
   const files: GoogleDriveFile[] = [];
-  let pageToken: string | undefined;
-  do {
-    const page = await listGoogleDriveFiles(pageToken, fetchImpl, accessToken);
-    files.push(...page.files);
-    pageToken = page.nextPageToken ?? undefined;
-  } while (pageToken);
+  const rootFolderId = config().folderId;
+  const folders: Array<string | null> = rootFolderId ? [rootFolderId] : [null];
+  const visited = new Set<string>();
+  while (folders.length) {
+    const folderId = folders.shift() ?? null;
+    if (folderId && visited.has(folderId)) continue;
+    if (folderId) visited.add(folderId);
+    let pageToken: string | undefined;
+    do {
+      const page = await listGoogleDriveFiles(pageToken, fetchImpl, accessToken, folderId);
+      for (const file of page.files) {
+        if (file.mimeType === googleDriveFolderMimeType) {
+          if (!visited.has(file.id)) folders.push(file.id);
+        } else {
+          files.push(file);
+        }
+      }
+      pageToken = page.nextPageToken ?? undefined;
+    } while (pageToken);
+  }
   return files;
 }
 

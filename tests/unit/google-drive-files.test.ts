@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildGoogleDriveFilesUrl, parseGoogleDriveFilesResponse } from "../../src/lib/google-drive/files-core.ts";
+import { buildGoogleDriveFilesUrl, parseGoogleDriveFilesResponse, toMaterialCandidate } from "../../src/lib/google-drive/files-core.ts";
 
 test("共有ドライブのファイル一覧URLは対象ドライブとフォルダに固定する", () => {
   const url = new URL(buildGoogleDriveFilesUrl("drive-id-12345", "folder-id-12345", "next-token"));
@@ -27,4 +27,14 @@ test("Driveファイル一覧の応答をアプリ内モデルへ変換する", 
 test("不完全なDriveファイル応答を拒否する", () => {
   assert.throws(() => parseGoogleDriveFilesResponse({ files: [{ id: "missing-name" }] }));
   assert.throws(() => parseGoogleDriveFilesResponse({ files: "invalid" }));
+});
+
+test("Driveファイルを資料同期候補へ変換し、対象外URLと削除済みファイルを除外する", () => {
+  const file = { id: "file-12345", name: "資料.pdf", mimeType: "application/pdf", webViewLink: "https://drive.google.com/file/d/file-12345/view", modifiedTime: null, version: "2", trashed: false };
+  assert.deepEqual(toMaterialCandidate(file), {
+    driveFileId: "file-12345", title: "資料.pdf", fileUrl: file.webViewLink,
+    fileType: "pdf", mimeType: "application/pdf", modifiedTime: null, driveRevision: "2",
+  });
+  assert.equal(toMaterialCandidate({ ...file, webViewLink: "https://example.test/file.pdf" }), null);
+  assert.equal(toMaterialCandidate({ ...file, trashed: true }), null);
 });

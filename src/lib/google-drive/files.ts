@@ -32,4 +32,17 @@ export async function listGoogleDriveFiles(
   return parseGoogleDriveFilesResponse(await response.json());
 }
 
+export async function listAllGoogleDriveFiles(
+  fetchImpl: typeof fetch = fetch,
+): Promise<GoogleDriveFile[]> {
+  const files: GoogleDriveFile[] = [];
+  let pageToken: string | undefined;
+  do {
+    const page = await listGoogleDriveFiles(pageToken, fetchImpl);
+    files.push(...page.files);
+    pageToken = page.nextPageToken ?? undefined;
+  } while (pageToken);
+  return files;
+}
+
 export type { GoogleDriveFile } from "./files-core";

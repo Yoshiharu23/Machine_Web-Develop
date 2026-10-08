@@ -8,6 +8,16 @@ export type GoogleDriveFile = {
   trashed: boolean;
 };
 
+export type GoogleDriveMaterialCandidate = {
+  driveFileId: string;
+  title: string;
+  fileUrl: string;
+  fileType: "pdf" | "other";
+  mimeType: string;
+  modifiedTime: string | null;
+  driveRevision: string | null;
+};
+
 type GoogleDriveFilesResponse = {
   files?: unknown;
   nextPageToken?: unknown;
@@ -58,5 +68,25 @@ export function parseGoogleDriveFilesResponse(value: unknown): { files: GoogleDr
   return {
     files: files as GoogleDriveFile[],
     nextPageToken: typeof body.nextPageToken === "string" ? body.nextPageToken : null,
+  };
+}
+
+export function toMaterialCandidate(file: GoogleDriveFile): GoogleDriveMaterialCandidate | null {
+  if (file.trashed || !file.webViewLink) return null;
+  let fileUrl: URL;
+  try {
+    fileUrl = new URL(file.webViewLink);
+  } catch {
+    return null;
+  }
+  if (fileUrl.protocol !== "https:" || !["drive.google.com", "docs.google.com"].includes(fileUrl.hostname)) return null;
+  return {
+    driveFileId: file.id,
+    title: file.name,
+    fileUrl: fileUrl.href,
+    fileType: file.mimeType === "application/pdf" ? "pdf" : "other",
+    mimeType: file.mimeType,
+    modifiedTime: file.modifiedTime,
+    driveRevision: file.version,
   };
 }

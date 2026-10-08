@@ -11,7 +11,7 @@ export function slackContactConfig(env: Record<string, string | undefined>): Sla
     const origin = new URL(env.APP_ORIGIN ?? "");
     if (origin.origin !== env.APP_ORIGIN || (local ? origin.origin !== "http://127.0.0.1:3103" : origin.protocol !== "https:") || origin.username || origin.password) return null;
     const invite = new URL(env.CONTACT_SLACK_INVITE_URL ?? "");
-    if (invite.origin !== "https://join.slack.com" || !/^\/t\/[a-z0-9-]+\/shared_invite\/[A-Za-z0-9_-]+$/.test(invite.pathname) || invite.search || invite.hash || invite.username || invite.password) return null;
+    if (invite.origin !== "https://join.slack.com" || !/^\/t\/[a-z0-9-]+\/shared_invite\/[A-Za-z0-9_~.-]+$/.test(invite.pathname) || invite.search || invite.hash || invite.username || invite.password) return null;
     const team = env.CONTACT_SLACK_TEAM_ID ?? "", app = env.CONTACT_SLACK_APP_ID ?? "";
     const signingSecret = env.CONTACT_SLACK_SIGNING_SECRET ?? "", claimSecret = env.CONTACT_SLACK_CLAIM_SECRET ?? "", botToken = env.CONTACT_SLACK_BOT_TOKEN ?? "";
     const staff = [...new Set((env.CONTACT_SLACK_STAFF_IDS ?? "").split(",").map(s => s.trim()))];

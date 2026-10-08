@@ -13,17 +13,22 @@ export function DriveConnection() {
   async function loadFiles() {
     setLoading(true);
     setError("");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 60_000);
     try {
-      const response = await fetch("/api/google-drive/files", { cache: "no-store" });
+      const response = await fetch("/api/google-drive/files", { cache: "no-store", signal: controller.signal });
       const value: unknown = await response.json();
       if (!response.ok || !value || typeof value !== "object" || !Array.isArray((value as { files?: unknown }).files)) {
         throw new Error(response.status === 401 ? "先にGoogle Driveを接続してください。" : "共有ドライブの一覧を取得できませんでした。");
       }
       setFiles((value as { files: DriveFile[] }).files);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "共有ドライブの一覧を取得できませんでした。");
+      setError(cause instanceof DOMException && cause.name === "AbortError"
+        ? "共有ドライブの取得がタイムアウトしました。対象フォルダの範囲を確認してください。"
+        : cause instanceof Error ? cause.message : "共有ドライブの一覧を取得できませんでした。");
       setFiles(null);
     } finally {
+      window.clearTimeout(timeout);
       setLoading(false);
     }
   }

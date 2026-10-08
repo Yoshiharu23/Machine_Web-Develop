@@ -43,18 +43,29 @@ export async function listAllGoogleDriveFiles(
   const rootFolderId = config().folderId;
   const folders: Array<string | null> = rootFolderId ? [rootFolderId] : [null];
   const visited = new Set<string>();
+  const queued = new Set<string>(rootFolderId ? [rootFolderId] : []);
   while (folders.length) {
     const folderId = folders.shift() ?? null;
-    if (folderId && visited.has(folderId)) continue;
-    if (folderId) visited.add(folderId);
+    if (folderId) {
+      if (visited.has(folderId)) continue;
+      visited.add(folderId);
+    }
     let pageToken: string | undefined;
+    const pageTokens = new Set<string>();
     do {
+      if (pageToken && pageTokens.has(pageToken)) {
+        throw new Error(`Google Drive pagination repeated for folder ${folderId ?? "root"}.`);
+      }
+      if (pageToken) pageTokens.add(pageToken);
       const page = await listGoogleDriveFiles(pageToken, fetchImpl, accessToken, folderId);
       for (const file of page.files) {
         if (file.mimeType === googleDriveFolderMimeType) {
-          if (!visited.has(file.id)) folders.push(file.id);
+          if (!visited.has(file.id) && !queued.has(file.id)) {
+            queued.add(file.id);
+            folders.push(file.id);
+          }
         } else {
-          files.push(file);
+          if (!files.some((existingFile) => existingFile.id === file.id)) files.push(file);
         }
       }
       pageToken = page.nextPageToken ?? undefined;

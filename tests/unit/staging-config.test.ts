@@ -67,6 +67,10 @@ test("Slack受付の有効化時は設定不足を配置前に拒否し、停止
     CONTACT_SLACK_SIGNING_SECRET: "a".repeat(32), CONTACT_SLACK_CLAIM_SECRET: "b".repeat(64),
     CONTACT_SLACK_BOT_TOKEN: "xoxb-fake", CONTACT_SLACK_STAFF_IDS: "USTAFF001" };
   assert.equal(checkStaging(enabled).url, config.url);
+  assert.equal(checkStaging({ ...enabled, CONTACT_SLACK_INVITE_URL: "https://join.slack.com/t/example/shared_invite/zt-fake_abc~def.xyz" }).url, config.url);
+  for (const suffix of ["?redirect=https://evil.test", "#fragment", "/extra", "%2Fextra"]) {
+    assert.throws(() => checkStaging({ ...enabled, CONTACT_SLACK_INVITE_URL: enabled.CONTACT_SLACK_INVITE_URL + suffix }));
+  }
   for (const key of Object.keys(enabled).filter(k => k.startsWith("CONTACT_SLACK_") && k !== "CONTACT_SLACK_ENABLED")) {
     assert.throws(() => checkStaging({ ...enabled, [key]: undefined }), `Missing ${key}`);
   }

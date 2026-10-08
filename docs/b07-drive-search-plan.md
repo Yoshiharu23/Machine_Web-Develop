@@ -27,6 +27,8 @@
 - 遷移前にログイン、会員資格、資料状態、ACLを再確認
 - アプリ側でDrive本文をプロキシ配信しない
 - Google Drive URLのファイルID抽出とPDFプレビューURL生成を共通ヘルパーに集約
+- OAuth接続開始、コールバック、共有ドライブ一覧取得APIを追加
+- OAuth state検証とHttpOnlyアクセストークンCookieを使用
 
 ### 2.2 現在の資料検索
 
@@ -110,7 +112,16 @@
 - Drive側権限とSupabase ACLの同期
 - API障害、重複、リンク切れ、レート制限への対応
 
-### 6.2 リファクタリング後に追加する接続境界
+### 6.2 OAuth接続の現在地
+
+- `GET /api/google-drive/connect`：会員認証後にGoogle OAuthへ遷移
+- `GET /api/google-drive/callback`：state検証後に認可コードをアクセストークンへ交換
+- `GET /api/google-drive/files`：会員認証とHttpOnly Cookieを確認して共有ドライブ一覧を取得
+- `GOOGLE_DRIVE_CLIENT_ID`、`GOOGLE_DRIVE_CLIENT_SECRET`、共有ドライブID、対象フォルダIDをサーバー環境変数で使用
+
+現在はローカル接続確認の最小実装であり、リフレッシュトークンの永続保管、複数管理者、失効処理、Supabaseへの自動同期は未実装である。
+
+### 6.3 リファクタリング後に追加する接続境界
 
 - Google DriveのファイルIDを資料メタデータと別管理できる同期処理
 - Drive APIクライアントをサーバー専用モジュールとして追加
@@ -118,7 +129,7 @@
 - 取得・同期処理と会員向け表示・認可処理を分離
 - Google Drive以外の外部URLを新規登録しない運用への移行
 
-### 6.3 AI検索・要約
+### 6.4 AI検索・要約
 
 - embeddingまたは検索インデックスの設計
 - 自然文による意味検索
@@ -127,7 +138,7 @@
 - AIプロンプトの送信仕様
 - タイムアウト、リトライ、費用上限、ログ保持方針
 
-### 6.4 Databricks
+### 6.5 Databricks
 
 Databricks連携は現在保留している。既存コードには検証用の切り替えと応答フィルタリングがあるが、実Workspace、実AI Search endpoint、Google Drive Connectorには接続していない。
 
@@ -157,7 +168,7 @@ Databricks連携は現在保留している。既存コードには検証用の�
 4. ファイルID、タイトル、URL、更新日時、MIMEタイプをSupabaseへ同期する。
 5. 重複、削除、リンク切れ、同期失敗を扱う。
 
-ファイル一覧取得のAPI境界、ページング、応答変換、資料同期候補への変換は実装済み。ただし、認証情報の設定とSupabaseへの同期処理は未実装である。
+ファイル一覧取得のAPI境界、ページング、応答変換、資料同期候補への変換、OAuth接続の最小フローは実装済み。ただし、Supabaseへの同期処理は未実装である。
 
 ここが、現在の最小構成からGoogle Drive API実接続へ進む境界である。次に必要なのは、Google Cloud側の認証情報と対象共有ドライブを確定したうえで、同期候補をSupabaseへ登録・更新する処理である。
 
@@ -205,9 +216,18 @@ Databricks連携は現在保留している。既存コードには検証用の�
 GOOGLE_DRIVE_ACCESS_TOKEN=
 GOOGLE_DRIVE_SHARED_DRIVE_ID=
 GOOGLE_DRIVE_FOLDER_ID=
+GOOGLE_DRIVE_OAUTH_STATE_SECRET=
 ```
 
-`GOOGLE_DRIVE_ACCESS_TOKEN`は短期アクセストークンを想定した接続境界用の設定であり、運用環境ではOAuthトークン更新・保管方式を別途決定する。現在は環境変数が不足していてもアプリ起動や既存の会員機能を失敗させない。
+OAuth接続を使う場合は、次の設定も必要である。
+
+```dotenv
+GOOGLE_DRIVE_CLIENT_ID=
+GOOGLE_DRIVE_CLIENT_SECRET=
+APP_ORIGIN=http://localhost:3000
+```
+
+`GOOGLE_DRIVE_OAUTH_STATE_SECRET`は十分に長いランダム値を設定する。未設定時はクライアントシークレットをstate署名に利用する。`GOOGLE_DRIVE_ACCESS_TOKEN`は暫定的なサーバー接続用設定として残しているが、OAuth接続時はHttpOnly Cookieのトークンを優先する。運用環境ではOAuthトークン更新・保管方式を別途決定する。
 
 将来外部サービスへ接続する場合は、以下を守る。
 

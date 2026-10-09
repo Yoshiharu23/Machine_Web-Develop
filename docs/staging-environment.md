@@ -2,6 +2,8 @@
 
 更新日：2026-10-05。親は[B24 / #29](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/29)、実作業は[B24-01 / #48](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/48)。ユーザーは共有検証環境の先行準備と無料枠のみの利用を指定した。
 
+本書は共有検証環境の実体・配備履歴・検証結果を扱う。本番の所有者・費用・復旧方針は[G03本番運用・費用・復旧計画](g03-production-operations-plan.md)、文書全体の役割と完了状況は[ドキュメントの役割と完了状況](documentation-map.md)を参照する。
+
 ## 構成と現在の状態
 
 | 対象 | 設定・状態 |

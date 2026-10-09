@@ -11,6 +11,40 @@ export function DriveConnection() {
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncStatus, setSyncStatus] = useState("");
+
+  async function syncFiles() {
+    setSyncing(true);
+    setSyncStatus("資料を同期しています…");
+    setError("");
+    try {
+      const started = await fetch("/api/google-drive/files?refresh=1", { method: "POST", cache: "no-store" });
+      const initial: unknown = await started.json();
+      if (!started.ok || !initial || typeof initial !== "object" || typeof (initial as { jobId?: unknown }).jobId !== "string") {
+        throw new Error(started.status === 401 ? "先にGoogle Driveへ接続してください。" : "資料の同期を開始できませんでした。");
+      }
+      const jobId = (initial as { jobId: string }).jobId;
+      for (;;) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        const response = await fetch(`/api/google-drive/files?jobId=${encodeURIComponent(jobId)}`, { cache: "no-store" });
+        const value: unknown = await response.json();
+        if (!response.ok || !value || typeof value !== "object") throw new Error("資料の同期状況を確認できませんでした。");
+        const job = value as { status?: unknown; fileCount?: unknown; error?: unknown };
+        if (job.status === "failed") throw new Error(typeof job.error === "string" ? job.error : "資料の同期に失敗しました。");
+        if (job.status === "completed") {
+          setSyncStatus(`資料の同期が完了しました（${typeof job.fileCount === "number" ? job.fileCount : 0}件）。`);
+          break;
+        }
+        setSyncStatus(`資料を同期しています…${typeof job.fileCount === "number" ? `（${job.fileCount}件取得）` : ""}`);
+      }
+    } catch (cause) {
+      setSyncStatus("");
+      setError(cause instanceof Error ? cause.message : "資料の同期に失敗しました。");
+    } finally {
+      setSyncing(false);
+    }
+  }
 
   async function searchFiles(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,7 +78,9 @@ export function DriveConnection() {
     <p>取り込み済みの資料を検索します。検索時にGoogle Drive全体を取得しません。</p>
     <div className={styles.actions}>
       <a className="button" href="/api/google-drive/connect">Google Driveに接続</a>
+      <button className="button" type="button" onClick={syncFiles} disabled={syncing}>資料を再同期</button>
     </div>
+    {syncStatus && <p role="status">{syncStatus}</p>}
     <form className={styles.driveSearch} onSubmit={searchFiles} aria-label="取得済みDrive資料の検索">
       <label>資料名・種類で検索
         <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="ファイル名やPDFなど" />

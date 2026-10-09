@@ -8,6 +8,7 @@ type DriveFile = { id: string; name: string; mimeType: string; webViewLink: stri
 export function DriveConnection() {
   const [files, setFiles] = useState<DriveFile[]>([]);
   const [query, setQuery] = useState("");
+  const [fileType, setFileType] = useState("");
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -59,7 +60,9 @@ export function DriveConnection() {
     setSearched(true);
     setError("");
     try {
-      const response = await fetch(`/api/google-drive/files?q=${encodeURIComponent(keyword)}`, { cache: "no-store" });
+      const params = new URLSearchParams({ q: keyword });
+      if (fileType) params.set("type", fileType);
+      const response = await fetch(`/api/google-drive/files?${params}`, { cache: "no-store" });
       const value: unknown = await response.json();
       if (!response.ok || !value || typeof value !== "object" || !Array.isArray((value as { files?: unknown }).files)) {
         throw new Error(response.status === 401 ? "先にGoogle Driveへ接続してください。" : "取得済み資料を検索できませんでした。");
@@ -84,6 +87,15 @@ export function DriveConnection() {
     <form className={styles.driveSearch} onSubmit={searchFiles} aria-label="取得済みDrive資料の検索">
       <label>資料名・種類で検索
         <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="ファイル名やPDFなど" />
+      </label>
+      <label>ファイル形式
+        <select value={fileType} onChange={(event) => setFileType(event.target.value)}>
+          <option value="">すべて</option>
+          <option value="pdf">PDF</option>
+          <option value="presentation">PowerPoint・Googleスライド</option>
+          <option value="document">Word・Googleドキュメント</option>
+          <option value="spreadsheet">Excel・Googleスプレッドシート</option>
+        </select>
       </label>
       <button className="button" type="submit" disabled={loading}>{loading ? "検索中…" : "検索する"}</button>
     </form>

@@ -24,13 +24,22 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const keyword = new URL(request.url).searchParams.get("q")?.trim() ?? "";
+  const searchParams = new URL(request.url).searchParams;
+  const keyword = searchParams.get("q")?.trim() ?? "";
   if (keyword) {
     const member = await currentMember();
     if (!member.ok) return Response.json({ error: "認証が必要です。" }, { status: member.status });
     if ([...keyword].length > 100) return Response.json({ error: "検索語は100文字以内で入力してください。" }, { status: 400 });
     try {
-      const files = await searchCachedGoogleDriveFiles(keyword);
+      const mimeTypeGroups: Record<string, string[]> = {
+        pdf: ["application/pdf"],
+        presentation: ["application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/vnd.google-apps.presentation"],
+        document: ["application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.google-apps.document"],
+        spreadsheet: ["application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.google-apps.spreadsheet"],
+      };
+      const type = searchParams.get("type") ?? "";
+      if (type && !(type in mimeTypeGroups)) return Response.json({ error: "ファイル形式の指定が不正です。" }, { status: 400 });
+      const files = await searchCachedGoogleDriveFiles(keyword, type ? mimeTypeGroups[type] : []);
       return Response.json({ files }, { headers: { "Cache-Control": "private, no-store" } });
     } catch (error) {
       console.error("Google Drive cache search failed", error);

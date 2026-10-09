@@ -39,18 +39,17 @@ function escapeLike(value: string) {
   return value.replace(/[\\%_]/gu, "\\$&");
 }
 
-export async function searchCachedGoogleDriveFiles(keyword: string): Promise<GoogleDriveFile[]> {
+export async function searchCachedGoogleDriveFiles(keyword: string, mimeTypes: string[] = []): Promise<GoogleDriveFile[]> {
   const { driveId, rootFolderId } = scope();
   const client = await createSupabaseServerClient();
   const pattern = `%${escapeLike(keyword)}%`;
-  const query = client.from("google_drive_listing_files")
+  let query = client.from("google_drive_listing_files")
     .select("drive_file_id,name,mime_type,web_view_link,modified_time,drive_version")
     .eq("drive_id", driveId)
     .eq("root_folder_id", rootFolderId ?? "")
-    .or(`name.ilike.${pattern},mime_type.ilike.${pattern}`)
-    .order("modified_time", { ascending: false, nullsFirst: false })
-    .limit(50);
-  const { data, error } = await query;
+    .or(`name.ilike.${pattern},mime_type.ilike.${pattern}`);
+  if (mimeTypes.length > 0) query = query.in("mime_type", mimeTypes);
+  const { data, error } = await query.order("modified_time", { ascending: false, nullsFirst: false }).limit(50);
   if (error) throw new Error(`Google Drive cache search failed: ${error.message}`);
   return data.map((file) => ({
     id: file.drive_file_id, name: file.name, mimeType: file.mime_type,

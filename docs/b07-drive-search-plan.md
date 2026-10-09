@@ -1,6 +1,6 @@
 # B07 Google Drive資料検索・閲覧 計画と進捗
 
-更新日：2026-10-08
+更新日：2026-10-09
 
 ## 1. 現在の方針
 
@@ -234,3 +234,102 @@ APP_ORIGIN=http://localhost:3000
 - ブラウザからGoogle Drive APIやDatabricksへ直接接続しない
 - 外部検索結果をそのまま信頼せず、Supabase ACLで再照合する
 - Driveリンクへの遷移時にもアプリ側で再認可する
+
+## 10. ローカルGoogle Drive設定手順
+
+この手順は、Windowsのローカル開発環境でGoogle Drive OAuth接続、Driveメタデータ同期、通常検索を確認するためのものである。秘密値はこの文書やGitへ記載しない。
+
+### 10.1 前提
+
+- Docker Desktopが起動している
+- Node.js 24系、npm 11系が利用できる
+- Google CloudでDrive APIが有効になっている
+- OAuth同意画面に使用するGoogleアカウントが登録されている
+- OAuthクライアントのリダイレクトURIに `http://localhost:3000/api/google-drive/callback` が登録されている
+- 共有ドライブと対象フォルダへのGoogleアカウントのアクセス権がある
+
+### 10.2 ローカルSupabaseを起動してマイグレーションを適用する
+
+プロジェクトルートで実行する。
+
+```powershell
+npm ci
+npm run db:start
+npx --no-install supabase migration up --local
+npx --no-install supabase migration list --local
+```
+
+`20261008000000_google_drive_listing_cache.sql` が適用済みであることを確認する。ローカルDBを初期化してよい場合だけ `npm run db:reset` を使用する。`db:reset` は既存のローカルデータを削除する。
+
+### 10.3 `.env.local`を設定する
+
+`npm run db:env` はローカルSupabaseの公開URLと公開キーを設定する。既存のGoogle Drive設定や秘密値を保持するため、設定済みの `.env.local` を退避・削除してから実行しない。
+
+```powershell
+npm run db:env
+```
+
+次の項目を `.env.local` に設定する。値は実際のキーやIDに置き換える。
+
+```dotenv
+NEXT_PUBLIC_APP_ENV=local
+APP_ORIGIN=http://localhost:3000
+GOOGLE_DRIVE_CLIENT_ID=OAuthクライアントID
+GOOGLE_DRIVE_CLIENT_SECRET=OAuthクライアントシークレット
+GOOGLE_DRIVE_OAUTH_STATE_SECRET=十分に長いランダム文字列
+GOOGLE_DRIVE_SHARED_DRIVE_ID=共有ドライブID本体
+GOOGLE_DRIVE_FOLDER_ID=対象フォルダID本体
+SUPABASE_SERVICE_ROLE_KEY=ローカルSupabaseのservice_roleキー
+```
+
+共有ドライブIDと対象フォルダIDはURL全体ではなくIDだけを設定する。たとえば `?hl=ja` のようなURLクエリは付けない。
+
+ローカルの `service_role` キーは次のコマンドで確認する。出力をチャット、Issue、Gitへ貼り付けない。
+
+```powershell
+npx --no-install supabase status
+```
+
+`SUPABASE_SERVICE_ROLE_KEY` は初回・再同期時のキャッシュ書き込みにだけ使う。検索時はログイン中のSupabaseセッションとRLSを使う。`NEXT_PUBLIC_` を付けてはならない。
+
+### 10.4 アプリを起動してGoogle Driveへ接続する
+
+`.env.local`を変更した後はNext.jsを再起動する。
+
+```powershell
+npm run dev
+```
+
+次の順で操作する。
+
+1. `http://localhost:3000/login` で有効会員としてログインする
+2. `http://localhost:3000/app/materials` を開く
+3. **Google Driveに接続**を押す
+4. Google OAuthで対象アカウントを選び、アクセスを許可する
+5. `drive=connected` で資料画面へ戻ることを確認する
+
+OAuthアクセストークンはHttpOnly Cookieに保存し、ブラウザー画面へ表示しない。
+
+### 10.5 Drive資料を同期して検索する
+
+資料画面の **資料を再同期** を押す。同期中はジョブの進捗を表示し、完了後にメタデータが `google_drive_listing_files` へ保存される。
+
+同期完了後、資料名の一部または `pdf` などのMIMEタイプを入力して検索する。検索時にDrive全体を再取得せず、Supabaseのキャッシュから最大50件を返す。
+
+検索結果が0件の場合は、次を順に確認する。
+
+1. 同期完了メッセージに取得件数が表示されているか
+2. `http://127.0.0.1:54323` のStudioで `google_drive_listing_files` に行があるか
+3. `.env.local` の共有ドライブID・対象フォルダIDに `?hl=ja` などが付いていないか
+4. マイグレーション一覧で `20261008000000` が適用済みか
+5. Next.jsを再起動して環境変数を再読み込みしたか
+
+### 10.6 現在の進捗
+
+- OAuth接続、共有ドライブへのアクセス、再帰的なサブフォルダ探索を実装済み
+- 大量データ向けのバックグラウンド同期ジョブを実装済み
+- `google_drive_listing_files` へのメタデータキャッシュとRLSを実装済み
+- キャッシュ検索をファイル名・MIMEタイプで実装済み
+- 検索画面に **資料を再同期** ボタンと進捗表示を追加済み
+- AI検索・Databricks検索は現行のDriveメタデータ検索経路では使用しない
+- 未実装：Drive本文の取り込み、本文チャンク化、本文検索、リフレッシュトークンの永続保管

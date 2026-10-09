@@ -4,11 +4,31 @@ import { FormEvent, useState } from "react";
 import styles from "./library.module.css";
 
 type DriveFile = { id: string; name: string; mimeType: string; webViewLink: string | null; modifiedTime: string | null };
+type FileType = "" | "pdf" | "presentation" | "document" | "spreadsheet";
+
+const fileTypeLabels: Record<Exclude<FileType, "">, string> = {
+  pdf: "PDF",
+  presentation: "PowerPoint・Googleスライド",
+  document: "Word・Googleドキュメント",
+  spreadsheet: "Excel・Googleスプレッドシート",
+};
+
+function isFileType(value: string): value is FileType {
+  return value === "" || value in fileTypeLabels;
+}
+
+function formatMimeType(mimeType: string) {
+  if (mimeType === "application/pdf") return "PDF";
+  if (mimeType.includes("presentation")) return "PowerPoint / Googleスライド";
+  if (mimeType.includes("word") || mimeType.includes("document")) return "Word / Googleドキュメント";
+  if (mimeType.includes("spreadsheet") || mimeType.includes("excel")) return "Excel / Googleスプレッドシート";
+  return mimeType;
+}
 
 export function DriveConnection() {
   const [files, setFiles] = useState<DriveFile[]>([]);
   const [query, setQuery] = useState("");
-  const [fileType, setFileType] = useState("");
+  const [fileType, setFileType] = useState<FileType>("");
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -77,34 +97,46 @@ export function DriveConnection() {
   }
 
   return <section className={styles.driveConnection} aria-label="Google Drive資料検索">
-    <h2>Google Drive資料検索</h2>
-    <p>取り込み済みの資料を検索します。検索時にGoogle Drive全体を取得しません。</p>
-    <div className={styles.actions}>
-      <a className="button" href="/api/google-drive/connect">Google Driveに接続</a>
-      <button className="button" type="button" onClick={syncFiles} disabled={syncing}>資料を再同期</button>
+    <div className={styles.driveHeader}>
+      <div>
+        <p className={styles.sectionEyebrow}>資料検索</p>
+        <h2>Google Drive資料検索</h2>
+        <p className={styles.driveDescription}>同期済みの資料を、ファイル名や形式から検索できます。</p>
+      </div>
+      <div className={styles.actions}>
+        <a className="button" href="/api/google-drive/connect">Google Driveに接続</a>
+        <button className="button buttonSecondary" type="button" onClick={syncFiles} disabled={syncing}>
+          {syncing ? "同期中…" : "資料を再同期"}
+        </button>
+      </div>
     </div>
-    {syncStatus && <p role="status">{syncStatus}</p>}
+    {syncStatus && <p className={styles.syncStatus} role="status">{syncStatus}</p>}
     <form className={styles.driveSearch} onSubmit={searchFiles} aria-label="取得済みDrive資料の検索">
-      <label>資料名・種類で検索
+      <label className={styles.searchKeyword}>キーワード
         <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="ファイル名やPDFなど" />
       </label>
       <label>ファイル形式
-        <select value={fileType} onChange={(event) => setFileType(event.target.value)}>
+        <select value={fileType} onChange={(event) => { if (isFileType(event.target.value)) setFileType(event.target.value); }}>
           <option value="">すべて</option>
-          <option value="pdf">PDF</option>
-          <option value="presentation">PowerPoint・Googleスライド</option>
-          <option value="document">Word・Googleドキュメント</option>
-          <option value="spreadsheet">Excel・Googleスプレッドシート</option>
+          {Object.entries(fileTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
-      <button className="button" type="submit" disabled={loading}>{loading ? "検索中…" : "検索する"}</button>
+      <div className={styles.searchActions}>
+        <button className="button" type="submit" disabled={loading}>{loading ? "検索中…" : "検索する"}</button>
+        {(query || fileType) && <button className="button buttonGhost" type="button" onClick={() => { setQuery(""); setFileType(""); setFiles([]); setSearched(false); setError(""); }}>条件をクリア</button>}
+      </div>
     </form>
     {error && <p role="alert">{error}</p>}
-    {searched && !loading && !error && <p role="status">該当資料：{files.length}件</p>}
+    {searched && !loading && !error && <div className={styles.resultSummary} role="status"><strong>{files.length}件</strong><span>該当資料</span></div>}
     {searched && !loading && !error && files.length > 0 && <ul className={styles.driveResults}>
       {files.map((file) => <li key={file.id} className={styles.driveResult}>
-        {file.webViewLink ? <a className={styles.driveResultName} href={file.webViewLink} target="_blank" rel="noopener noreferrer" title={file.name}>{file.name}</a> : <span className={styles.driveResultName}>{file.name}</span>}
-        <span className={styles.meta}>{file.mimeType}</span>
+        <div className={styles.driveResultBody}>
+          <span className={styles.fileIcon} aria-hidden="true">↗</span>
+          <div className={styles.driveResultContent}>
+            {file.webViewLink ? <a className={styles.driveResultName} href={file.webViewLink} target="_blank" rel="noopener noreferrer" title={file.name}>{file.name}</a> : <span className={styles.driveResultName}>{file.name}</span>}
+            <span className={styles.meta}>{formatMimeType(file.mimeType)}</span>
+          </div>
+        </div>
       </li>)}
     </ul>}
     {searched && !loading && !error && files.length === 0 && <p>該当する資料はありません。</p>}

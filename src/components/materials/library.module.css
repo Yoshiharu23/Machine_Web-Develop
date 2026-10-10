@@ -15,4 +15,30 @@
 .preview { margin-block: 28px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .preview iframe { display: block; margin-top: 20px; width: 100%; height: min(70vh, 760px); min-height: 300px; border: 1px solid var(--line); }
 .detail { max-width: 900px; overflow-wrap: anywhere; }
+.driveConnection { margin-block: 28px; padding: 28px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 12px 30px rgb(20 35 30 / 4%); }
+.driveHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.sectionEyebrow { margin: 0 0 6px; color: var(--green); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.driveHeader h2 { margin: 0; }
+.driveDescription { margin: 8px 0 0; color: var(--muted); }
+.driveSearch { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr) auto; align-items: end; gap: 14px; margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--background); }
+.driveSearch label { display: grid; gap: 6px; font-size: .82rem; font-weight: 700; }
+.driveSearch input, .driveSearch select { width: 100%; min-height: 42px; padding: 9px 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-md); font: inherit; }
+.searchActions { display: flex; align-items: center; gap: 8px; }
+.searchActions .button { white-space: nowrap; }
+.buttonSecondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.buttonGhost { padding-inline: 8px; background: transparent; color: var(--muted); border: 0; text-decoration: underline; }
+.syncStatus { margin: 16px 0 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--green-soft); color: var(--green); font-size: .88rem; }
+.resultSummary { display: flex; align-items: baseline; gap: 8px; margin-top: 22px; color: var(--muted); }
+.resultSummary strong { color: var(--ink); font-size: 1.4rem; }
+.driveResults { max-height: 420px; margin-block: 10px 0; padding: 4px; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; overflow-y: auto; }
+.driveResult { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--background); transition: border-color .15s ease, transform .15s ease; }
+.driveResult:hover { border-color: var(--green); transform: translateY(-1px); }
+.driveResultBody { display: flex; align-items: flex-start; gap: 10px; }
+.fileIcon { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--green-soft); color: var(--green); font-weight: 800; }
+.driveResultContent { min-width: 0; }
+.driveResultName { display: block; overflow: hidden; color: var(--ink); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.driveResult .meta { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media(max-width: 800px) { .driveHeader { flex-direction: column; } .driveSearch { grid-template-columns: 1fr 1fr; } .searchKeyword { grid-column: 1 / -1; } .searchActions { grid-column: 1 / -1; } }
 @media(max-width: 700px) { .filters, .results { grid-template-columns: 1fr; } .keyword { grid-column: auto; } .filters, .card, .preview { padding: 18px; } }
+@media(max-width: 1000px) { .driveResults { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width: 700px) { .driveConnection { padding: 20px; } .driveSearch { grid-template-columns: 1fr; padding: 16px; } .searchKeyword, .searchActions { grid-column: auto; } .searchActions { flex-wrap: wrap; } .driveResults { grid-template-columns: 1fr; max-height: 360px; } }

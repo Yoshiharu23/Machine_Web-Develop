@@ -1,6 +1,7 @@
 import { departments } from "../departments/data.ts";
 import { materialCategories, type MaterialType } from "./validation.ts";
 import type { Database } from "../../types/database.ts";
+import { googleDrivePreviewUrl } from "./google-drive.ts";
 
 export const categoryLabels = { study: "勉強会", planning: "企画", minutes: "議事録", reference: "参考資料", other: "その他" };
 export const typeLabels = { pdf: "PDF", colab: "Colab", youtube: "YouTube", other: "その他" };
@@ -25,14 +26,5 @@ export function libraryUrl(filters: LibraryFilters, page = filters.page) {
 }
 // 埋め込みはDrive PDFの固定パスのみ。任意のURL・HTMLは埋め込まない。
 export function pdfPreviewUrl(type: MaterialType, raw: string): string | null {
-  try {
-    const url = new URL(raw);
-    if (type !== "pdf" || url.origin !== "https://drive.google.com" || url.username || url.password) return null;
-    const match = /^\/file\/d\/([A-Za-z0-9_-]{10,})\/(?:view|preview)$/.exec(url.pathname);
-    if (!match) return null;
-    const preview = new URL(`https://drive.google.com/file/d/${match[1]}/preview`);
-    const key = url.searchParams.get("resourcekey");
-    if (key && /^[A-Za-z0-9_-]{1,200}$/.test(key)) preview.searchParams.set("resourcekey", key);
-    return preview.href;
-  } catch { return null; }
+  return type === "pdf" ? googleDrivePreviewUrl(raw) : null;
 }

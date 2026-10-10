@@ -36,9 +36,32 @@ export type Database = {
       activity_attendance: Table<{ activity_id: string; member_id: string; attended_at: string }, { activity_id: string; member_id: string; attended_at?: string }>;
       material_audit: Table<{ id: string; occurred_at: string; actor_id: string; material_id: string; request_id: string; action: string; outcome: string; code: string; reason: string; before_revision: number | null; after_revision: number | null }, never>;
       material_requests: Table<{ actor_id: string; request_id: string; material_id: string; fingerprint: string; result: unknown; created_at: string }, never>;
+      material_contents: Table<{
+        material_id: string; drive_file_id: string | null; drive_revision: string | null; content_hash: string | null;
+        status: "pending" | "processing" | "ready" | "failed" | "unsupported"; mime_type: string | null;
+        extracted_at: string | null; error_code: string | null; updated_at: string;
+      }, {
+        material_id: string; drive_file_id?: string | null; drive_revision?: string | null; content_hash?: string | null;
+        status?: "pending" | "processing" | "ready" | "failed" | "unsupported"; mime_type?: string | null;
+        extracted_at?: string | null; error_code?: string | null; updated_at?: string;
+      }>;
+      material_chunks: Table<{
+        id: string; material_id: string; chunk_index: number; content: string; page_number: number | null;
+        section_title: string | null; content_hash: string; created_at: string;
+      }, {
+        id?: string; material_id: string; chunk_index: number; content: string; page_number?: number | null;
+        section_title?: string | null; content_hash: string; created_at?: string;
+      }>;
       material_categories: Table<{ id: string; name: string }, { id: string; name: string }>;
       materials: Table<Required<MaterialInsert>, MaterialInsert>;
       material_departments: Table<{ material_id: string; department_id: string }, { material_id: string; department_id: string }>;
+      google_drive_listing_files: Table<{
+        drive_id: string; root_folder_id: string; drive_file_id: string; name: string; mime_type: string;
+        web_view_link: string | null; modified_time: string | null; drive_version: string | null; synced_at: string;
+      }, {
+        drive_id: string; root_folder_id?: string; drive_file_id: string; name: string; mime_type: string;
+        web_view_link?: string | null; modified_time?: string | null; drive_version?: string | null; synced_at?: string;
+      }>;
       departments: Table<{ id: string; name: string }, { id: string; name: string }>;
       members: Table<{ id: string; display_name: string; status: "active" | "suspended" | "withdrawn"; created_at: string }, MemberInsert>;
       department_memberships: Table<Membership, Membership>;
@@ -73,6 +96,9 @@ export type Database = {
       record_attendance: { Args: { target: string }; Returns: string };
       activity_roster: { Args: { target: string }; Returns: { member_id: string; display_name: string; attended_at: string }[] };
       search_materials: { Args: { keyword?: string; department_filter?: string; year_filter?: string; category_filter?: string; tag_filter?: string; sort_order?: string; page_number?: number }; Returns: unknown };
+      search_material_content: { Args: { keyword?: string; page_number?: number }; Returns: unknown };
+      list_searchable_material_ids: { Args: Record<string, never>; Returns: string[] };
+      list_searchable_materials: { Args: Record<string, never>; Returns: unknown };
       list_managed_materials: { Args: { page_number?: number; target_id?: string }; Returns: unknown };
       mutate_material: { Args: { request_id: string; target_id: string; operation: string; expected_revision: number; metadata: unknown; visibility: string; reason: string }; Returns: unknown };
       can_operate_department: { Args: { department: string }; Returns: boolean };

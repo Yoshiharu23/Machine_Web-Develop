@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { libraryUrl, parseLibraryFilters, pdfPreviewUrl } from "../../src/features/materials/library.ts";
+import { googleDriveFileId, googleDrivePreviewUrl } from "../../src/features/materials/google-drive.ts";
+
+test("Google Drive資料のファイルIDとプレビューURLを共通処理する", () => {
+  const raw = "https://docs.google.com/document/d/fixture-file-12345/edit?resourcekey=0-demo";
+  assert.equal(googleDriveFileId(raw), "fixture-file-12345");
+  assert.equal(googleDrivePreviewUrl(raw), "https://drive.google.com/file/d/fixture-file-12345/preview?resourcekey=0-demo");
+});
 
 test("複合検索の条件・年度なし・ページURLを検証する", () => {
   const parsed = parseLibraryFilters({ q: " 日本語 ", department: "finance", year: "なし", category: "study", tag: "分析", sort: "oldest", page: "2" });

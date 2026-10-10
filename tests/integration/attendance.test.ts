@@ -14,6 +14,13 @@ test("出席の実DB検証：本人識別・時間・二重要求・所属・運
     return { client, id: result.data.user!.id };
   }
   const member = await login("member@example.test"), operator = await login("operator@example.test"), lead = await login("lead@example.test"), suspended = await login("suspended@example.test");
+  async function save(client: typeof lead.client, id: string, changes: Partial<ActivityInput>) {
+    const { data } = await admin.from("activities").select("*").eq("id", id).single();
+    assert.ok(data);
+    const { title, description, location, department_id, starts_at, ends_at, cancelled, visibility } = data;
+    return client.rpc("save_activity", { target: id, request_id: randomUUID(), expected_revision: data.revision,
+      payload: { title, description, location, department_id, starts_at, ends_at, cancelled, visibility, ...changes }, reason: "出席整合性の検証" });
+  }
   const ids = Array.from({ length: 7 }, () => randomUUID());
   const now = Date.now();
   const base: ActivityInput = { title: "出席DB検証", description: "架空の活動", location: "検証室", department_id: "finance", starts_at: new Date(now - 3600000).toISOString(), ends_at: new Date(now + 3600000).toISOString(), cancelled: false };
@@ -44,21 +51,21 @@ test("出席の実DB検証：本人識別・時間・二重要求・所属・運
     assert.equal((await operator.client.rpc("activity_roster", { target: ids[1] })).error?.code, "42501");
     assert.equal((await lead.client.rpc("activity_roster", { target: ids[1] })).data?.length, 2);
     assert.equal((await member.client.from("activities").insert(base)).error?.code, "42501");
-    assert.deepEqual((await member.client.from("activities").update({ location: "会員による変更" }).eq("id", ids[0]).select("id")).data, []);
-    assert.deepEqual((await operator.client.from("activities").update({ location: "担当外の変更" }).eq("id", ids[0]).select("id")).data, []);
-    const moved = await operator.client.from("activities").update({ location: "担当部門の新教室" }).eq("id", ids[6]).select("location").single();
-    assert.equal(moved.error, null); assert.equal(moved.data?.location, "担当部門の新教室");
-    const sharedLocation = await lead.client.from("activities").update({ location: "共通活動の新教室" }).eq("id", ids[1]).select("location").single();
+    assert.equal((await save(member.client, ids[0], { location: "会員による変更" })).error?.code, "42501");
+    assert.equal((await save(operator.client, ids[0], { location: "担当外の変更" })).error?.code, "42501");
+    const moved = await save(operator.client, ids[6], { location: "担当部門の新教室" });
+    assert.equal(moved.error, null); assert.equal((await admin.from("activities").select("location").eq("id", ids[6]).single()).data?.location, "担当部門の新教室");
+    const sharedLocation = await save(lead.client, ids[1], { location: "共通活動の新教室" });
     assert.equal(sharedLocation.error, null);
     assert.equal((await member.client.from("activities").select("location").eq("id", ids[1]).single()).data?.location, "共通活動の新教室");
     assert.equal((await member.client.from("activities").select("location").eq("id", ids[0]).single()).data?.location, base.location);
     assert.equal((await operator.client.from("activities").insert({ ...base, department_id: null })).error?.code, "42501");
-    assert.deepEqual((await operator.client.from("activities").update({ cancelled: true }).eq("id", ids[0]).select("id")).data, []);
-    assert.equal((await operator.client.from("activities").update({ cancelled: true }).eq("id", ids[6]).select("id")).data?.length, 1);
+    assert.equal((await save(operator.client, ids[0], { cancelled: true })).error?.code, "42501");
+    assert.equal((await save(operator.client, ids[6], { cancelled: true })).error, null);
     assert.equal((await operator.client.rpc("activity_roster", { target: ids[6] })).error, null);
     assert.equal((await lead.client.from("activities").update({ department_id: "ai-data" }).eq("id", ids[0])).error?.code, "42501");
-    assert.equal((await lead.client.from("activities").update({ ends_at: base.starts_at }).eq("id", ids[0])).error?.code, "23514");
-    assert.equal((await lead.client.from("activities").update({ cancelled: true }).eq("id", ids[0])).error, null);
+    assert.equal((await save(lead.client, ids[0], { ends_at: base.starts_at })).error?.code, "23514");
+    assert.equal((await save(lead.client, ids[0], { cancelled: true })).error, null);
     assert.equal((await member.client.rpc("record_attendance", { target: ids[0] })).data, attempts[0].data);
     await admin.from("members").update({ status: "suspended" }).eq("id", member.id);
     assert.equal((await member.client.rpc("record_attendance", { target: ids[1] })).error?.code, "42501");

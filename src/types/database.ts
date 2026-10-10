@@ -2,8 +2,10 @@
 import type { BasicProfile } from "../features/profile/validation.ts";
 type Table<Row, Insert> = { Row: Row; Insert: Insert; Update: Partial<Insert>; Relationships: [] };
 type Membership = { member_id: string; department_id: string };
-export type Activity = { id: string; title: string; description: string; location: string; department_id: string | null; starts_at: string; ends_at: string; cancelled: boolean; created_by: string; created_at: string };
+export type Activity = { id: string; title: string; description: string; location: string; department_id: string | null; starts_at: string; ends_at: string; cancelled: boolean; visibility: "members" | "public"; revision: number; created_by: string; created_at: string };
 export type ActivityInput = Pick<Activity, "title" | "description" | "location" | "department_id" | "starts_at" | "ends_at" | "cancelled">;
+export type PublicActivity = Pick<Activity, "id" | "title" | "location" | "department_id" | "starts_at" | "ends_at" | "cancelled">;
+export type ActivityAudit = { id: string; activity_id: string; actor_id: string; request_id: string; fingerprint: string; action: "create" | "update" | "cancel" | "restore"; reason: string; before_state: Activity | null; after_state: Activity; occurred_at: string };
 export type MaterialInsert = {
   id: string; title: string; description?: string; file_url: string;
   file_type: "pdf" | "colab" | "youtube" | "other"; academic_year?: number | null;
@@ -32,7 +34,8 @@ export type Database = {
       contact_events: Table<{ attempts: number; next_attempt_at: string; lease_token: string | null; lease_until: string | null; last_error: string | null; id: string; thread_id: string; kind: string; message_id: string; state: string; created_at: string }, { thread_id: string; kind: string; message_id: string; created_at?: string; state?: string; attempts?: number; next_attempt_at?: string; lease_until?: string; lease_token?: string | null }>;
 
       member_profiles: Table<BasicProfile & { member_id: string }, BasicProfile & { member_id: string }>;
-      activities: Table<Activity, ActivityInput & { id?: string; created_by?: string }>;
+      activities: Table<Activity, ActivityInput & { id?: string; created_by?: string; visibility?: "members" | "public"; revision?: number }>;
+      activity_audit: Table<ActivityAudit, never>;
       activity_attendance: Table<{ activity_id: string; member_id: string; attended_at: string }, { activity_id: string; member_id: string; attended_at?: string }>;
       material_audit: Table<{ id: string; occurred_at: string; actor_id: string; material_id: string; request_id: string; action: string; outcome: string; code: string; reason: string; before_revision: number | null; after_revision: number | null }, never>;
       material_requests: Table<{ actor_id: string; request_id: string; material_id: string; fingerprint: string; result: unknown; created_at: string }, never>;
@@ -93,6 +96,8 @@ export type Database = {
 
       create_contact_intake: { Args: { verified_identity: string; submission_id: string; selected_category: string; display_nickname: string; message_body: string }; Returns: string };
 
+      save_activity: { Args: { request_id: string; target: string; expected_revision: number; payload: unknown; reason: string }; Returns: string };
+      public_activity_schedule: { Args: { past?: boolean; page_number?: number }; Returns: { total: number; items: PublicActivity[] } };
       record_attendance: { Args: { target: string }; Returns: string };
       activity_roster: { Args: { target: string }; Returns: { member_id: string; display_name: string; attended_at: string }[] };
       search_materials: { Args: { keyword?: string; department_filter?: string; year_filter?: string; category_filter?: string; tag_filter?: string; sort_order?: string; page_number?: number }; Returns: unknown };

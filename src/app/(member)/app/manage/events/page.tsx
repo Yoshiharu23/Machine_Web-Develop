@@ -21,7 +21,7 @@ export default async function ManageEvents({ searchParams }: { searchParams: Pro
     return <><p className="eyebrow">OPERATIONS</p><h1>活動管理</h1><p>担当する活動の日時・場所・案内・中止と、出席者を確認できます。場所の登録・変更は各活動の編集画面で行います。</p>
       <nav className={styles.toolbar}><Link className="button" href="/app/manage/events/new">活動を登録</Link><Link href="/app/events">会員向けの活動一覧</Link></nav>
       {!data?.length && <p>管理できる活動はまだありません。</p>}
-      <div className={styles.list}>{data?.map((a) => <article className={styles.card} key={a.id} aria-label={a.title}><h2><Link href={`/app/manage/events/${a.id}`}>{a.title}</Link></h2><p>{eventDate(a.starts_at)}</p><ActivityLocation location={a.location} /><p>{attendanceState(a)}</p></article>)}</div>
+      <div className={styles.list}>{data?.map((a) => <article className={styles.card} key={a.id} aria-label={a.title}><h2><Link href={`/app/manage/events/${a.id}`}>{a.title}</Link></h2><p>{eventDate(a.starts_at)}</p><ActivityLocation location={a.location} /><p>{attendanceState(a)} · {a.visibility === "public" ? "一般公開" : "会員限定"}</p></article>)}</div>
       <nav className={styles.toolbar} aria-label="活動管理のページ">{page > 1 && <Link href={`/app/manage/events?page=${page - 1}`}>前のページ</Link>}{(count ?? 0) > page * 20 && <Link href={`/app/manage/events?page=${page + 1}`}>次のページ</Link>}</nav>
     </>;
   }}</WorkspacePage>;

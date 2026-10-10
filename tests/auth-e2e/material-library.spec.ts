@@ -20,50 +20,87 @@ async function create(rows: Partial<MaterialInsert>[]) {
   return { materials, async clean() { await admin.from("materials").delete().in("id", ids); await admin.from("access_resources").delete().in("id", ids); } };
 }
 
-test("日本語と部門・年度・カテゴリ・タグを組み合わせ、年度なし・空結果から戻れる", async ({ page }) => {
+test("Drive資料を日本語とファイル形式で検索し、空結果から条件をクリアできる", async ({ page }) => {
+  const requests: URL[] = [];
+  await page.route("**/api/google-drive/files?*", async (route) => {
+    const url = new URL(route.request().url());
+    requests.push(url);
+    const files = url.searchParams.get("q") === "機械学習" ? [{
+      id: "fixture-drive-file", name: "機械学習の勉強会.pdf", mimeType: "application/pdf",
+      webViewLink: "https://drive.google.com/file/d/fixture-drive-file/view", modifiedTime: null,
+    }] : [];
+    await route.fulfill({ json: { files } });
+  });
   await login(page); await page.goto("/app/materials");
-  await expect(page.getByRole("status")).toContainText("閲覧できる資料：3件");
-  await page.getByLabel("キーワード", { exact: true }).fill("勉強会");
-  await page.getByLabel("部門", { exact: true }).selectOption("finance");
-  await page.getByLabel("年度", { exact: true }).fill("2026");
-  await page.getByLabel("カテゴリ", { exact: true }).selectOption("study");
-  await page.getByRole("form", { name: "資料の検索条件" }).getByLabel("タグ", { exact: true }).fill("Python");
-  await page.getByRole("button", { name: "検索する" }).click();
-  await expect(page.getByRole("status")).toContainText("閲覧できる資料：1件");
-  await page.getByRole("link", { name: "【架空】複数部門の勉強会" }).click();
-  await expect(page.getByRole("link", { name: /Colabで開く/ })).toBeVisible();
-  await page.getByRole("link", { name: "資料一覧に戻る" }).click();
-  await page.getByLabel("年度", { exact: true }).fill("なし");
-  await page.getByRole("button", { name: "検索する" }).click();
-  await expect(page.getByRole("status")).toContainText("閲覧できる資料：1件");
-  await expect(page.getByRole("link", { name: "【架空】年度共通の参考資料" })).toBeVisible();
-  await page.getByLabel("キーワード", { exact: true }).fill("該当しない資料");
-  await page.getByRole("button", { name: "検索する" }).click();
-  await expect(page.getByRole("heading", { name: "該当する資料はありません" })).toBeVisible();
-  await page.getByRole("link", { name: "条件をクリア" }).click();
-  await expect(page.getByRole("status")).toContainText("閲覧できる資料：3件");
+  const form = page.getByRole("form", { name: "取得済みDrive資料の検索" });
+  await expect(form).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await form.getByLabel("キーワード", { exact: true }).fill("  機械学習  ");
+  await form.getByLabel("ファイル形式").selectOption("pdf");
+  await form.getByRole("button", { name: "検索する", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("1件");
+  expect(requests[0].searchParams.get("q")).toBe("機械学習");
+  expect(requests[0].searchParams.get("type")).toBe("pdf");
+  const result = page.getByRole("link", { name: "機械学習の勉強会.pdf" });
+  await expect(result).toHaveAttribute("href", "https://drive.google.com/file/d/fixture-drive-file/view");
+  await expect(result).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(result).toHaveAttribute("target", "_blank");
+  await form.getByLabel("キーワード", { exact: true }).fill("該当しない資料");
+  await form.getByRole("button", { name: "検索する", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("0件");
+  await expect(page.getByText("該当する資料はありません。", { exact: true })).toBeVisible();
+  await form.getByRole("button", { name: "条件をクリア" }).click();
+  await expect(form.getByLabel("キーワード", { exact: true })).toHaveValue("");
+  await expect(form.getByLabel("ファイル形式")).toHaveValue("");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await form.getByRole("button", { name: "検索する", exact: true }).click();
+  expect(requests).toHaveLength(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.goto("/app/materials?page=0");
-  await expect(page.getByRole("heading", { name: "検索条件を確認してください" })).toBeVisible();
 });
 
-test("件数が増えてもページ間で検索条件と並び順を維持し、検索し直すと先頭に戻る", async ({ page }) => {
-  const marker = `ページ検証${randomUUID()}`;
-  const fixture = await create(Array.from({ length: 13 }, (_, i) => ({ title: `${marker}-${String(i).padStart(2, "0")}`, created_at: new Date(Date.UTC(2020, 0, i + 1)).toISOString() })));
-  try {
-    await login(page); await page.goto(`/app/materials?q=${encodeURIComponent(marker)}`);
-    await expect(page.getByRole("status")).toContainText("13件");
-    await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(`${marker}-12`);
-    await page.getByRole("link", { name: "次のページ" }).focus(); await page.keyboard.press("Enter");
-    await expect(page.getByRole("status")).toContainText("2ページ目");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
-    await expect(page.getByLabel("キーワード", { exact: true })).toHaveValue(marker);
-    await page.getByLabel("並び順", { exact: true }).selectOption("oldest");
-    await page.getByRole("button", { name: "検索する" }).click();
-    await expect(page.getByRole("status")).toContainText("1ページ目");
-    await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(`${marker}-00`);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  } finally { await fixture.clean(); }
+test("Drive検索の通信失敗後に再試行でき、同期の進捗と完了を表示する", async ({ page }) => {
+  let attempts = 0;
+  let polls = 0;
+  await page.route("**/api/google-drive/files?*", async (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === "POST") {
+      expect(url.searchParams.get("refresh")).toBe("1");
+      return route.fulfill({ status: 202, json: { jobId: "fixture-job" } });
+    }
+    if (url.searchParams.has("jobId")) {
+      expect(url.searchParams.get("jobId")).toBe("fixture-job");
+      polls++;
+      return route.fulfill({ json: { status: polls === 1 ? "running" : "completed", fileCount: 3 } });
+    }
+    attempts++;
+    if (attempts === 1) return route.abort("failed");
+    return route.fulfill({ json: { files: [] } });
+  });
+  await login(page); await page.goto("/app/materials");
+  const form = page.getByRole("form", { name: "取得済みDrive資料の検索" });
+  await form.getByLabel("キーワード", { exact: true }).fill("資料");
+  await form.getByRole("button", { name: "検索する", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  await expect(form.getByLabel("キーワード", { exact: true })).toHaveValue("資料");
+  await form.getByRole("button", { name: "検索する", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("0件");
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+  await form.getByRole("button", { name: "条件をクリア" }).click();
+  await page.getByRole("button", { name: "資料を再同期", exact: true }).click();
+  await expect(page.getByRole("button", { name: "同期中…" })).toBeDisabled();
+  await expect(page.getByRole("status")).toContainText("3件取得");
+  await expect(page.getByRole("status")).toContainText("資料の同期が完了しました（3件）");
+  await expect(page.getByRole("button", { name: "資料を再同期", exact: true })).toBeEnabled();
+});
+
+test("Drive APIは未認証を拒否し、Drive未接続の会員に接続を案内する", async ({ page }) => {
+  expect((await page.request.get("/api/google-drive/files?q=資料")).status()).toBe(401);
+  expect((await page.request.post("/api/google-drive/files?refresh=1")).status()).toBe(401);
+  await login(page); await page.goto("/app/materials");
+  await expect(page.getByRole("link", { name: "Google Driveに接続" })).toHaveAttribute("href", "/api/google-drive/connect");
+  await page.getByRole("button", { name: "資料を再同期", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText("先にGoogle Driveへ接続してください。");
+  await expect(page.getByRole("button", { name: "資料を再同期", exact: true })).toBeEnabled();
 });
 
 test("資料種類別の導線を表示し、外部リンクは権限確認後だけ返す。レスポンスを共有キャッシュしない", async ({ page }) => {
@@ -118,7 +155,5 @@ test("プレビューは操作時だけ読み込み、埋め込み拒否の代�
     expect(source.status()).toBe(404); expect(source.headers().location).toBeUndefined();
     expect(await source.text()).not.toContain(material.file_url);
     await page.reload(); await expect(page.getByRole("heading", { name: "この資料を利用できません" })).toBeVisible();
-    await page.goto(`/app/materials?q=${encodeURIComponent(material.title)}`);
-    await expect(page.getByRole("status")).toContainText("閲覧できる資料：0件");
   } finally { await fixture.clean(); }
 });

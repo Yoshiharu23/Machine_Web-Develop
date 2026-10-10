@@ -2,6 +2,7 @@ import { readSupabasePublicConfig } from "../../lib/supabase/config.ts";
 export type SlackContactConfig = { dbUrl: string; dbKey: string; origin: string; inviteUrl: string; team: string; app: string; signingSecret: string; claimSecret: string; botToken: string; staff: string[]; local: boolean };
 export function slackContactConfig(env: Record<string, string | undefined>): SlackContactConfig | null {
   try {
+    if (env.CONTACT_SLACK_DM_ENABLED === "1") return null;
     if (env.CONTACT_SLACK_ENABLED !== "1") return null;
     const local = env.NODE_ENV === "development" && env.NEXT_PUBLIC_APP_ENV === "local";
     if (!local && env.NEXT_PUBLIC_APP_ENV !== "staging") return null;

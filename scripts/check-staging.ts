@@ -1,3 +1,4 @@
+import { slackDmConfig } from "../src/features/contact-slack/dm-config.ts";
 import { slackContactConfig } from "../src/features/contact-slack/config.ts";
 import { contactRuntime } from "../src/features/contact/runtime-config.ts";
 import { readSupabasePublicConfig } from "../src/lib/supabase/config.ts";
@@ -15,6 +16,11 @@ export function checkStaging(env: Record<string, string | undefined>) {
   if (env.CONTACT_STAGING_ENABLED === "1" && !contactRuntime(env, "staging")) throw new Error("Contact staging configuration incomplete");
   if (![undefined, "0", "1"].includes(env.CONTACT_SLACK_ENABLED)) throw new Error("Invalid Slack contact switch");
   if (env.CONTACT_SLACK_ENABLED === "1" && !slackContactConfig(env)) throw new Error("Slack contact configuration incomplete");
+  if (![undefined, "0", "1"].includes(env.CONTACT_SLACK_DM_ENABLED)) throw new Error("Invalid Slack DM switch");
+  if (env.CONTACT_SLACK_DM_ENABLED === "1") {
+    if (!slackDmConfig(env)) throw new Error("Slack DM configuration incomplete");
+    if ([env.CONTACT_SLACK_ENABLED, env.CONTACT_STAGING_ENABLED, env.CONTACT_LOCAL_ENABLED, env.CONTACT_SLACK_DELIVERY_ENABLED].includes("1")) throw new Error("Disable automated contact before enabling Slack DM");
+  }
   return config;
 }
 if (import.meta.main) {

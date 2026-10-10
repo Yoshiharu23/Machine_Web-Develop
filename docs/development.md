@@ -33,7 +33,7 @@ npm run dev
 | `/` | 公開入口、3部門の紹介、会員ログインへの導線 |
 | `/login`、`/auth/recover` | ログイン、再設定・再送 |
 | `/auth/callback`、`/auth/password` | 招待・再設定リンクの確認とパスワード設定 |
-| `/contact` | お問い合わせ。「窓口準備中」で案内 |
+| `/contact` | お問い合わせ。設定後は[SlackのDM窓口](contact-slack-dm.md)へ案内、未設定時は「窓口準備中」 |
 | `/app` | 有効会員のダッシュボードと利用できる部門への導線 |
 | `/app/departments/<slug>` | 所属または担当部門の共通画面（3部門） |
 | `/app/materials`、`/app/materials/<id>` | [資料ライブラリ](material-library.md)の検索・詳細・閲覧導線 |

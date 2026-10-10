@@ -80,6 +80,8 @@ jobs:
         run: npx --no-install playwright install --with-deps chromium
       - name: Test production application
         run: npm run test:ci
+      - name: Verify Slack DM guidance without external access
+        run: npx --no-install playwright test --config playwright.contact-dm.config.ts
 
   supabase-checks:
     name: Supabase checks

@@ -1,3 +1,4 @@
+import { NextActivities } from "@/features/events/next-activities";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WorkspacePage } from "@/components/workspace/page";
@@ -16,6 +17,7 @@ export default function MemberPage() {
       <Link className="button" href="/app/events" prefetch={false}>活動・出席へ</Link>
       {managedDepartments(workspace).length > 0 && <Link className="button" href="/app/manage" prefetch={false}>運用管理へ</Link>}
     </div>
+    <NextActivities />
     <section className={styles.section} aria-labelledby="departments-title">
       <h2 id="departments-title">3つの部門</h2>
       <div className={styles.grid}>{departments.map((department) => {

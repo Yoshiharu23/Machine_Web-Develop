@@ -35,7 +35,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       {!result.data?.length && <StatePanel title="掲載されている活動はありません"><p>活動が登録されると、ここから出席を記録できます。</p></StatePanel>}
       <div className={styles.list}>{result.data?.map((a) => {
         const state = attendanceState(a, now.getTime()), at = recorded.get(a.id);
-        return <article key={a.id} className={styles.card} aria-label={a.title}>
+        return <article key={a.id} id={`activity-${a.id}`} className={styles.card} aria-label={a.title}>
           <p className="eyebrow">{departments.find((d) => d.id === a.department_id)?.name ?? "全部門共通"}</p><h2>{a.title}</h2>
           <p>{eventDate(a.starts_at)} ～ {eventDate(a.ends_at)}</p><ActivityLocation location={a.location} />{a.description && <p className={styles.details}>{a.description}</p>}
           <p className={styles.status}>{state}</p>

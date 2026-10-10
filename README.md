@@ -31,6 +31,7 @@ vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projec
 | [B08 / #8](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/8)：資料ライブラリ | 部門・年度・カテゴリ・タグ・日本語検索、並び替え、ページ分割、詳細、資料を開く際の再認可を追加。Drive実環境の閲覧確認は接続後 |
 | [B15-01 / #51](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/51)：公開紹介 | トップ・理念・3部門詳細・活動と実績・問い合わせを刷新。本文を大きくした研究ノート風の紹介に更新。現在の活動日・場所・テーマ、大学・草津市の公式記事を掲載し、Instagramのサークルアイコンを使用。原稿の根拠は[公開コンテンツ](docs/public-content.md) |
 | [B10 / #10](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/10)：活動・出席 | 活動ごとの出席ボタン、重複防止、時間・所属・資格の検査、運用者の活動登録・編集・中止と出席者一覧を追加。参加予定は設けない。[操作・配置手順](docs/attendance.md)。2026-10-05に共有DBへ適用・アプリ配置済み |
+| [B12 / #12](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/12)：活動予定 | 公開範囲・公開予定一覧・会員ホームの次の活動・同時編集の競合検査・操作履歴を追加。[操作・配置手順](docs/activity-scheduling.md)。共有検証への反映はPRマージ後 |
 | B09などの後続課題 | 既存資料の移行、会員管理、予定連携、出席の集計・訂正など |
 | [B14-01 / #56](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/56)：ユーザーネーム設定 | マイページから本人の表示名を変更可能。ヘッダーへ反映し、再ログイン後も保持。B14のその他のプロフィール機能は後続課題 |
 | [B14-02 / #64](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/64)：大学・学籍情報 | マイページで任意の基本情報を編集し、登録済みの所属部門を表示。本人のみ閲覧・編集可能。共有検証への反映はマージ後 |
@@ -42,6 +43,10 @@ DriveはサークルのGoogle Workspace共有ドライブを使う方針です�
 ## 共有検証アプリの操作
 
 活動の検証は[活動・出席](https://machine-web-staging.onrender.com/app/events)から行います。Yoshiharu23は「運用管理」→「活動管理」で3部門の活動を更新できます。検証用の未来3件・過去3件と、登録時に6時間の受付時間を設けた出席確認用1件を用意しました。時間の経過で受付中の活動も過去へ移るため、再検証時は日時を編集するか新しい活動を作ってください。詳細は[検証用活動](docs/attendance.md#共有検証環境で試す)を参照してください。
+
+## 活動予定の登録・変更
+
+活動の編集では変更理由を入力します。既存活動と新規登録の初期値は会員限定で、一般公開を選んだ活動のみ公開サイトの「活動と実績」→「公開の活動予定」に掲載します。同時編集の競合時は入力を控え、最新の内容を読み直してください。[活動予定の操作手順](docs/activity-scheduling.md)を参照してください。
 
 ## 活動場所の登録・変更
 

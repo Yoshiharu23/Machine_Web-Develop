@@ -47,6 +47,7 @@ test("活動登録・出席ボタン・再訪・出席者確認・中止をPCと
     await expect(page.getByText("テスト一般会員", { exact: true })).toBeVisible();
     await page.getByLabel("場所", { exact: true }).fill("アクロスウィング 第2教室（変更後）");
     await page.getByLabel("この活動を中止する").check();
+    await page.getByLabel("変更理由", { exact: true }).fill("活動日時・場所・開催状況の検証更新");
     await page.getByRole("button", { name: "活動を保存", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("活動を保存しました");
     await expect(page.getByRole("heading", { name: "出席者（1人）" })).toBeVisible();
@@ -92,6 +93,7 @@ test("活動場所の未定・長い場所名の保存・消去を今後と過�
     }
     await page.goto(`/app/manage/events/${activityId}`);
     await page.getByLabel("場所", { exact: true }).fill(location);
+    await page.getByLabel("変更理由", { exact: true }).fill("活動日時・場所・開催状況の検証更新");
     await page.getByRole("button", { name: "活動を保存", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("活動を保存しました");
     await page.reload();
@@ -105,6 +107,7 @@ test("活動場所の未定・長い場所名の保存・消去を今後と過�
     await page.getByLabel("場所", { exact: true }).fill("   ");
     await page.getByLabel("開始日時（日本時間）").fill(localDateTime(new Date(Date.now() - 7200000).toISOString()));
     await page.getByLabel("終了日時（日本時間）").fill(localDateTime(new Date(Date.now() - 3600000).toISOString()));
+    await page.getByLabel("変更理由", { exact: true }).fill("活動日時・場所・開催状況の検証更新");
     await page.getByRole("button", { name: "活動を保存", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("活動を保存しました");
     await expect(page.getByLabel("場所", { exact: true })).toHaveValue("");

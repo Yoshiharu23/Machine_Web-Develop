@@ -16,22 +16,25 @@ export async function attendActivity(form: FormData) {
   revalidatePath("/app/events");
   redirect(`/app/events?message=${message}`);
 }
-export async function saveActivity(form: FormData) {
-  const id = String(form.get("activity_id") ?? "");
-  const back = id && validActivityId(id) ? `/app/manage/events/${id}` : "/app/manage/events/new";
+export type ActivitySaveState = { error: string };
+export async function saveActivity(_previous: ActivitySaveState, form: FormData): Promise<ActivitySaveState> {
+  const id = String(form.get("activity_id") ?? ""), requestId = String(form.get("request_id") ?? "");
+  const revision = String(form.get("revision") ?? ""), reason = String(form.get("reason") ?? "").trim();
   const input = parseActivity(form);
-  if (!input || (id && !validActivityId(id))) redirect(`${back}?message=invalid`);
+  if (!input || !validActivityId(id) || !validActivityId(requestId) || !/^(0|[1-9][0-9]{0,8})$/.test(revision) || !reason || reason.length > 500) {
+    return { error: "入力内容をご確認ください。終了は開始より後にし、変更理由を入力してください。" };
+  }
   const member = await currentMember();
-  if (!member.ok) redirect(member.status === 503 ? `${back}?message=unavailable` : "/login?message=denied");
-  let savedId = "";
+  if (!member.ok) return { error: "現在保存できません。接続状況とログイン状態を確認してください。" };
   try {
-    // 更新時は部門を変更しない。RLSが現在の担当範囲を確認する。
-    const { department_id, ...changes } = input;
-    const query = id ? member.client.from("activities").update(changes).eq("id", id) : member.client.from("activities").insert({ ...changes, department_id });
-    const result = await query.select("id").abortSignal(AbortSignal.timeout(10_000)).single();
-    if (!result.error) savedId = result.data!.id;
-  } catch { /* DBの詳細は公開しない。 */ }
-  if (!savedId) redirect(`${back}?message=failed`);
-  revalidatePath("/app/events"); revalidatePath("/app/manage/events");
-  redirect(`/app/manage/events/${savedId}?message=saved`);
+    const result = await member.client.rpc("save_activity", { request_id: requestId, target: id,
+      expected_revision: Number(revision), payload: input, reason }).abortSignal(AbortSignal.timeout(10_000));
+    if (result.error) {
+      if (result.error.code === "40001") return { error: "ほかの人がこの活動を変更しました。入力内容を控え、最新の内容を読み直してから保存してください。" };
+      if (result.error.code === "42501") return { error: "この活動を変更する権限がありません。現在の担当範囲をご確認ください。" };
+      return { error: "保存できませんでした。入力内容をご確認ください。通信が不安定な場合は同じ内容で再試行してください。" };
+    }
+  } catch { return { error: "保存結果を確認できませんでした。入力を変えずに再試行できます。" }; }
+  for (const path of ["/app", "/app/events", "/app/manage/events", `/app/manage/events/${id}`, "/schedule"]) revalidatePath(path);
+  redirect(`/app/manage/events/${id}?message=saved`);
 }

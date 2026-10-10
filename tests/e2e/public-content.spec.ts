@@ -64,11 +64,22 @@ test("FAQをキーボードで開閉でき、ナビゲーションが現在地�
 test("320px・768pxでも公開ページに横スクロールが生じない", async ({ page }) => {
   for (const width of [320, 768]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ["/", "/circle", "/activities", "/departments/finance", "/departments/ai-data", "/departments/app-development", "/contact"]) {
+    for (const route of ["/", "/circle", "/activities", "/schedule", "/departments/finance", "/departments/ai-data", "/departments/app-development", "/contact"]) {
       await page.goto(route);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${route} at ${width}px`).toBe(true);
     }
   }
+});
+
+test("公開の活動予定へ移動し、DB未設定時も案内を表示する", async ({ page }) => {
+  await page.goto("/activities");
+  await page.getByRole("link", { name: "公開の活動予定", exact: true }).click();
+  await expect(page).toHaveURL("/schedule");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("公開の活動予定");
+  await expect(page.getByRole("region", { name: "公開活動一覧" })).toContainText("日時はすべて日本時間です");
+  await page.getByRole("link", { name: "過去の活動", exact: true }).click();
+  await expect(page).toHaveURL("/schedule?past=1");
+  await expect(page.getByRole("link", { name: "過去の活動", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("現在の活動日時・場所・テーマが正しい部門に表示される", async ({ page }) => {

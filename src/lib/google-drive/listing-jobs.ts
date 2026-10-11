@@ -60,11 +60,10 @@ export async function startGoogleDriveListingJob(memberId: string, accessToken: 
     job.foldersProcessed = progress.foldersProcessed;
     job.files = progress.files;
   }).then((files) => {
-    job.status = "completed";
     job.files = files;
-    return writeCachedGoogleDriveFiles(files).catch((error: unknown) => {
-      console.error("Google Drive listing cache write failed", error);
-    });
+    return writeCachedGoogleDriveFiles(files);
+  }).then(() => {
+    job.status = "completed";
   }).catch((error: unknown) => {
     console.error("Google Drive listing job failed", error);
     job.status = "failed";
@@ -74,7 +73,13 @@ export async function startGoogleDriveListingJob(memberId: string, accessToken: 
         ? "共有ドライブまたは対象フォルダへの権限がありません。Googleアカウントの権限を確認してください。"
         : error instanceof GoogleDriveListingError && error.status === 429
           ? "Google Driveへのアクセスが集中しています。しばらく待ってから再試行してください。"
-          : "Google Driveの資料一覧を取得できませんでした。";
+          : error instanceof Error && (
+            error.message === "Supabase service role configuration is missing."
+            || error.message.startsWith("Google Drive cache write failed:")
+            || error.message.startsWith("Google Drive cache cleanup failed:")
+          )
+            ? "同期結果を保存できません。Supabaseの設定とマイグレーションを確認してから再同期してください。"
+            : "Google Driveの資料一覧を取得できませんでした.";
   });
 
   return job;

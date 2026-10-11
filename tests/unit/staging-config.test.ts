@@ -32,6 +32,7 @@ test("共有検証の認証戻り先は固定HTTPS Originだけを許可する",
 test("配置前チェックはDB・アプリ設定の不足と不一致を拒否する", () => {
   const env = { NEXT_PUBLIC_APP_ENV: "staging", NEXT_PUBLIC_SUPABASE_PROJECT_REF: ref,
     NEXT_PUBLIC_SUPABASE_URL: config.url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: config.publishableKey,
+    SUPABASE_SERVICE_ROLE_KEY: "sb_secret_test_key",
     APP_ORIGIN: "https://machine-web-staging.onrender.com" };
   assert.equal(checkStaging(env).url, config.url);
   for (const key of Object.keys(env)) assert.throws(() => checkStaging({ ...env, [key]: undefined }));
@@ -40,6 +41,7 @@ test("配置前チェックはDB・アプリ設定の不足と不一致を拒否
 test("問い合わせの有効化時は専用設定も配置前に検証し、無効時は既存会員機能を妨げない", () => {
   const base = { NEXT_PUBLIC_APP_ENV: "staging", NEXT_PUBLIC_SUPABASE_PROJECT_REF: ref,
     NEXT_PUBLIC_SUPABASE_URL: config.url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: config.publishableKey,
+    SUPABASE_SERVICE_ROLE_KEY: "sb_secret_test_key",
     APP_ORIGIN: "https://machine-web-staging.onrender.com" };
   assert.equal(checkStaging({ ...base, CONTACT_STAGING_ENABLED: "0" }).url, config.url);
   assert.throws(() => checkStaging({ ...base, CONTACT_STAGING_ENABLED: "true" }));
@@ -57,6 +59,7 @@ test("問い合わせの有効化時は専用設定も配置前に検証し、�
 test("Slack受付の有効化時は設定不足を配置前に拒否し、停止中は秘密値を要求しない", () => {
   const base = { NEXT_PUBLIC_APP_ENV: "staging", NEXT_PUBLIC_SUPABASE_PROJECT_REF: ref,
     NEXT_PUBLIC_SUPABASE_URL: config.url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: config.publishableKey,
+    SUPABASE_SERVICE_ROLE_KEY: "sb_secret_test_key",
     APP_ORIGIN: "https://machine-web-staging.onrender.com" };
   assert.equal(checkStaging({ ...base, CONTACT_SLACK_ENABLED: "0" }).url, config.url);
   assert.throws(() => checkStaging({ ...base, CONTACT_SLACK_ENABLED: "true" }));

@@ -13,14 +13,22 @@ async function authenticatedDriveRequest() {
 }
 
 export async function POST(request: Request) {
-  const auth = await authenticatedDriveRequest();
-  if ("response" in auth) return auth.response;
-  const forceRefresh = new URL(request.url).searchParams.get("refresh") === "1";
-  const job = await startGoogleDriveListingJob(auth.member.member.id, auth.accessToken, forceRefresh);
-  return Response.json(toGoogleDriveListingJobResponse(job), {
-    status: 202,
-    headers: { "Cache-Control": "private, no-store" },
-  });
+  try {
+    const auth = await authenticatedDriveRequest();
+    if ("response" in auth) return auth.response;
+    const forceRefresh = new URL(request.url).searchParams.get("refresh") === "1";
+    const job = await startGoogleDriveListingJob(auth.member.member.id, auth.accessToken, forceRefresh);
+    return Response.json(toGoogleDriveListingJobResponse(job), {
+      status: 202,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    console.error("Google Drive listing job start failed", error);
+    return Response.json({ error: "資料の同期を開始できません。設定と認証状態を確認してから再試行してください。" }, {
+      status: 503,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
 }
 
 export async function GET(request: Request) {

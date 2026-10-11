@@ -1,5 +1,6 @@
 // マイグレーションに対応する型。DB変更時は合わせて更新する。
 import type { BasicProfile } from "../features/profile/validation.ts";
+import type { DirectorySettings, DirectoryMember } from "../features/profile/directory.ts";
 type Table<Row, Insert> = { Row: Row; Insert: Insert; Update: Partial<Insert>; Relationships: [] };
 type Membership = { member_id: string; department_id: string };
 export type Activity = { id: string; title: string; description: string; location: string; department_id: string | null; starts_at: string; ends_at: string; cancelled: boolean; visibility: "members" | "public"; revision: number; created_by: string; created_at: string };
@@ -35,6 +36,9 @@ export type Database = {
       contact_messages: Table<{ actor_id: string | null; id: string; thread_id: string; sender: string; body: string; created_at: string; request_id: string | null }, { thread_id: string; sender: string; body: string; created_at?: string; request_id?: string }>;
       contact_events: Table<{ attempts: number; next_attempt_at: string; lease_token: string | null; lease_until: string | null; last_error: string | null; id: string; thread_id: string; kind: string; message_id: string; state: string; created_at: string }, { thread_id: string; kind: string; message_id: string; created_at?: string; state?: string; attempts?: number; next_attempt_at?: string; lease_until?: string; lease_token?: string | null }>;
 
+      member_directory_settings: Table<DirectorySettings, Partial<DirectorySettings> & { member_id: string }>;
+      profile_audit: Table<{ id: string; member_id: string; actor_id: string|null; occurred_at: string; action: string; changed_fields: string[]; listed: boolean|null; shared_fields: string[]|null; actor_kind: string }, never>;
+      profile_photo_cleanup: Table<{ path: string; eligible_at: string }, { path: string; eligible_at?: string }>;
       member_profiles: Table<BasicProfile & { member_id: string }, BasicProfile & { member_id: string }>;
       activities: Table<Activity, ActivityInput & { id?: string; created_by?: string; visibility?: "members" | "public"; revision?: number }>;
       attendance_audit: Table<AttendanceAudit, never>;
@@ -79,6 +83,9 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      save_member_directory: { Args: { operation: string; expected_revision: number; payload?: unknown }; Returns: DirectorySettings };
+      member_directory: { Args: { keyword?: string; department_filter?: string; year_filter?: string; page_number?: number }; Returns: { total: number; items: DirectoryMember[] } };
+      member_photo_path: { Args: { target: string }; Returns: string|null };
       submit_slack_contact: { Args: { nonce: string; claim_hash: string; display_name: string; message_body: string }; Returns: unknown };
       claim_slack_contact: { Args: { claim_hash: string; slack_user: string }; Returns: unknown };
       lease_slack_contact: { Args: Record<string, never>; Returns: unknown };

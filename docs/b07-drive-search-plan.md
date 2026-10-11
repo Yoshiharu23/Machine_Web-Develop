@@ -243,7 +243,7 @@ npx --no-install supabase migration list --local
 
 ### 10.3 `.env.local`を設定する
 
-`npm run db:env` はローカルSupabaseの公開URLと公開キーを設定する。既存のGoogle Drive設定や秘密値を保持するため、設定済みの `.env.local` を退避・削除してから実行しない。
+`npm run db:env` はローカルSupabaseの公開URL・公開キーと、写真・Drive同期用のローカル専用サーバーキーを設定する。既存のGoogle Drive設定やその他の秘密値を保持するため、設定済みの `.env.local` を退避・削除してから実行しない。
 
 ```powershell
 npm run db:env

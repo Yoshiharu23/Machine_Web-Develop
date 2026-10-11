@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cli, readLocalStatus } from "./lib/local-supabase.ts";
 import { seedLocal } from "./seed-local.ts";
 
@@ -50,8 +50,9 @@ async function main() {
         "NEXT_TELEMETRY_DISABLED=1",
         `NEXT_PUBLIC_SUPABASE_URL=${config.url}`,
         `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${config.publishableKey}`,
+        `SUPABASE_SERVICE_ROLE_KEY=${config.serviceRoleKey}`,
       ];
-      const generatedNames = new Set(["NEXT_TELEMETRY_DISABLED", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]);
+      const generatedNames = new Set(["NEXT_TELEMETRY_DISABLED", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SERVICE_ROLE_KEY"]);
       const preserved = existing
         .split(/\r?\n/)
         .filter((line) => {
@@ -59,7 +60,8 @@ async function main() {
           return name && !generatedNames.has(name);
         });
       writeFileSync(".env.local", `${[...generated, ...preserved].join("\n")}\n`, { mode: 0o600 });
-      console.log("Generated .env.local with a local public key only. Restart Next.js after changes.");
+      chmodSync(".env.local", 0o600);
+      console.log("Generated .env.local with local public and server-only keys. Restart Next.js after changes.");
       break;
     }
     default:

@@ -8,7 +8,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import styles from "./workspace.module.css";
 
 export function MemberShell({ workspace, path, children }: { workspace: Workspace; path: string; children: ReactNode }) {
-  const navigation = [{ href: "/app", label: "会員ホーム" }, { href: "/app/materials", label: "資料ライブラリ" }, { href: "/app/events", label: "活動・出席" }, { href: "/app/me", label: "マイページ" }];
+  const navigation = [{ href: "/app", label: "会員ホーム" }, { href: "/app/materials", label: "資料ライブラリ" }, { href: "/app/events", label: "活動・出席" }, { href: "/app/members", label: "会員プロフィール" }, { href: "/app/me", label: "マイページ" }];
   if (managedDepartments(workspace).length) navigation.push({ href: "/app/manage", label: "運用管理" });
   return <div className={styles.shell}>
     <header className={styles.header}>

@@ -6,9 +6,10 @@ export function slackDmConfig(env: Record<string, string | undefined>) {
       || invite.username || invite.password || invite.search || invite.hash) return null;
     const team = env.CONTACT_SLACK_TEAM_ID ?? "";
     const user = env.CONTACT_SLACK_DM_USER_ID ?? "";
-    const name = (env.CONTACT_SLACK_DM_NAME ?? "").trim();
-    if (!/^T[A-Z0-9]{8,}$/.test(team) || !/^U[A-Z0-9]{8,}$/.test(user) || !name || name.length > 80 || /[\r\n]/.test(name)) return null;
-    return { inviteUrl: invite.href, name, workspaceUrl: `https://app.slack.com/client/${team}`,
+    if (!/^T[A-Z0-9]{8,}$/.test(team) || !/^U[A-Z0-9]{8,}$/.test(user)) return null;
+    const workspace = invite.pathname.split("/")[2];
+    // 氏名は設定からも返さない。Slack公式のプロフィールリンクで名前検索を省く。
+    return { inviteUrl: invite.href, profileUrl: `https://${workspace}.slack.com/team/${user}`,
       dmUrl: `slack://user?team=${team}&id=${user}` };
   } catch { return null; }
 }

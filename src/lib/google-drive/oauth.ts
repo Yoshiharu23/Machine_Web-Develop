@@ -15,6 +15,10 @@ function config() {
   return { clientId, clientSecret, callback: callback.href };
 }
 
+export function googleDriveCallbackOrigin() {
+  return new URL(config().callback).origin;
+}
+
 function stateKey() {
   return process.env.GOOGLE_DRIVE_OAUTH_STATE_SECRET?.trim() || process.env.GOOGLE_DRIVE_CLIENT_SECRET?.trim() || "";
 }

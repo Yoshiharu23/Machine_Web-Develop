@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { exchangeGoogleCode, googleDriveStateCookie, googleDriveTokenCookie, verifyOAuthState } from "@/lib/google-drive/oauth";
+import { exchangeGoogleCode, googleDriveCallbackOrigin, googleDriveStateCookie, googleDriveTokenCookie, verifyOAuthState } from "@/lib/google-drive/oauth";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
       httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
       path: "/api/google-drive", maxAge: Math.max(60, token.expiresIn),
     });
-    return Response.redirect(new URL("/app/materials?drive=connected", url.origin), 303);
+    return Response.redirect(new URL("/app/materials?drive=connected", googleDriveCallbackOrigin()), 303);
   } catch {
     return new Response("Google Driveへの接続に失敗しました。", { status: 502 });
   }

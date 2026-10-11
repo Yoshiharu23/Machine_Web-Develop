@@ -1,3 +1,4 @@
+import { recordAttendance } from "./attendance-helper.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
@@ -39,7 +40,7 @@ test("活動予定：公開投影・権限・版競合・再試行・履歴・�
     assert.equal((await revision()).revision, 1);
     assert.equal(await published(), undefined);
     assert.equal((await lead.rpc("save_activity", { ...create, reason: "異なる送信内容" })).error?.code, "22023");
-    assert.equal((await member.rpc("record_attendance", { target })).error, null);
+    assert.equal((await recordAttendance(member, target)).error, null);
     const attendance = await admin.from("activity_attendance").select("*").eq("activity_id", target);
     const writes = await Promise.all(["公開教室A", "公開教室B"].map((location) => lead.rpc("save_activity", {
       ...create, request_id: randomUUID(), expected_revision: 1, payload: { ...payload, visibility: "public", location }, reason: "同時更新検証",

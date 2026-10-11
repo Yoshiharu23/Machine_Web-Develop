@@ -67,6 +67,7 @@
 | --- | --- | --- |
 | B18 | [#18 RAGチャットボット](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/18) | P3 |
 | B19 | [#19 出席の個人履歴・集計・訂正と既存データ移行](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/19) | P3 |
+| B19-01 | [#83 出席の本人取消・運用者訂正と変更履歴](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/83)（M3で先行実装） | P2 |
 | B20 | [#20 追加ストレージ・通知拡張](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/20) | P3 |
 
 ## 着手と完了の判断

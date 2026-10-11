@@ -32,6 +32,7 @@ vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projec
 | [B15-01 / #51](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/51)：公開紹介 | トップ・理念・3部門詳細・活動と実績・問い合わせを刷新。本文を大きくした研究ノート風の紹介に更新。現在の活動日・場所・テーマ、大学・草津市の公式記事を掲載し、Instagramのサークルアイコンを使用。原稿の根拠は[公開コンテンツ](docs/public-content.md) |
 | [B10 / #10](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/10)：活動・出席 | 活動ごとの出席ボタン、重複防止、時間・所属・資格の検査、運用者の活動登録・編集・中止と出席者一覧を追加。参加予定は設けない。[操作・配置手順](docs/attendance.md)。2026-10-05に共有DBへ適用・アプリ配置済み |
 | [B12 / #12](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/12)：活動予定 | 公開範囲・公開予定一覧・会員ホームの次の活動・同時編集の競合検査・操作履歴を追加。[操作・配置手順](docs/activity-scheduling.md)。共有検証への反映はPRマージ後 |
+| [B19-01 / #83](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/83)：出席訂正 | 終了前の本人取消、終了後の運用者による理由付き訂正、変更履歴。[操作・DB適用手順](docs/attendance-corrections.md)。共有検証への反映はPRマージ後 |
 | B09などの後続課題 | 既存資料の移行、会員管理、予定連携、出席の集計・訂正など |
 | [B14-01 / #56](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/56)：ユーザーネーム設定 | マイページから本人の表示名を変更可能。ヘッダーへ反映し、再ログイン後も保持。B14のその他のプロフィール機能は後続課題 |
 | [B14-02 / #64](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/64)：大学・学籍情報 | マイページで任意の基本情報を編集し、登録済みの所属部門を表示。本人のみ閲覧・編集可能。共有検証への反映はマージ後 |

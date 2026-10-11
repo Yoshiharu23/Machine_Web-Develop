@@ -5,6 +5,8 @@ type Membership = { member_id: string; department_id: string };
 export type Activity = { id: string; title: string; description: string; location: string; department_id: string | null; starts_at: string; ends_at: string; cancelled: boolean; visibility: "members" | "public"; revision: number; created_by: string; created_at: string };
 export type ActivityInput = Pick<Activity, "title" | "description" | "location" | "department_id" | "starts_at" | "ends_at" | "cancelled">;
 export type PublicActivity = Pick<Activity, "id" | "title" | "location" | "department_id" | "starts_at" | "ends_at" | "cancelled">;
+export type AttendanceCandidate = { member_id: string; display_name: string; attended_at: string | null; revision: number };
+export type AttendanceAudit = { id: string; activity_id: string; member_id: string; actor_id: string; request_id: string; fingerprint: string; operation: "attend" | "cancel" | "correct"; reason: string; before_attended_at: string | null; after_attended_at: string | null; revision: number; occurred_at: string };
 export type ActivityAudit = { id: string; activity_id: string; actor_id: string; request_id: string; fingerprint: string; action: "create" | "update" | "cancel" | "restore"; reason: string; before_state: Activity | null; after_state: Activity; occurred_at: string };
 export type MaterialInsert = {
   id: string; title: string; description?: string; file_url: string;
@@ -35,6 +37,7 @@ export type Database = {
 
       member_profiles: Table<BasicProfile & { member_id: string }, BasicProfile & { member_id: string }>;
       activities: Table<Activity, ActivityInput & { id?: string; created_by?: string; visibility?: "members" | "public"; revision?: number }>;
+      attendance_audit: Table<AttendanceAudit, never>;
       activity_audit: Table<ActivityAudit, never>;
       activity_attendance: Table<{ activity_id: string; member_id: string; attended_at: string }, { activity_id: string; member_id: string; attended_at?: string }>;
       material_audit: Table<{ id: string; occurred_at: string; actor_id: string; material_id: string; request_id: string; action: string; outcome: string; code: string; reason: string; before_revision: number | null; after_revision: number | null }, never>;
@@ -98,6 +101,9 @@ export type Database = {
 
       save_activity: { Args: { request_id: string; target: string; expected_revision: number; payload: unknown; reason: string }; Returns: string };
       public_activity_schedule: { Args: { past?: boolean; page_number?: number }; Returns: { total: number; items: PublicActivity[] } };
+      change_attendance: { Args: { request_id: string; target: string; subject: string; expected_revision: number; operation: "attend" | "cancel" | "correct"; reason?: string; corrected_at?: string | null }; Returns: { attended_at: string | null; revision: number } };
+      attendance_states: { Args: { target: string; manage?: boolean; keyword?: string; page_number?: number }; Returns: { total: number; items: AttendanceCandidate[] } };
+      my_attendance_states: { Args: { targets: string[] }; Returns: { activity_id: string; attended_at: string | null; revision: number }[] };
       record_attendance: { Args: { target: string }; Returns: string };
       activity_roster: { Args: { target: string }; Returns: { member_id: string; display_name: string; attended_at: string }[] };
       search_materials: { Args: { keyword?: string; department_filter?: string; year_filter?: string; category_filter?: string; tag_filter?: string; sort_order?: string; page_number?: number }; Returns: unknown };

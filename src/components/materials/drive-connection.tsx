@@ -5,6 +5,7 @@ import styles from "./library.module.css";
 
 type DriveFile = { id: string; name: string; mimeType: string; webViewLink: string | null; modifiedTime: string | null };
 type FileType = "" | "pdf" | "presentation" | "document" | "spreadsheet";
+type ApiError = { error?: unknown };
 
 const fileTypeLabels: Record<Exclude<FileType, "">, string> = {
   pdf: "PDF",
@@ -25,6 +26,16 @@ function formatMimeType(mimeType: string) {
   return mimeType;
 }
 
+async function readJsonResponse(response: Response): Promise<unknown> {
+  const body = await response.text();
+  if (!body.trim()) return null;
+  try {
+    return JSON.parse(body) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 export function DriveConnection() {
   const [files, setFiles] = useState<DriveFile[]>([]);
   const [query, setQuery] = useState("");
@@ -41,16 +52,22 @@ export function DriveConnection() {
     setError("");
     try {
       const started = await fetch("/api/google-drive/files?refresh=1", { method: "POST", cache: "no-store" });
-      const initial: unknown = await started.json();
+      const initial: unknown = await readJsonResponse(started);
       if (!started.ok || !initial || typeof initial !== "object" || typeof (initial as { jobId?: unknown }).jobId !== "string") {
-        throw new Error(started.status === 401 ? "先にGoogle Driveへ接続してください。" : "資料の同期を開始できませんでした。");
+        const apiError = initial as ApiError | null;
+        throw new Error(typeof apiError?.error === "string"
+          ? apiError.error
+          : started.status === 401 ? "先にGoogle Driveへ接続してください。" : "資料の同期を開始できませんでした。");
       }
       const jobId = (initial as { jobId: string }).jobId;
       for (;;) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         const response = await fetch(`/api/google-drive/files?jobId=${encodeURIComponent(jobId)}`, { cache: "no-store" });
-        const value: unknown = await response.json();
-        if (!response.ok || !value || typeof value !== "object") throw new Error("資料の同期状況を確認できませんでした。");
+        const value: unknown = await readJsonResponse(response);
+        if (!response.ok || !value || typeof value !== "object") {
+          const apiError = value as ApiError | null;
+          throw new Error(typeof apiError?.error === "string" ? apiError.error : "資料の同期状況を確認できませんでした。");
+        }
         const job = value as { status?: unknown; fileCount?: unknown; error?: unknown };
         if (job.status === "failed") throw new Error(typeof job.error === "string" ? job.error : "資料の同期に失敗しました。");
         if (job.status === "completed") {
@@ -83,9 +100,12 @@ export function DriveConnection() {
       const params = new URLSearchParams({ q: keyword });
       if (fileType) params.set("type", fileType);
       const response = await fetch(`/api/google-drive/files?${params}`, { cache: "no-store" });
-      const value: unknown = await response.json();
+      const value: unknown = await readJsonResponse(response);
       if (!response.ok || !value || typeof value !== "object" || !Array.isArray((value as { files?: unknown }).files)) {
-        throw new Error(response.status === 401 ? "先にGoogle Driveへ接続してください。" : "取得済み資料を検索できませんでした。");
+        const apiError = value as ApiError | null;
+        throw new Error(typeof apiError?.error === "string"
+          ? apiError.error
+          : response.status === 401 ? "先にGoogle Driveへ接続してください。" : "取得済み資料を検索できませんでした。");
       }
       setFiles((value as { files: DriveFile[] }).files);
     } catch (cause) {

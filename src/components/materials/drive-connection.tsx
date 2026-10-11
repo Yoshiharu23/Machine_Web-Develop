@@ -55,9 +55,9 @@ export function DriveConnection() {
       const initial: unknown = await readJsonResponse(started);
       if (!started.ok || !initial || typeof initial !== "object" || typeof (initial as { jobId?: unknown }).jobId !== "string") {
         const apiError = initial as ApiError | null;
-        throw new Error(typeof apiError?.error === "string"
-          ? apiError.error
-          : started.status === 401 ? "先にGoogle Driveへ接続してください。" : "資料の同期を開始できませんでした。");
+        throw new Error(started.status === 401
+          ? "先にGoogle Driveへ接続してください。"
+          : typeof apiError?.error === "string" ? apiError.error : "資料の同期を開始できませんでした。");
       }
       const jobId = (initial as { jobId: string }).jobId;
       for (;;) {

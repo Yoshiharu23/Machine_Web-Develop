@@ -121,7 +121,7 @@ PR #62のmain `4cc11987da3fe0dfeaa0aef00ddaf77b93735ec0`（[CI成功](https://gi
 
 ## アプリの設定と配備
 
-[.env.staging.example](../.env.staging.example)に必要な変数名を定義している。実値は配置先に設定し、リポジトリへコミットしない。アプリに必要なのは公開キーと公開URLで、service_role・DBパスワード・管理APIトークンは不要。
+[.env.staging.example](../.env.staging.example)に必要な変数名を定義している。実値は配置先に設定し、リポジトリへコミットしない。通常の会員機能には公開キーと公開URLを使用し、Drive資料の同期・検索にはサーバー専用の`SUPABASE_SERVICE_ROLE_KEY`も必要である。DBパスワード・管理APIトークンは不要。
 
 | 変数 | 意味 |
 | --- | --- |
@@ -129,6 +129,7 @@ PR #62のmain `4cc11987da3fe0dfeaa0aef00ddaf77b93735ec0`（[CI成功](https://gi
 | `NEXT_PUBLIC_SUPABASE_PROJECT_REF` | 専用の20文字project ref |
 | `NEXT_PUBLIC_SUPABASE_URL` | 上記refと完全一致する `https://<ref>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 同プロジェクトのpublishable / anonキー。管理キーは拒否 |
+| `SUPABASE_SERVICE_ROLE_KEY` | Driveキャッシュの同期・検索専用のサーバーキー。ブラウザーへ公開しない |
 | `APP_ORIGIN` | 固定のHTTPS Origin。パス・末尾スラッシュ・ワイルドカードは禁止 |
 
 1. Renderで対象リポジトリだけを接続し、[render.yaml](../render.yaml)からFree Web Serviceを作る。別サービス・有料DB・ディスク・Cronは作らない。

@@ -21,7 +21,7 @@ test("DM方式の有効中は自動受付と旧受付を閉じる", () => {
   assert.equal(contactRuntime({ ...dm, CONTACT_LOCAL_ENABLED: "1", NODE_ENV: "development", CONTACT_LOCAL_KEY: "fake", CONTACT_CODE_SECRET: "fake" }, "local"), null);
 });
 test("ステージングはDM設定不足と方式の混在を拒否する", () => {
-  const env = { ...dm, NEXT_PUBLIC_APP_ENV: "staging", NEXT_PUBLIC_SUPABASE_PROJECT_REF: "abcdefghijklmnopqrst", NEXT_PUBLIC_SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fake", APP_ORIGIN: "https://example.test" };
+  const env = { ...dm, NEXT_PUBLIC_APP_ENV: "staging", NEXT_PUBLIC_SUPABASE_PROJECT_REF: "abcdefghijklmnopqrst", NEXT_PUBLIC_SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fake", SUPABASE_SERVICE_ROLE_KEY: "sb_secret_test_key", APP_ORIGIN: "https://example.test" };
   assert.doesNotThrow(() => checkStaging(env));
   assert.throws(() => checkStaging({ ...env, CONTACT_SLACK_DM_NAME: "" }));
   assert.throws(() => checkStaging({ ...env, CONTACT_SLACK_DM_ENABLED: "true" }));

@@ -11,6 +11,7 @@ export function checkStaging(env: Record<string, string | undefined>) {
     environment: env.NEXT_PUBLIC_APP_ENV, projectRef: env.NEXT_PUBLIC_SUPABASE_PROJECT_REF,
     url: env.NEXT_PUBLIC_SUPABASE_URL, publishableKey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   });
+  if (!env.SUPABASE_SERVICE_ROLE_KEY?.trim()) throw new Error("SUPABASE_SERVICE_ROLE_KEY is required for Drive cache sync and search");
   stagingOrigin(env.APP_ORIGIN);
   if (![undefined, "0", "1"].includes(env.CONTACT_STAGING_ENABLED)) throw new Error("Invalid contact switch");
   if (env.CONTACT_STAGING_ENABLED === "1" && !contactRuntime(env, "staging")) throw new Error("Contact staging configuration incomplete");

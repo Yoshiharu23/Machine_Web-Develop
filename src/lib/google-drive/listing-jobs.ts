@@ -75,10 +75,13 @@ export async function startGoogleDriveListingJob(memberId: string, accessToken: 
           ? "Google Driveへのアクセスが集中しています。しばらく待ってから再試行してください。"
           : error instanceof Error && (
             error.message === "Supabase service role configuration is missing."
-            || error.message.startsWith("Google Drive cache write failed:")
-            || error.message.startsWith("Google Drive cache cleanup failed:")
           )
-            ? "同期結果を保存できません。Supabaseの設定とマイグレーションを確認してから再同期してください。"
+            ? "同期結果を保存できません。SUPABASE_SERVICE_ROLE_KEYを本番環境のサーバー側環境変数に設定してください。"
+            : error instanceof Error && (
+              error.message.startsWith("Google Drive cache write failed:")
+              || error.message.startsWith("Google Drive cache cleanup failed:")
+            )
+              ? "同期結果を保存できません。Supabaseの設定とマイグレーションを確認してから再同期してください。"
             : "Google Driveの資料一覧を取得できませんでした.";
   });
 

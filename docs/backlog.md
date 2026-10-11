@@ -88,3 +88,5 @@ B15の素材収集や文案作成は初期版と並行できる。公開情報�
 - [B05-01 / #37：問い合わせ窓口](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/37)。実装の孫課題はB05-01-01〜06（#44〜#47・#60・#61）。[問い合わせ実装タスク](contact-implementation-issues.md) を参照。
 
 子課題の採番方法は[Issue命名規則](project-management.md#子課題の命名規則)を参照。進捗・期限はProjectsを正本とする。
+
+B14の会員内一覧・項目別共有同意・写真・撤回と削除・操作履歴の実装仕様は[プロフィール](profile.md)を参照。保持期間と退会後の自動削除、監査の保持方針はB23で確定し、公開承認UIはB25で扱う。

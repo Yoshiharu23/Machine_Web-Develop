@@ -46,7 +46,7 @@ npm run dev
 
 ## 設定例
 
-公開ページ以外はSupabase設定が必要。[.env.example](../.env.example)に設定項目を記載している。Supabaseを利用するときはローカルDBを起動し、公開キーだけを含むファイルを生成する。
+公開ページ以外はSupabase設定が必要。[.env.example](../.env.example)に設定項目を記載している。ローカルDBを起動し、公開キーと写真Storage用のローカル専用サーバーキーを含む`.env.local`を生成する。Gitへコミットせず、サーバーキーを公開変数にしない。
 
 ```bash
 npm run db:env

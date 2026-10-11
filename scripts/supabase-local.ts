@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cli, readLocalStatus } from "./lib/local-supabase.ts";
 import { seedLocal } from "./seed-local.ts";
 
@@ -60,7 +60,8 @@ async function main() {
           return name && !generatedNames.has(name);
         });
       writeFileSync(".env.local", `${[...generated, ...preserved].join("\n")}\n`, { mode: 0o600 });
-      console.log("Generated .env.local with local Supabase keys. Restart Next.js after changes.");
+      chmodSync(".env.local", 0o600);
+      console.log("Generated .env.local with local public and server-only keys. Restart Next.js after changes.");
       break;
     }
     default:

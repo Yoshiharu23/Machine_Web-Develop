@@ -36,7 +36,7 @@ export function ProfileForm({ initial }: { initial: BasicProfile }) {
   }
   return <section className={styles.card} aria-labelledby="profile-title">
     <h2 id="profile-title">基本情報</h2>
-    <p>すべて任意です。ここで登録した情報は本人だけが確認でき、公開ページや他の会員には表示されません。</p>
+    <p>すべて任意です。初期状態では本人だけが確認できます。下の「会員内プロフィール」で共有に同意した項目だけが会員一覧に表示されます。公開サイトには掲載しません。</p>
     <form onSubmit={save} aria-label="基本情報の設定" aria-busy={saving}>
       <fieldset disabled={saving} className={styles.fields}><legend className={styles.legend}>大学・学籍情報</legend>
         {textFields.map(([key, label, placeholder]) => <label key={key}>{label}<span aria-hidden="true" className={styles.optional}>任意</span><input name={key} value={values[key] ?? ""} maxLength={100} placeholder={placeholder} onChange={(e) => change(key, e.target.value)} /></label>)}

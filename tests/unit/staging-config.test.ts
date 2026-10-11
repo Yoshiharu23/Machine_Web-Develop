@@ -9,13 +9,21 @@ const config = { environment: "staging", projectRef: ref, url: `https://${ref}.s
 test("共有検証は明示したproject refだけを受け入れ、ローカルと分離する", () => {
   assert.equal(readSupabasePublicConfig(config).url, config.url);
   for (const patch of [
-    { environment: undefined }, { environment: "production" }, { projectRef: undefined }, { projectRef: "differentprojectrefxx" },
+    { environment: "production" }, { projectRef: undefined }, { projectRef: "differentprojectrefxx" },
     { url: "http://127.0.0.1:54321" }, { url: `http://${ref}.supabase.co` }, { url: `${config.url}.evil.test` },
     { url: `${config.url}/rest/v1` }, { url: `${config.url}/?x=1` }, { url: `https://user:password@${ref}.supabase.co` },
     { publishableKey: "sb_secret_must_not_be_public" },
   ]) assert.throws(() => readSupabasePublicConfig({ ...config, ...patch }));
-  // ローカル管理CLIが使う純粋関数の既定値は常にlocal。プロセス環境からstagingを推測しない。
+  // 環境を省略した場合もlocalだが、クラウド接続にはproject refを明示する。
   assert.throws(() => readSupabasePublicConfig({ url: config.url, publishableKey: config.publishableKey }));
+});
+test("ローカルアプリは指定したクラウドSupabaseへ接続できる", () => {
+  assert.equal(readSupabasePublicConfig({
+    environment: "local", projectRef: ref, url: config.url, publishableKey: config.publishableKey,
+  }).url, config.url);
+  assert.throws(() => readSupabasePublicConfig({
+    environment: "local", projectRef: "differentprojectrefxx", url: config.url, publishableKey: config.publishableKey,
+  }));
 });
 test("共有検証の認証戻り先は固定HTTPS Originだけを許可する", () => {
   const appOrigin = "https://machine-web-staging.onrender.com";

@@ -13,9 +13,11 @@ export function readSupabasePublicConfig(input: {
   try { url = new URL(input.url); } catch { throw new Error("NEXT_PUBLIC_SUPABASE_URLが不正です。"); }
   const environment = input.environment ?? "local";
   const local = environment === "local" && url.protocol === "http:" && ["127.0.0.1", "localhost"].includes(url.hostname) && url.port === "54321";
-  const staging = environment === "staging" && /^[a-z0-9]{20}$/.test(input.projectRef ?? "")
+  const cloud = /^[a-z0-9]{20}$/.test(input.projectRef ?? "")
     && url.origin === `https://${input.projectRef}.supabase.co`;
-  if ((!local && !staging) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+  const staging = environment === "staging" && cloud;
+  const localCloud = environment === "local" && cloud;
+  if ((!local && !staging && !localCloud) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
     throw new Error("Supabase接続先が環境設定と一致しません。共有検証では専用project refとHTTPS URLを指定してください。");
   }
   const key = input.publishableKey;

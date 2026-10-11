@@ -73,10 +73,22 @@ export async function writeCachedGoogleDriveFiles(files: GoogleDriveFile[]): Pro
     : { error: null };
   if (upsertError) throw new Error(`Google Drive cache write failed: ${upsertError.message}`);
   const keepIds = files.map((file) => file.id);
-  const deleteQuery = client.from("google_drive_listing_files").delete().eq("drive_id", driveId);
-  const scoped = deleteQuery.eq("root_folder_id", rootFolderId ?? "");
-  const { error: deleteError } = keepIds.length
-    ? await scoped.not("drive_file_id", "in", `(${keepIds.join(",")})`)
-    : await scoped;
-  if (deleteError) throw new Error(`Google Drive cache cleanup failed: ${deleteError.message}`);
+  const scoped = client.from("google_drive_listing_files")
+    .select("drive_file_id")
+    .eq("drive_id", driveId)
+    .eq("root_folder_id", rootFolderId ?? "");
+  const { data: existing, error: existingError } = await scoped;
+  if (existingError) throw new Error(`Google Drive cache cleanup failed: ${existingError.message}`);
+  const keep = new Set(keepIds);
+  const staleIds = existing.map((file) => file.drive_file_id).filter((id) => !keep.has(id));
+  const batchSize = 50;
+  for (let index = 0; index < staleIds.length; index += batchSize) {
+    const batch = staleIds.slice(index, index + batchSize);
+    const { error: deleteError } = await client.from("google_drive_listing_files")
+      .delete()
+      .eq("drive_id", driveId)
+      .eq("root_folder_id", rootFolderId ?? "")
+      .in("drive_file_id", batch);
+    if (deleteError) throw new Error(`Google Drive cache cleanup failed: ${deleteError.message}`);
+  }
 }

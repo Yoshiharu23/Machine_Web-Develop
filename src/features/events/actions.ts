@@ -3,19 +3,6 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { currentMember } from "@/lib/auth/member";
 import { parseActivity, validActivityId } from "./validation";
-export async function attendActivity(form: FormData) {
-  const id = String(form.get("activity_id") ?? "");
-  if (!validActivityId(id)) redirect("/app/events?message=invalid");
-  const member = await currentMember();
-  if (!member.ok) redirect(member.status === 503 ? "/app/events?message=unavailable" : "/login?message=denied");
-  let message = "attended";
-  try {
-    const { error } = await member.client.rpc("record_attendance", { target: id }).abortSignal(AbortSignal.timeout(10_000));
-    if (error) message = ["42501", "22023"].includes(error.code) ? "closed" : "unavailable";
-  } catch { message = "unavailable"; }
-  revalidatePath("/app/events");
-  redirect(`/app/events?message=${message}`);
-}
 export type ActivitySaveState = { error: string };
 export async function saveActivity(_previous: ActivitySaveState, form: FormData): Promise<ActivitySaveState> {
   const id = String(form.get("activity_id") ?? ""), requestId = String(form.get("request_id") ?? "");

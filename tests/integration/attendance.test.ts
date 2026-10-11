@@ -1,3 +1,4 @@
+import { recordAttendance } from "./attendance-helper.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
@@ -28,20 +29,20 @@ test("出席の実DB検証：本人識別・時間・二重要求・所属・運
   const inserted = await admin.from("activities").insert(events.map((event, i) => ({ ...event, id: ids[i], created_by: lead.id })));
   assert.equal(inserted.error, null);
   try {
-    assert.equal((await publicClient().rpc("record_attendance", { target: ids[0] })).error?.code, "42501");
+    assert.equal((await recordAttendance(publicClient(), ids[0])).error?.code, "42501");
     assert.equal((await publicClient().from("activities").select("*")).error?.code, "42501");
-    assert.equal((await suspended.client.rpc("record_attendance", { target: ids[0] })).error?.code, "42501");
+    assert.equal((await recordAttendance(suspended.client, ids[0])).error?.code, "42501");
     assert.deepEqual((await member.client.from("activities").select("id").eq("id", ids[2])).data, []);
-    assert.equal((await member.client.rpc("record_attendance", { target: ids[2] })).error?.code, "42501");
-    assert.equal((await member.client.rpc("record_attendance", { target: randomUUID() })).error?.code, "42501");
-    for (const id of ids.slice(3, 6)) assert.equal((await member.client.rpc("record_attendance", { target: id })).error?.code, "22023");
-    const attempts = await Promise.all(Array.from({ length: 4 }, () => member.client.rpc("record_attendance", { target: ids[0] })));
+    assert.equal((await recordAttendance(member.client, ids[2])).error?.code, "42501");
+    assert.equal((await recordAttendance(member.client, randomUUID())).error?.code, "42501");
+    for (const id of ids.slice(3, 6)) assert.equal((await recordAttendance(member.client, id)).error?.code, "22023");
+    const attempts = await Promise.all(Array.from({ length: 4 }, () => recordAttendance(member.client, ids[0])));
     for (const result of attempts) { assert.equal(result.error, null); assert.equal(result.data, attempts[0].data); }
     assert.ok(Date.parse(attempts[0].data!) >= now);
     const rows = await admin.from("activity_attendance").select("*").eq("activity_id", ids[0]);
     assert.equal(rows.data?.length, 1); assert.equal(rows.data![0].member_id, member.id);
-    assert.equal((await member.client.rpc("record_attendance", { target: ids[1] })).error, null);
-    assert.equal((await lead.client.rpc("record_attendance", { target: ids[1] })).error, null);
+    assert.equal((await recordAttendance(member.client, ids[1])).error, null);
+    assert.equal((await recordAttendance(lead.client, ids[1])).error, null);
     const own = await member.client.from("activity_attendance").select("*").eq("activity_id", ids[1]);
     assert.equal(own.data?.length, 1); assert.equal(own.data![0].member_id, member.id);
     assert.equal((await member.client.from("activity_attendance").insert({ activity_id: ids[1], member_id: lead.id, attended_at: "2000-01-01" })).error?.code, "42501");
@@ -66,9 +67,9 @@ test("出席の実DB検証：本人識別・時間・二重要求・所属・運
     assert.equal((await lead.client.from("activities").update({ department_id: "ai-data" }).eq("id", ids[0])).error?.code, "42501");
     assert.equal((await save(lead.client, ids[0], { ends_at: base.starts_at })).error?.code, "23514");
     assert.equal((await save(lead.client, ids[0], { cancelled: true })).error, null);
-    assert.equal((await member.client.rpc("record_attendance", { target: ids[0] })).data, attempts[0].data);
+    assert.equal((await recordAttendance(member.client, ids[0])).data, attempts[0].data);
     await admin.from("members").update({ status: "suspended" }).eq("id", member.id);
-    assert.equal((await member.client.rpc("record_attendance", { target: ids[1] })).error?.code, "42501");
+    assert.equal((await recordAttendance(member.client, ids[1])).error?.code, "42501");
     assert.deepEqual((await member.client.from("activity_attendance").select("*")).data, []);
     await admin.from("operator_department_scopes").delete().eq("member_id", operator.id);
     assert.equal((await operator.client.rpc("activity_roster", { target: ids[6] })).error?.code, "42501");

@@ -1,9 +1,4 @@
-.steps { padding-left: 1.5rem; }
-.steps li { padding: 0.5rem 0 1.5rem 0.25rem; }
-.steps h3 { font-size: 1.15rem; line-height: 1.6; }
-.primary, .secondary { display: inline-block; padding: 0.75rem 1rem; border: 1px solid #3a3426; border-radius: 4px; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
-.primary { background: #3a3426; color: #fff; }
-.secondary { color: #3a3426; }
-.primary:focus-visible, .secondary:focus-visible { outline: 3px solid #675315; outline-offset: 4px; }
+.primary { display: inline-block; padding: 0.75rem 1.5rem; border: 1px solid #3a3426; border-radius: 4px; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; background: #3a3426; color: #fff; }
+.primary:focus-visible { outline: 3px solid #675315; outline-offset: 4px; }
 .caption { display: block; font-size: 0.875rem; }
 .note { font-size: 0.95rem; }

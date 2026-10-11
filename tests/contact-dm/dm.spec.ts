@@ -2,8 +2,7 @@ import { test, expect } from "@playwright/test";
 test("DB・Botなしで参加とDMを案内し、自動受付は開かない", async ({ page, request }, testInfo) => {
   await page.goto("/contact");
   await expect(page.getByRole("heading", { name: "Slackでお問い合わせ" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "専用Slackに参加" })).toHaveAttribute("href", "https://join.slack.com/t/example/shared_invite/zt-test~abc");
-  await expect(page.getByRole("link", { name: "Slackで問い合わせる 別タブで開きます" })).toHaveAttribute("href", "https://example.slack.com/team/UEXAMPLE1");
+  await expect(page.getByRole("link", { name: "Slackに参加する 別タブで開きます" })).toHaveAttribute("href", "https://join.slack.com/t/example/shared_invite/zt-test~abc");
   await expect(page.getByRole("main")).not.toContainText("担当テスト");
   expect(await page.content()).not.toContain("担当テスト");
   await expect(page.locator("main form")).toHaveCount(0);

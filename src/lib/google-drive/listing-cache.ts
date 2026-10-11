@@ -2,7 +2,6 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import type { GoogleDriveFile } from "./files-core";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -41,7 +40,10 @@ function escapeLike(value: string) {
 
 export async function searchCachedGoogleDriveFiles(keyword: string, mimeTypes: string[] = []): Promise<GoogleDriveFile[]> {
   const { driveId, rootFolderId } = scope();
-  const client = await createSupabaseServerClient();
+  // The route authenticates the active member before calling this function.
+  // Use the same server-only client as sync so production RLS/session differences
+  // cannot hide rows that were just written by the service role.
+  const client = adminClient();
   const pattern = `%${escapeLike(keyword)}%`;
   let query = client.from("google_drive_listing_files")
     .select("drive_file_id,name,mime_type,web_view_link,modified_time,drive_version")

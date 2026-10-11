@@ -129,7 +129,7 @@ Google DriveのOAuth接続、対象フォルダのメタデータ同期、キャ
 - `GET /api/google-drive/files?jobId=...`：一覧取得ジョブの進捗または完了結果を返す
 - `GET /api/google-drive/files?q=...`：保存済みキャッシュだけを検索し、該当資料を最大50件返す
 
-Drive一覧キャッシュの検索はログイン中の会員セッションで行う。初回同期でキャッシュを書き込む処理だけがサーバー専用の`SUPABASE_SERVICE_ROLE_KEY`を使用する。この値はブラウザーへ返さず、`.env.local`やホスティング環境のサーバー側環境変数だけに設定する。未設定またはマイグレーション未適用の場合もDrive取得自体は完了するが、永続キャッシュは作成されないため、設定後に「Driveを再同期」を実行する。
+Drive一覧キャッシュの検索はAPI側でログイン中の会員を確認したうえで、サーバー専用の`SUPABASE_SERVICE_ROLE_KEY`を使って同期と同じキャッシュを検索する。キーはブラウザーへ返さず、`.env.local`やホスティング環境のサーバー側環境変数だけに設定する。未設定またはマイグレーション未適用の場合、同期・検索は失敗として表示されるため、設定・適用後に「Driveを再同期」を実行する。
 - `GOOGLE_DRIVE_CLIENT_ID`、`GOOGLE_DRIVE_CLIENT_SECRET`、共有ドライブID、対象フォルダIDをサーバー環境変数で使用
 
 ローカルではOAuth接続、同期ジョブ、Supabaseの`google_drive_listing_files`へのメタデータキャッシュ、キャッシュ検索まで確認できる。未完了なのは、実Driveを使った本番受け入れ、リフレッシュトークンの長期保管方式、複数管理者・失効処理、Drive側権限とサイトACLの継続的な照合である。
@@ -270,7 +270,7 @@ SUPABASE_SERVICE_ROLE_KEY=ローカルSupabaseのservice_roleキー
 npx --no-install supabase status
 ```
 
-`SUPABASE_SERVICE_ROLE_KEY` は初回・再同期時のキャッシュ書き込みにだけ使う。検索時はログイン中のSupabaseセッションとRLSを使う。`NEXT_PUBLIC_` を付けてはならない。
+`SUPABASE_SERVICE_ROLE_KEY` はDriveキャッシュの同期・検索にだけ使う。検索APIは先にログイン中の会員資格を確認し、このキーをブラウザーへ返さない。`NEXT_PUBLIC_` を付けてはならない。
 
 ### 10.4 アプリを起動してGoogle Driveへ接続する
 

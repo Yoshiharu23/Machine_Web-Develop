@@ -12,9 +12,8 @@ export function SlackDmDetails({ config }: { config: Config }) {
         <a className={styles.primary} href={config.inviteUrl} target="_blank" rel="noopener noreferrer">問い合わせ専用Slackに参加する<span className={styles.caption}>（別タブで開きます）</span></a>
       </li>
       <li><h3>担当者にDMを送る</h3>
-        <p>担当者：<strong>{config.name}</strong></p>
         <a className={styles.secondary} href={config.dmUrl}>Slackアプリで担当者へのDMを開く</a>
-        <p>アプリを使わない場合や開けない場合は、<a href={config.workspaceUrl} target="_blank" rel="noopener noreferrer">ブラウザーでSlackを開き（別タブ）</a>、新規メッセージの宛先で「{config.name}」を検索してください。</p>
+        <p>アプリを使わない場合や開けない場合は、<a href={config.profileUrl} target="_blank" rel="noopener noreferrer">担当者のSlackプロフィールを開く（別タブ）</a>から「メッセージ」を選んでください。先に問い合わせ専用Slackへの参加・ログインが必要です。</p>
       </li>
     </ol>
     <p>相談内容は公開チャンネルに書かず、担当者へのDMでお送りください。送信後はSlackで返信をお待ちください。</p>

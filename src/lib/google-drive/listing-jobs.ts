@@ -73,13 +73,13 @@ export async function startGoogleDriveListingJob(memberId: string, accessToken: 
         ? "共有ドライブまたは対象フォルダへの権限がありません。Googleアカウントの権限を確認してください。"
         : error instanceof GoogleDriveListingError && error.status === 429
           ? "Google Driveへのアクセスが集中しています。しばらく待ってから再試行してください。"
-: error instanceof Error && (
+          : error instanceof Error && (
             error.message === "Supabase service role configuration is missing."
             || error.message.startsWith("Google Drive cache write failed:")
             || error.message.startsWith("Google Drive cache cleanup failed:")
           )
             ? "同期結果を保存できません。Supabaseの設定とマイグレーションを確認してから再同期してください。"
-            : "Google Driveの資料一覧を取得できませんでした。"}
+            : "Google Driveの資料一覧を取得できませんでした.";
   });
 
   return job;

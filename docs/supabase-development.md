@@ -6,8 +6,6 @@
 
 Windowsでは[READMEのWindows向け手順](../README.md#windowsでのセットアップ)を使う。Docker DesktopのWSL Integrationを有効にし、WSL 2のUbuntu側でnpmコマンドを実行する。以下のbrew・Colima・DOCKER_HOSTの設定はMac用。
 
-GitHub Codespacesの場合は[READMEのCodespaces向け手順](../README.md#github-codespacesでのセットアップ)を使う。DBはCodespaceごとに用意し、共有検証DBへは接続しない。実際のCodespaces上での実行は未確認。
-
 Node.js 24系・npm 11系とDocker互換環境が必要。Docker Desktopをすでに使っている場合は起動しておく。今回のMacではDocker CLIとColimaを導入し、専用の`machine-web`プロファイルを使う。
 
 ```bash
@@ -52,7 +50,7 @@ Authは`auth.enable_signup=false`で自己登録を拒否する。メールロ�
 - このコマンドで生成したファイルは再生成可能。設定変更後はNext.jsを再起動し、本番モードの確認時は再ビルドする。
 - SDK接続設定はURL・公開キーを検査する。ローカル設定では`http://127.0.0.1:54321`と`http://localhost:54321`のみ許可する。共有検証への接続は[専用設定](staging-environment.md)を明示したアプリだけに許可し、管理スクリプトはローカル専用のままにする。
 - テスト用の管理クライアントはCLIからローカルのキーを取得する。アプリでは非公開写真・Drive同期等の認証・認可済みサーバー処理だけが`SUPABASE_SERVICE_ROLE_KEY`を使う。ブラウザーの画面コードやNEXT_PUBLIC変数へ渡さない。
-- 開発用DB・API・Studio・メール画面をインターネットへ公開しない。個人のCodespacesはREADMEに従い、本人の無料枠内・Privateポート・架空データで使用する。会員機能の手動確認ではPCのループバックへ転送する。組織負担や共有用途でクラウド開発環境を採用する場合は、G03で所有者・費用・接続設定を決める。
+- 開発用DB・API・Studio・メール画面をインターネットへ公開しない。組織負担や共有用途でクラウド開発環境を採用する場合は、G03で所有者・費用・接続設定を決める。
 - `supabase status`の生の出力には管理用キーが含まれるため、Issue・PR・CIログへ貼らない。用意したnpmコマンドはキーを表示しない。
 
 ## 初期スキーマとデータ

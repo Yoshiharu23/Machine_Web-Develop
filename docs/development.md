@@ -19,7 +19,7 @@ npm --version
 
 Windowsでは[READMEのWindows向け手順](../README.md#windowsでのセットアップ)に従い、WSL 2のUbuntu内へNode.js・依存関係・リポジトリを用意する。以下のnpmコマンドもUbuntuのターミナルで実行する。
 
-GitHub上で開発する場合は[READMEのCodespaces向け手順](../README.md#github-codespacesでのセットアップ)を参照する。会員機能の手動確認はPCへのポート転送を使い、無料枠・Privateポート・終了時の停止も確認する。Windows・Codespacesとも実環境での実行は未確認。
+READMEのWindows向け手順は、Windows実機での実行は未確認。
 
 ```bash
 npm ci

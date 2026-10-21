@@ -13,7 +13,7 @@
 | GOAT-masa | 開発者。担当Issueの実装、検証、PR作成、レビュー |
 | 運用担当者 | 検証環境：Yoshiharu23（3部門のアプリ内Writeを設定済み）。本番：アプリ開発部門長（氏名未定）。本番の本人・範囲と運用責任者は[G01 / #21](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/21)で確定 |
 
-各開発者は`main`から`feature/<作業内容>`を作り、Issueごとに主担当を決めます。原則として作成者以外の開発者1名がPRをレビューし、CI成功後にYoshiharu23がマージします。開発権限とアプリの運用権限は別です。[権限方針](docs/access-control.md)・[開発手順](CONTRIBUTING.md)を参照してください。
+各開発者は`main`から`feature/<作業内容>`を作り、Issueごとに主担当を決めます。正式なレビュー承認・マージはYoshiharu23・vetagevleの2名が担当し、作成者本人は承認しません。自動CIは一時停止し、[ローカル検証の結果](docs/local-verification.md)を確認してからマージします。他の開発者のWrite権限は維持します。開発権限とアプリの運用権限は別です。[権限方針](docs/access-control.md)・[開発手順](CONTRIBUTING.md)を参照してください。
 
 vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projects権限・初回セットアップ・最初の担当Issueの確認は[#40](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/40)で追跡します。
 
@@ -23,7 +23,7 @@ vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projec
 
 | 領域 | 現在の状態 |
 | --- | --- |
-| B01・B03・B21：開発基盤 | Next.js、各自のローカルSupabase、架空データ、GitHub Actions CIを導入済み |
+| B01・B03・B21：開発基盤 | Next.js、各自のローカルSupabase、架空データ、GitHub Actions CIを導入済み。自動実行は一時停止し、ローカル検証で運用 |
 | B04：認証・認可 | 招待制ログイン、再設定、ログアウト、会員資格・所属・運用役割に基づく認可とRLSを実装済み |
 | B05：共通画面 | 公開入口、会員ホーム、3部門、権限に応じた運用管理の導線を実装済み |
 | B06：資料データ | メタデータ・分類・閲覧ACL・入力制約・論理削除と切り戻し検証を実装済み |
@@ -318,7 +318,7 @@ npm run db:test:rollback
 npm run test:auth
 ```
 
-`test:auth`は架空アカウントの権限変更やコンテナの停止を伴うため、自分のローカル環境またはCI用の使い捨て環境で実行します。テスト間の競合を避け、順番に実行してください。GitHub Actionsでも文書・型・lint・ビルド・画面・Auth・RLS・DB制約を確認します。[CIの詳細](docs/ci.md)を参照してください。
+`test:auth`は架空アカウントの権限変更やコンテナの停止を伴うため、自分のローカル環境またはCI用の使い捨て環境で実行します。テスト間の競合を避け、順番に実行してください。現在は自動CIを一時停止しています。この一覧に加え、YAML構文・問い合わせ専用テスト・DB再構築などを含む[ローカル検証の全手順](docs/local-verification.md)を確認してください。[CIの停止・再開方法](docs/ci.md)も参照してください。
 
 ## 資料案内
 

@@ -2,13 +2,31 @@
 
 ワークフロー：[CI](../.github/workflows/ci.yml)。実行一覧は [GitHub Actions](https://github.com/Yoshiharu23/Machine_Web-Develop/actions/workflows/ci.yml)。
 
-## 実行タイミング
+## 一時停止中の運用（2026-10-21）
 
-- main向けのPull Request作成・更新・再オープン。
-- mainまたはfeature/配下のブランチへのpush。作業ブランチの命名規則は[開発の進め方](../CONTRIBUTING.md)を参照。
-- mainに取り込まれた後は手動実行も可能。
+ユーザーの方針により、自動CIを一時停止する。GitHub側のCIワークフローは無効化し、このファイルでは`pull_request`・`push`トリガーを外して`workflow_dispatch`のみを残す。テストや検証ジョブは削除しない。無効化中は手動実行もできない。
 
-GitHub Actionsは有効で、CI導入PR #26はmainへマージ済み。B01でアプリを追加したため、Application checksも実行する。
+マージ条件は[ローカル検証](local-verification.md)の成功と、Yoshiharu23・vetagevleのうち作成者以外の1名による承認。マージ担当もこの2名に限定する。他の開発者のWrite権限は維持するため、これは運用規則であり技術的な操作制限ではない。
+
+停止前のCI失敗履歴は消えず、成功扱いにもならない。課金・利用上限による未実行と、実際のテスト失敗を区別する。停止前の実行が残っている場合、無効化だけではキャンセルされない。テストの失敗をローカル結果の記録なしで無視してマージしない。
+
+## 手動実行・自動実行の再開
+
+1. 本PRをmainへマージし、mainのトリガーが`workflow_dispatch`のみになったことを確認する。課金・利用上限の問題も所有者が確認する。
+2. CIを手動で使う場合、GitHub ActionsのCI画面でEnable workflowを選ぶ。CLIなら`gh workflow enable ci.yml`。再有効化は担当者の判断で実施する。
+3. ActionsのRun workflowで対象ブランチを選ぶ。CLIなら`gh workflow run ci.yml --ref main`。自動トリガーの残る古いブランチへのpushでは起動する可能性があるため、再有効化前に作業ブランチも最新mainへ更新する。
+4. 自動実行を戻す場合は別PRで下記トリガーを復元し、開発規則・READMEもCI必須へ戻す。定義の復元とGitHub側の再有効化の両方が必要。
+
+```yaml
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'feature/**']
+  workflow_dispatch:
+```
+
+[GitHub公式の無効化・再有効化手順](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)。以下は保持する手動CIの検証内容。
 
 ## 現在のチェック
 
@@ -32,7 +50,7 @@ GitHub Actionsは有効で、CI導入PR #26はmainへマージ済み。B01でア
 
 scriptの不足を `--if-present` で成功扱いにしない。アプリ検証が失敗した場合は最終ジョブも失敗する。以前のアプリ未作成時のスキップ分岐は残しているが、B01以降は適用されない。
 
-Node.jsは [.node-version](../.node-version) の24系に揃える。公式Actionは確認したリリースのコミットSHAに固定する。依存更新時はCIの成功も確認する。
+Node.jsは [.node-version](../.node-version) の24系に揃える。公式Actionは確認したリリースのコミットSHAに固定する。依存更新時も同じ検証をローカルで実施し、手動CIを使った場合はその結果も確認する。
 
 ## 権限と環境
 
@@ -51,7 +69,7 @@ ruby -e 'require "yaml"; Dir.glob(".github/**/*.{yml,yaml}").each { |path| YAML.
 
 `node scripts/check-app-scripts.mjs` と上記のnpmコマンドも実行する。初回のブラウザ取得とテストの前提は[開発手順](development.md)を参照する。
 
-GitHubのプラン制約により、CI resultの成功をブランチ保護で強制する設定は未導入。PR作成者以外の開発者が原則レビューし、Yoshiharu23がPR上でCI成功を確認してからマージする。
+停止中のマージ前確認は[ローカル検証](local-verification.md)を正本とする。GitHub設定によるCI成功・承認者の強制は未導入。
 
 B06では資料の制約・RLS・論理削除/復元をDBテストに含め、`db:test:rollback`で逆DDL・再適用をトランザクション内で検証する。最後にROLLBACKし、前後の資料・会員・ACL・監査のデータ指紋が同じことを確認する。手順は[資料メタデータ・分類](material-metadata.md)。
 

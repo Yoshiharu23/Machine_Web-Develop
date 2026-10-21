@@ -1,6 +1,6 @@
 # 運用権限・開発権限
 
-更新日：2026-10-05。開発者はYoshiharu23・vetagevle・GOAT-masaの3名。ユーザー指定により、検証環境の運用担当者はYoshiharu23、本番の運用担当者はアプリ開発部門長（氏名未定）とする。
+更新日：2026-10-21。正式なレビュー承認・マージはYoshiharu23・vetagevleに限定。他の開発者のWrite権限は維持する。ユーザー指定により、検証環境の運用担当者はYoshiharu23、本番の運用担当者はアプリ開発部門長（氏名未定）とする。
 役割と境界は本書を正本とする。B04でローカル開発環境の認証・RLSと開発者専用の権限変更を実装した。詳細は[認証・認可の実装](authentication.md)。運用管理画面はB22、業務機能への適用と本番の権限付与は後続Issueで行う。
 
 ## 1. 体制と担当
@@ -8,7 +8,8 @@
 | 役割 | 担当 | 責任 |
 | --- | --- | --- |
 | 開発・技術責任者 | Yoshiharu23 | 設計、実装、検証、PR、リリース、技術障害対応、インフラ権限管理 |
-| 開発者 | vetagevle・GOAT-masa | 担当Issueの設計、実装、検証、PR作成、他の開発者のPRレビュー |
+| レビュー承認・マージ担当 | Yoshiharu23・vetagevle | 作成者以外が承認し、検証結果を確認してmainへマージ |
+| 開発者 | リポジトリ参加者（GOAT-masaほか） | 担当Issueの設計、実装、検証、PR作成、コメント。正式な承認・マージは上記2名へ依頼 |
 | 運用責任者 | 別途選定、氏名未定 | 会員管理、運用担当の割当依頼、公開内容の最終判断、問い合わせの取りまとめ |
 | 検証環境の運用担当者 | Yoshiharu23 | 3部門の資料・活動の登録、編集、非表示・中止、出席者確認を検証する |
 | 本番の運用担当者 | アプリ開発部門長（氏名未定） | 確定した担当範囲の資料、予定、案内の更新。障害・改善要望の報告 |
@@ -61,12 +62,13 @@
 
 下表は開発参加後の運用方針。GitHub上の実権限と、担当として実施する操作を区別する。
 
-| 対象 | Yoshiharu23 | vetagevle・GOAT-masa | 運用責任者・運用担当者 |
+| 対象 | Yoshiharu23 | その他の開発者（vetagevleを含む） | 運用責任者・運用担当者 |
 | --- | --- | --- | --- |
 | GitHubリポジトリ | 所有者・Admin。設定とアクセスを管理 | Write。コード、Issue、PRの開発作業 | 付与しない。アプリ運用には不要 |
 | GitHub Projects | 管理者。全体の優先度・期限を調整 | 担当Issueの状態・見積もりを更新する方針。実際の編集権限は別途確認 | 現時点で付与しない |
 | 開発ブランチ・PR | 実装・レビュー | 実装・レビュー | 不可 |
-| mainへのマージ | CI・レビューを確認して実施 | レビューを担当。通常のマージは所有者へ依頼 | 不可 |
+| 正式なレビュー承認 | 作成者以外の場合に担当 | vetagevleのみ。作成者以外の場合に担当 | 不可 |
+| mainへのマージ | 検証結果・指定担当者の承認を確認して実施 | vetagevleのみ同条件で実施。他の開発者は2名へ依頼 | 不可 |
 | 本番リリース・ロールバック | 実施者。業務影響を運用責任者に周知 | 調査・修正・検証を支援。本番実行権限は自動付与しない | 業務確認、受け入れ、障害報告 |
 | 各自のローカルDB・SQL | 自分の開発環境を管理 | 自分の開発環境を管理 | アプリの操作確認が基本 |
 | 共有検証・本番Supabase、管理用キー | 必要な権限を管理。検証DB・アプリは配置済み、本番は未構築 | 必要になった時点で環境別に決める。参加だけでは付与しない | 管理用キーを付与しない |
@@ -94,7 +96,7 @@
 - 2026-09-28にAPIでコラボレーター一覧を再確認し、Yoshiharu23（admin）とvetagevle（write）を確認した。ユーザーにもアカウント名を確認済み。追加の招待・権限変更は今回実施していない。
 - 個人所有リポジトリでは所有者とコラボレーターが基本となり、非公開リポジトリのコラボレーターには書き込み権限が付く。運用者をIssue閲覧のためだけに招待しない。[GitHub公式](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository)
 - ブランチ保護とrulesetsの参照は「GitHub Proへのアップグレードまたは公開化が必要」と403で拒否された。保護を設定済みとは扱わない。公開化や有料契約への変更は行わない。[保護ブランチ](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- 3名開発では原則として作成者以外の開発者1名がレビューし、Yoshiharu23がマージする。例外時は理由・検証結果・事後レビュー担当を記録する。ブランチ保護による強制は未導入。以前のプラン制約を記録したものであり、今回の権限追加で制約が解消したとは扱わない。
+- 2026-10-21の方針：正式なレビュー承認とマージはYoshiharu23・vetagevleに限定する。2名自身のPRはもう一方が承認する。GitHub上の他開発者のWrite権限は維持し、一般のレビューコメントや実装は継続できる。現状は運用規則による制限であり、GitHubでの操作を技術的に禁止した状態ではない。mainの保護は無効、Rulesets APIはプラン制限の403を返した。
 - Projectsの権限と非公開リポジトリの権限は別。Projectsを共有しても、非公開Issueを閲覧できるとは限らない。[Projectsへのアクセス](https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-your-project/managing-access-to-your-projects)
 
 ## 7. 残る確定事項

@@ -6,6 +6,15 @@
 
 ## 確認結果
 
+自動CI停止中は[ローカル検証](../docs/local-verification.md)に従い、以下を記録してください。
+
+- 検証した作業コミット（`git rev-parse HEAD`）：
+- 取り込んだmainのコミット（`git rev-parse origin/main`）：
+- 環境（OS・Node.js・npm）：
+- 実行コマンドと成功／失敗、未実施の項目と理由：
+- 正式なレビュー担当（Yoshiharu23 / vetagevle、作成者以外）：
+
+
 - [ ] Issueの完了条件を確認した
 - [ ] 変更に応じた検証結果を記載した
 - [ ] 公開範囲・運用権限・開発権限への影響を確認した

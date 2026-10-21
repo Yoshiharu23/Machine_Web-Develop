@@ -1,6 +1,6 @@
 # 開発の進め方
 
-開発者はYoshiharu23・vetagevle・GOAT-masaの3名です。検証環境の運用担当者はYoshiharu23、本番はアプリ開発部門長（氏名未定）です。[権限管理](docs/access-control.md) と [Projects運用](docs/project-management.md) に従います。
+正式なレビュー承認・mainへのマージ担当はYoshiharu23・vetagevleの2名です。その他の開発者のWrite権限は維持します。検証環境の運用担当者はYoshiharu23、本番はアプリ開発部門長（氏名未定）です。[権限管理](docs/access-control.md) と [Projects運用](docs/project-management.md) に従います。
 
 ## 作業の流れ
 
@@ -8,7 +8,7 @@
 2. `main` から `feature/<作業内容>` の形式で作業ブランチを作る。機能追加・修正・文書更新とも、手動作成とCodexによる作成を含めて `feature/` に統一する。例：`feature/b05-common-layout`、`feature/fix-member-access`、`feature/docs-project-plan`。
 3. 一つの目的に絞って変更する。DB、認証、共通画面を変更する場合は関係者に影響を共有する。
 4. 対象機能に応じた検証を行い、PRに目的・変更内容・確認結果・未解決事項を記載する。
-5. 原則として作成者以外の開発者がPRをレビューし、CI成功を確認したうえでYoshiharu23がマージする。緊急対応など相互レビューを省く場合は、理由・検証結果・事後レビュー担当をPRに記録する。本番リリース・ロールバックは引き続きYoshiharu23が担当する。
+5. Yoshiharu23・vetagevleのうち作成者以外の1名が正式にレビュー承認し、2名のどちらかがローカル検証結果を確認してマージする。2名自身のPRはもう一方が承認する。他の開発者は実装・PR作成・コメント・動作確認を行えるが、正式な承認の代替やマージは行わない。自己承認で進めない。本番リリース・ロールバックは引き続きYoshiharu23が担当する。
 
 ## 完了の判断
 
@@ -32,9 +32,9 @@
 
 ## CIとマイルストーン
 
-各Issueを [マイルストーン](docs/milestones.md) に紐付け、PRでは [CI](docs/ci.md) の `CI result` が成功していることを確認する。ブランチ保護による強制は未導入のため、マージ前にレビュー担当とマージ担当が確認する。
+各Issueを[マイルストーン](docs/milestones.md)に紐付ける。2026-10-21から自動CIを一時停止し、[ローカル検証](docs/local-verification.md)の結果をPRへ記録する。マージ担当は最新mainとの統合、対象コミット、テスト結果、指定担当者の承認を確認する。mainが進んだ場合や検証後にコードを修正した場合は再検証する。ブランチ保護による強制は未導入であり、2名以外のマージをGitHub設定で禁止した状態ではない。
 
-package-lock.jsonと `typecheck` / `lint` / `test:ci` / `build` のnpm scriptを維持する。CIは文書・GitHub設定に加え、アプリの型チェック・lint・本番ビルド・ブラウザテストを実行する。
+package-lock.jsonと `typecheck` / `lint` / `test:ci` / `build` のnpm scriptを維持する。手動CIの定義は保持する。自動実行の停止・再開手順は[CIの運用](docs/ci.md)を参照する。
 
 ## 新規参加者の開発開始
 

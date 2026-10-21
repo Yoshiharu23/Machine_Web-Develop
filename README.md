@@ -2,7 +2,9 @@
 
 マシンエコノミクスのサークルWebアプリです。会員向けに資料・活動情報・メンバー情報をまとめ、外部向けにサークルや部門の活動を紹介します。
 
-**更新日：2026-10-15。mainにマージ済みの実装を基準に、Drive連携、会員内プロフィール、Slack問い合わせ、講義ノート生成の説明を更新しました。**
+**更新日：2026-10-21。初心者向けの開発手順・規則を追記しました。**
+
+初めて参加する方は[初回セットアップ](#初回セットアップ)を済ませてから、[IssueからPRまでの開発手順](#issueからprまでの開発手順初心者向け)へ進んでください。
 
 ## 開発体制
 
@@ -295,6 +297,217 @@ npm run dev
 - **HTTPSで開けない**：現在はHTTPで起動します。`https://localhost:3000`ではなく `http://localhost:3000`を使用します。
 - **Dockerへ接続できない**：Colima利用時は `DOCKER_HOST` を設定した同じターミナルで `docker info` を確認します。`/var/run/docker.sock` が見つからない場合は接続先が異なります。
 - **3000番ポートに接続できない**：`npm run dev`の起動ログを確認します。別ポートが表示された場合は3000番を使っているプロセスを調べ、このアプリは認証の戻り先に合わせて3000番で起動します。
+
+## IssueからPRまでの開発手順（初心者向け）
+
+毎回、**Issueで要件を決める → 作業ブランチを作る → 実装・動作確認 → add → commit → push → PR → レビュー・CI → マージ → 反映・完了確認**の順に進めます。Mac・Windowsで作業の流れとGitコマンドは共通です。以下のコマンドは、初回セットアップ済みのリポジトリのルート（`package.json`と`README.md`があるフォルダー）で実行してください。
+
+### 0. 作業する画面とフォルダーを開く（Mac・Windows）
+
+| 作業 | Mac | Windows |
+| --- | --- | --- |
+| Issue・Projects・PRの操作 | ブラウザーでGitHubを開く | Edge・ChromeなどでGitHubを開く |
+| Git・Node.js・npmの実行 | セットアップしたターミナル | **WSLのUbuntuターミナル** |
+| Dockerの起動 | セットアップしたDocker環境を起動 | WindowsのDocker Desktopを起動 |
+| ファイルの編集 | 使用中のエディター | 例：Windows版VS CodeからWSL内のフォルダーを開く |
+
+**Windowsでは、先に[Windowsでのセットアップ](#windowsでのセットアップ)を完了してください。** この手順ではWSL方式に統一します。PowerShell用の[別手順](docs/windows-setup.md)で構築済みの環境とは、リポジトリや`node_modules`を混ぜずに扱ってください。
+
+Windowsで毎回作業を始めるときは、Docker Desktopを起動し、スタートメニューからUbuntuを開きます。PowerShellからUbuntuへ入る場合だけ、次を使います。Ubuntuの名前が異なる場合は`wsl --list --verbose`で確認した名前に置き換えます。
+
+```powershell
+wsl -d Ubuntu-24.04
+```
+
+**ここから先の`bash`と書かれたコマンドは、Ubuntuで1行ずつ実行します。** 入力欄が`PS C:\...>`ならまだPowerShellです。Ubuntuへ切り替わると通常は`ユーザー名@PC名:~$`のようになります。表示されている`$`や`>`自体は入力しません。
+
+```bash
+cd ~/projects/Machine_Web-Develop
+nvm use 24
+pwd
+ls package.json README.md
+git status
+```
+
+上のパスはWindowsセットアップ手順どおりにcloneした場合の例です。別の場所にcloneした方は、自分のフォルダーへ移動してください。`pwd`に`/home/…/projects/Machine_Web-Develop`が表示され、`package.json`と`README.md`が見つかれば準備できています。`~`はUbuntuの自分のホームフォルダーです。Windowsの`C:\Users\…`とは別の場所です。Macの方も、自分がcloneしたフォルダーへ移動してから手順1へ進みます。
+
+WindowsでVS Codeを使う場合は、**Windows側にVS CodeとMicrosoftの「WSL」拡張機能**を入れ、上のUbuntuの作業フォルダーで実行します。
+
+```bash
+code .
+```
+
+最後の`.`は「今いるフォルダー」です。VS Code左下に`WSL: Ubuntu-24.04`などの接続表示があることを確認します。「ターミナル」→「新しいターミナル」で開いたUbuntuのターミナルから、以降のGit・npmコマンドを実行できます。`code`が見つからない場合は、VS Codeの導入・WSL拡張機能を確認してUbuntuを開き直してください。[VS Code公式のWSL手順](https://code.visualstudio.com/docs/remote/wsl)を参照してください。
+
+Windowsのエクスプローラーで場所を見たい場合は、同じUbuntuのフォルダーで`explorer.exe .`を実行します。編集対象はこのWSL内のコピーに揃えます。[Microsoftのファイル配置ガイド](https://learn.microsoft.com/ja-jp/windows/wsl/filesystems)も参照してください。
+
+### 最初に覚える用語と規則
+
+| 用語 | 何をするものか |
+| --- | --- |
+| Issue | 「何に困っているか・何を作るか・何ができれば完了か」を記録する作業票 |
+| Projects | Issueの担当・進捗・優先度・期限を管理する場所 |
+| ブランチ | `main`から分けて、自分の変更を作る作業場所 |
+| `git add` | 次のコミットに含める変更を選ぶ。まだGitHubには送らない |
+| `git commit` | 選んだ変更を、説明付きで自分のPCの履歴に保存する |
+| `git push` | 自分のPCのコミットをGitHub上の作業ブランチへ送る |
+| PR（Pull Request） | 作業ブランチの変更を`main`へ取り込んでもらうためのレビュー依頼 |
+| マージ | レビュー済みのPRの変更を`main`へ取り込むこと |
+
+このプロジェクトでは次の規則を守ります。
+
+- **作業前にIssueを用意する。** 既存のIssueがあればそこへ要件を追記し、同じ作業のIssueを重複作成しません。主担当を1名決めます。
+- **新しい作業ブランチは最新の`main`から作り、名前は`feature/<作業内容>`に統一する。** 機能追加・不具合修正・文書更新すべてが対象です。`main`へ直接コミット・pushしません。
+- **1つのPRは1つの目的に絞る。** 関係ない修正を混ぜず、同じファイルを他の人も変更する場合は先に分担を相談します。
+- **Issue・PRのタイトルと変更内容の説明は日本語で書く。** ブランチ名は短い英小文字・数字・ハイフンで表します。
+- **作成者以外の開発者がレビューし、`CI result`の成功後にYoshiharu23がマージする。** PRを作成しただけでは完了ではありません。レビューを省く例外は[CONTRIBUTING.md](CONTRIBUTING.md)に従って記録します。
+- **秘密値や実在会員の個人情報をGitへ入れない。** `.env.local`・パスワード・APIキー・実データは、IssueやPRにも貼りません。
+
+### 1. Issueに要件を書く
+
+[Issues](https://github.com/Yoshiharu23/Machine_Web-Develop/issues)で同じ内容がないか検索します。新規なら「New issue」から「開発・運用タスク」を選び、次を記入してください。
+
+| 書く内容 | 例：表示名を編集する機能の場合 |
+| --- | --- |
+| 目的・利用者 | 会員が自分の表示名を変更できるようにする |
+| 対象範囲 | マイページの入力欄・保存処理・ヘッダーの表示 |
+| 対象外 | ログイン用メールアドレスの変更 |
+| 完了条件 | 保存後に表示名が変わる／再ログインしても保持される／他人の名前は変更できない／PC・スマホで操作できる |
+| 依存・確認事項 | 認証機能が必要。文字数や未入力時の扱いを決める |
+
+上記は書き方の例です。表示名の機能は既に実装済みなので、例のIssueをそのまま新規登録する必要はありません。
+
+子課題のタイトルは`[親ID-連番] 作業対象と完了内容`です。既存の子課題をClosedも含めて確認して次の番号を選び、GitHubのSub-issuesでも親へ紐付けます。**`B14-04`のような課題IDと、GitHubが自動発行する`#95`のようなIssue番号は別物です。** 詳しくは[子課題の命名規則](docs/project-management.md#子課題の命名規則)を参照してください。
+
+IssueにAssignee（主担当）・Milestoneを設定し、[Projects](https://github.com/users/Yoshiharu23/projects/2)へ追加します。Status・Priority・Area・開始日・期限も確認します。期限が未合意ならDue dateを空欄、Deadline statusを`Unset`にし、推測で日付を入れません。作業範囲・完了条件・依存関係・担当・期限の扱いを確認して`Ready`、着手するときに`In progress`へ移します。要件を途中で変更した場合もIssueへ記録します。
+
+### 2. 最新のmainから作業ブランチを作る
+
+エディターでファイルを保存してから、自分のPCに未コミットの変更が残っていないか確認します。Windowsでは手順0で開いたUbuntuのターミナルを使います。
+
+```bash
+git status
+```
+
+`nothing to commit, working tree clean`なら次へ進みます。変更中のファイルが表示されたら、前の作業のブランチで内容を確認してコミットするなど、先に整理してください。内容が分からないまま変更を削除したり、別の作業と混ぜたりしません。
+
+以下では架空のIssue番号`123`、ブランチ名`feature/123-edit-display-name`を例にしています。**自分のIssue番号・作業内容に置き換え、以降のpush・PRでも同じブランチ名を使ってください。**
+
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c feature/123-edit-display-name
+git branch --show-current
+```
+
+最後に自分の`feature/…`が表示されれば、そのブランチで作業できます。`git pull`が失敗した場合は、解決してからブランチを作ります。
+
+### 3. 実装し、Issueの完了条件を確認する
+
+エディターで必要なファイルを編集して保存します（Windows版VS Codeでは`Ctrl+S`）。アプリを確認するときは、Dockerを起動し、Macは[2回目以降の起動](#2回目以降の起動)、Windowsは[Ubuntuでの起動手順](#6-2回目以降の起動終了テストubuntu)に従ってローカルDBとアプリを起動してください。WindowsでもブラウザーはEdge・Chromeなどを使い、`http://localhost:3000`を開きます。
+
+確認コマンドを実行するときは開発サーバーを`Ctrl+C`で終了します。別のターミナルを使う場合も、WindowsではUbuntuを開き、作業フォルダーへの`cd`と`nvm use 24`を実行してください。
+
+- 画面変更：PC・スマートフォンの表示と操作を確認する。
+- 認証・権限の変更：本人・他会員・未ログインで、許可／拒否が期待どおりか確認する。
+- DB変更：新しいマイグレーションを追加し、既存データへの影響と戻し方を記録する。[複数人でのDB開発](#複数人でのdb開発)に従う。
+- 操作方法や設定の変更：READMEまたは関連する運用資料も更新する。
+
+アプリを変更した場合は、下の[検証](#検証)にあるコマンドを順番に実行します。`npm test`だけで型チェック・lint・ビルド・DB検証のすべてが済むわけではありません。文書だけを変更した場合は、記載内容・リンクの確認と`npm run check:docs`を実施してください。確認した内容と結果はPRへ記載します。
+
+### 4. addで変更を選び、commitで履歴に保存する
+
+変更ファイルと差分を確認します。差分の表示を閉じるときは`q`を押します。
+
+```bash
+git status
+git diff
+```
+
+次に、今回の作業に含めるファイルだけを`add`します。以下はREADMEだけを変更した場合の例です。実装した場合は、その作業で変更・追加したファイルのパスを指定し、複数ある場合はファイルごとに実行できます。
+
+```bash
+git add README.md
+git diff --cached
+git status
+```
+
+`git diff --cached`は、次のコミットに入る差分の確認です。新規ファイルもここで中身を確認します。間違えたファイルを選んだ場合は`git restore --staged ファイルのパス`で選択を外せます。この操作では作業中のファイル内容は消えません。
+
+Windowsでも、Ubuntu内のパスは`src/app/page.tsx`のように`/`で区切ります。空白・括弧があるパスは`git add "src/app/(member)/app/me/page.tsx"`のように引用符で囲みます。`git add`・`commit`・`push`に`sudo`や管理者としての起動は不要です。
+
+差分が正しければ、日本語の説明を付けてコミットします。メッセージとIssue番号は自分の作業に置き換えてください。
+
+```bash
+git commit -m "docs: 開発手順をREADMEに追記 (#123)"
+git status
+```
+
+**ファイルを編集した後にもう一度変更を加えた場合は、改めて`git add`が必要です。** コミット後も変更が表示されるときは、追加し忘れか、今回の対象外の変更かを確認します。
+
+### 5. pushでGitHubへ送る
+
+現在のブランチ名を確認し、最初のpushでは`-u`を付けます。
+
+```bash
+git branch --show-current
+git push -u origin feature/123-edit-display-name
+```
+
+`origin`はclone元のGitHubリポジトリ、`-u`は次回以降の送信先を記憶する指定です。同じブランチの2回目以降は`git push`で送れます。pushしても`main`への反映やアプリの再配置は行われません。
+
+### 6. PRを作成する
+
+1. [リポジトリ](https://github.com/Yoshiharu23/Machine_Web-Develop)を開き、「Compare & pull request」を選びます。表示されなければ「Pull requests」→「New pull request」へ進みます。
+2. **baseを`main`、compareを自分の`feature/…`ブランチ**にします。「Files changed」で、今回の変更だけになっているか確認します。
+3. 日本語のタイトルと、表示されたPRテンプレートを記入します。目的・変更内容・確認コマンドと結果・権限への影響・DBや設定の反映手順・未確認事項を書きます。
+4. 本文に関連Issue番号を書きます。PRのマージだけでそのIssueの全条件を満たす場合は`Closes #123`、マージ後のDB適用や操作確認が残る場合は`関連Issue：#123`とし、早く閉じないようにします。
+5. 作成者以外の開発者をReviewersへ指定してPRを作成し、対象IssueのProjectsを`Review`へ移します。実装途中ならDraft PRにして、IssueのStatusは`In progress`のままにします。
+
+PRは変更のレビュー依頼なので、まだ終わっていない項目を「確認済み」にしません。画面の画像を添える場合も、架空データを使い、個人情報や秘密値を含めないでください。
+
+### 7. レビュー指摘とCIの失敗を直す
+
+PRのChecksで`CI result`が成功しているか確認します。CIが失敗したら、失敗したジョブのログを開き、該当する確認コマンドをローカルで実行して原因を直します。検証項目は[CIの詳細](docs/ci.md)を参照してください。
+
+レビュー対応も、**同じ作業ブランチ**で修正・検証・`add`・`commit`・`push`します。同じPRへ自動で追加されるため、修正のたびにPRを新しく作る必要はありません。
+
+```bash
+git add README.md
+git commit -m "docs: レビュー指摘に沿って説明を補足 (#123)"
+git push
+```
+
+これは文書修正の例です。ファイルと説明は実際の修正内容に置き換えます。追加push後もCIの結果を確認し、指摘への対応内容をPRに記録してください。
+
+### 8. マージ後にmainを更新し、完了を確認する
+
+レビューとCIを確認したYoshiharu23がマージします。マージ後、自分の作業フォルダーに未コミットの変更がないことを確認して、ローカルの`main`も更新します。
+
+```bash
+git status
+git switch main
+git pull --ff-only origin main
+```
+
+次の作業では、更新した`main`から新しい`feature/…`ブランチを作ります。マージ済みブランチを別の作業へ使い回しません。
+
+DB更新・環境変数・アプリ再配置が必要なら、PRに記載した手順をYoshiharu23へ引き継ぎ、反映後の操作確認を行います。**CI成功・PRマージと、共有検証アプリへの反映は別の工程です。** Issueの完了条件がすべて満たされたことを記録してIssueを閉じ、Projectsを`Done`へ変更します。IssueとProjectsの自動同期は未設定のため、両方を確認してください。子課題が完了しても、親Issueの残りの条件を確認するまでは親を閉じません。
+
+### 途中で困ったとき
+
+| 状況 | 次にすること |
+| --- | --- |
+| Windowsで`npm.ps1`や実行ポリシーのエラーになる | この手順の実行先はUbuntu。PowerShellで実行していないか確認し、手順0からUbuntuへ入り直す |
+| `not a git repository`や`package.json`が見つからない | Ubuntuで`cd ~/projects/Machine_Web-Develop`を実行し、`pwd`と`ls package.json README.md`で場所を確認する。別の場所へcloneした場合はそのパスを使う |
+| Windowsで`node -p "process.platform"`が`win32`になる | Windows版Node.jsを使っている。Ubuntuで`nvm use 24`を実行し、結果が`linux`になることを確認する |
+| WindowsでDockerへ接続できない | Docker Desktopの起動と対象UbuntuのWSL Integrationを確認する。Mac用の`colima`や`DOCKER_HOST`設定は使わない |
+| `git commit`で名前・メールの設定を求められた | GitHubで使う表示名・メール（必要ならGitHubの非公開用noreplyアドレス）を、そのリポジトリの`git config user.name`・`git config user.email`へ設定して再実行する |
+| `git push`で権限エラーになる | ログイン中のGitHubアカウントとリポジトリのWrite権限を確認する。Windowsの認証手順は[初回セットアップ](#windowsでのセットアップ)を参照する |
+| pushが拒否される／競合（conflict）と表示される | エラー文・作業ブランチ・変更対象を整理してレビュー担当へ相談する。`--force`で上書きしたり、意味を確認せず変更を削除したりしない |
+| 他の作業待ちで進められない | Issueへ理由・必要な回答・再開条件を書き、Projectsを`Blocked`にする |
+
+開発規則の詳細は[CONTRIBUTING.md](CONTRIBUTING.md)、進捗・期限の扱いは[Issue・Projects管理](docs/project-management.md)を参照してください。
 
 ## 複数人でのDB開発
 

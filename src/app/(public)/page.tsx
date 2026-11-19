@@ -18,7 +18,7 @@ export default function HomePage() {
       <div>
         <p className={styles.eyebrow}>創設{circleFacts.year}年目の学術サークル</p>
         <h1 id="hero-title">経済を読む。<br />データで試す。<br /><span className={styles.underlined}>自分でつくる。</span></h1>
-        <p className={styles.lead}>マシンエコノミクスは、経済学・AI・プログラミングを学ぶ45人が集まる、若く勢いのあるサークルです。研究も制作も地域との活動も、自分たちで広げています。</p>
+        <p className={styles.lead}>マシンエコノミクスは、経済学・AI・プログラミングを学ぶ45人が集まる、若く勢いのあるサークルでth。研究も制作も地域との活動も、自分たちで広げています。</p>
         <Link href="/circle" className={styles.primaryLink}>私たちについて <span aria-hidden="true">→</span></Link>
       </div>
       <ResearchDesk />

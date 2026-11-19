@@ -215,8 +215,17 @@ npm run db:start
 npm run db:reset
 ```
 
-`db:start`が成功しても`db:reset`だけ失敗する場合は、Supabase CLIの状態を直接確認します。
+`Supabaseの公開設定を取得できません`と表示される場合も、`.env.local`やクラウドのキーを設定する必要はありません。`db:reset`は起動中のローカルSupabase CLIからAPI URLと公開キーを読み取るため、まず`db:start`を実行してください。
+
+`db:start`が成功しても同じエラーになる場合は、公開キーの値を表示せずに状態を確認します。
 
 ```powershell
-npx --no-install supabase status --output json
+$status = npx --no-install supabase status --output json | ConvertFrom-Json
+[pscustomobject]@{
+  API_URL = [bool]$status.API_URL
+  PUBLISHABLE_KEY = [bool]$status.PUBLISHABLE_KEY
+  ANON_KEY = [bool]$status.ANON_KEY
+}
 ```
+
+`API_URL`と`PUBLISHABLE_KEY`または`ANON_KEY`が`True`であることを確認します。CLIの生のJSON出力には管理用キーが含まれるため、共有しないでください。

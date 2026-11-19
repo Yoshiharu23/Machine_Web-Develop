@@ -14,7 +14,11 @@ export function readLocalStatus() {
   } catch {
     throw new Error("ローカルSupabaseの状態を取得できません。Dockerを起動しnpm run db:startを実行してください。");
   }
-  const config = readSupabasePublicConfig({ url: status.API_URL, publishableKey: status.PUBLISHABLE_KEY || status.ANON_KEY });
+  const publishableKey = status.PUBLISHABLE_KEY || status.ANON_KEY;
+  if (typeof status.API_URL !== "string" || typeof publishableKey !== "string") {
+    throw new Error("ローカルSupabaseの公開設定を取得できません。npm run db:startを実行してからnpm run db:resetを再実行してください。");
+  }
+  const config = readSupabasePublicConfig({ url: status.API_URL, publishableKey });
   if (typeof status.SERVICE_ROLE_KEY !== "string" || !status.SERVICE_ROLE_KEY) {
     throw new Error("ローカル管理用キーを取得できません。CLIのバージョンと状態を確認してください。");
   }

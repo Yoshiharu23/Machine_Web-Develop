@@ -10,7 +10,7 @@ import styles from "@/components/public/site.module.css";
 
 export const metadata: Metadata = {
   title: { absolute: "マシンエコノミクス | 立命館大学 経済学AI研究会 · Machine Economics" },
-  description: "経済学、AI・データ、実用的なプログラミング。45人の仲間と学び、大学・地域とつながる立命館大学の学術サークル、マシンエコノミクス。理念・3部門・活動を紹介します。",
+  description: "経済学、AI・データ、実用的なプログラミング。45人の仲間と学び、立命館大学の学術サークル、マシンエコノミクス。理念・3部門・活動を紹介します。",
 };
 export default function HomePage() {
   return <main id="main-content" tabIndex={-1}>

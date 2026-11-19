@@ -26,7 +26,7 @@ export default function HomePage() {
     <section className={styles.facts} aria-label="サークルの現在"><div><span className={styles.factLabel}>サークルの仲間</span><strong>{circleFacts.members}<small>人</small></strong><span className={styles.factDate}>{circleFacts.confirmedAt}</span></div><div><span className={styles.factLabel}>興味を深める</span><strong>3<small>部門</small></strong><span className={styles.factDate}>ファイナンス / AI・データ / アプリ開発</span></div><div className={styles.factCommunity}><span className={styles.factLabel}>学びのフィールド</span><strong>大学から、地域へ。</strong><span className={styles.factDate}>立命の家・草津市キャンパスツアーなどに参加</span></div></section>
     <CurrentActivities />
     <section className={styles.section} aria-labelledby="about-title">
-      <div className={styles.sectionHeading}><p className={styles.eyebrow}>私たちの学び方</p><div><h2 id="about-title">ひとりで調べる。<br />集まって、話してみる。</h2><p>自分の「知りたい」を持ち寄る、開かれた学びのコミュニティ。<br />主体性と知的好奇心を大切に、学問と実践をつなぎます。</p></div></div>
+      <div className={styles.sectionHeading}><p className={styles.eyebrow}>私たちの学び方</p><div><h2 id="about-title">みんなで学ぶ。<br />話してみる。</h2><p>自分の「知りたい」「やりたい」を持ち寄る、開かれた学びのコミュニティ。<br />主体性と知的好奇心を大切に、学問と実践をつなぎます。</p></div></div>
       <div className={styles.values}>{values.map((value) => <article key={value.number}><span className={styles.number}>{value.number}</span><h3>{value.title}</h3><p>{value.text}</p></article>)}</div>
     </section>
     <section id="departments" className={`${styles.section} ${styles.departmentsSection}`} aria-labelledby="departments-title">

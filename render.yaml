@@ -6,7 +6,8 @@ services:
     plan: free
     region: singapore
     branch: main
-    autoDeployTrigger: "off"
+    # PRでは配置せず、mainのCI成功後にだけ共有検証へ自動配置する。
+    autoDeployTrigger: checksPass
     buildCommand: npm ci --include=dev && npm run check:staging && npm run build
     startCommand: npm run check:staging && npm run start -- --hostname 0.0.0.0 --port $PORT
     healthCheckPath: /login

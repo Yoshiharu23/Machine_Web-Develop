@@ -16,7 +16,7 @@
 | データ | 架空資料と本人別・役割別の検証アカウント。本番データをコピーしない |
 | 進捗 | DBへの6件のSQL適用済み（出席用2テーブルを含む）。所有者本人のログインとBrevo経由の試験メール配達を確認済み。他開発者の会員設定は完了し、本人による受け入れは継続中。Yoshiharu23の運用Writeと検証用活動7件を設定済み |
 
-Next.jsのNode.jsサーバー機能を利用する。[render.yaml](../render.yaml)はFreeを明示し、自動デプロイを無効にする。Yoshiharu23が対象コミットのCI成功とDB適用結果を確認して手動配備する。2026-10-01にCI成功済みのmain `d46d2e2` を初回配置した。PRごとのプレビューから同じ共有DBへ自動接続しない。
+Next.jsのNode.jsサーバー機能を利用する。[render.yaml](../render.yaml)はFreeを明示し、`autoDeployTrigger: checksPass` によりmainのCI成功後に自動配置する（2026-11-20の方針変更、[#104](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/104)）。DB適用は手動で、変更がある場合は[CD手順](continuous-delivery.md)に従いマージ前に適用または配置停止を判断する。2026-10-01にCI成功済みのmain `d46d2e2` を初回配置した。PRごとのプレビューから同じ共有DBへ自動接続しない。
 
 Render Freeは15分アクセスがないと休止し、次回アクセス時の起動に時間がかかる。無料時間・転送・ビルド枠を使い切った場合の停止を許容し、常時稼働させるための定期アクセスは作らない。DBはSupabaseへ置き、アプリの一時ディスクには永続データを保存しない。[Render無料枠](https://render.com/docs/free)、[Next.js配置](https://render.com/docs/deploy-nextjs-app)。Vercel Hobbyは非公開リポジトリのコミット作者とアカウント所有者に制約があるため、今回の複数人開発では第一候補から変更した。[Vercelの共同開発制約](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)。
 

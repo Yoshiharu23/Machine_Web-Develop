@@ -6,10 +6,10 @@
 
 - 本番ドメインは `https://ritsmceconomics.com`。さくらで取得済み（ユーザー申告）。
 - `NEXT_PUBLIC_APP_ENV=production` の接続・認証と `npm run check:production` を追加した。
-- [render.production.yaml](../render.production.yaml) はRender Hobby（管理操作1名）で有料compute `0.5c-512mb` 1台、自動配置OFF。検証用 [render.yaml](../render.yaml) は変更しない。
+- [render.production.yaml](../render.production.yaml) はRender Hobby（管理操作1名）で有料compute `0.5c-512mb` 1台、自動配置OFF。検証用 [render.yaml](../render.yaml) は別管理し、mainのCI成功後に自動配置する（[CD手順](continuous-delivery.md)）。
 - 本番専用Supabase Pro / Micro 1プロジェクトに、承認済みのDB構造と部門マスターだけを適用する。会員・活動は新規登録し、検証データは移行しない。
 - 本番プロジェクトIDはユーザー指定に基づく。接続中のSupabaseプラグインには対象の読み取り権限がなく、DB状態や契約状況は未確認。
-- このコード変更では有料契約・クラウド作成・DB適用・DNS変更・実メール送信・本番配置は行っていない。公開受け入れは #29 / #11 に残る。
+- この変更では本番の有料契約・サービス作成・DB適用・DNS変更・実メール送信・配置は行っていない。公開受け入れは #29 / #11 に残る。
 - Renderの管理者を2名に増やす場合のWorkspace Pro契約は別判断。アプリの会員数とは無関係。
 
 ## 1. リリースするコードを確定する

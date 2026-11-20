@@ -1,8 +1,11 @@
 name: CI
 
-# 自動CIは一時停止。再有効化後も明示的な手動実行だけを許可する。
-# 再開手順・ローカル検証は docs/ci.md を参照。
+# PRの統合結果とmainを検証する。検証CDはRender側でCI成功後に起動する。
 on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

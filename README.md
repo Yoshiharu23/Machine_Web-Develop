@@ -15,7 +15,7 @@
 | GOAT-masa | 開発者。担当Issueの実装、検証、PR作成、レビュー |
 | 運用担当者 | 検証環境：Yoshiharu23（3部門のアプリ内Writeを設定済み）。本番：アプリ開発部門長（氏名未定）。本番の本人・範囲と運用責任者は[G01 / #21](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/21)で確定 |
 
-各開発者は`main`から`feature/<作業内容>`を作り、Issueごとに主担当を決めます。正式なレビュー承認・マージはYoshiharu23・vetagevleの2名が担当し、作成者本人は承認しません。自動CIは一時停止し、[ローカル検証の結果](docs/local-verification.md)を確認してからマージします。他の開発者のWrite権限は維持します。開発権限とアプリの運用権限は別です。[権限方針](docs/access-control.md)・[開発手順](CONTRIBUTING.md)を参照してください。
+各開発者は`main`から`feature/<作業内容>`を作り、Issueごとに主担当を決めます。正式なレビュー承認・マージはYoshiharu23・vetagevleの2名が担当し、作成者本人は承認しません。[ローカル検証](docs/local-verification.md)と最新コミットの `CI result` 成功を確認してからマージします。検証環境はmainのCI成功後に自動配置し、本番は手動配置します。他の開発者のWrite権限は維持します。開発権限とアプリの運用権限は別です。[権限方針](docs/access-control.md)・[開発手順](CONTRIBUTING.md)を参照してください。
 
 vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projects権限・初回セットアップ・最初の担当Issueの確認は[#40](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/40)で追跡します。
 
@@ -25,7 +25,7 @@ vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projec
 
 | 領域 | 現在の状態 |
 | --- | --- |
-| B01・B03・B21：開発基盤 | Next.js、各自のローカルSupabase、架空データ、GitHub Actions CIを導入済み。自動実行は一時停止し、ローカル検証で運用 |
+| B01・B03・B21：開発基盤 | Next.js、各自のローカルSupabase、架空データ、GitHub Actions CIを導入済み。PR・main更新時に自動実行。検証CDはCI成功後、本番は手動配置 |
 | B04：認証・認可 | 招待制ログイン、再設定、ログアウト、会員資格・所属・運用役割に基づく認可とRLSを実装済み |
 | B05：共通画面 | 公開入口、会員ホーム、3部門、権限に応じた運用管理の導線を実装済み |
 | B06：資料データ | メタデータ・分類・閲覧ACL・入力制約・論理削除と切り戻し検証を実装済み |
@@ -49,6 +49,10 @@ DriveはサークルのGoogle Workspace共有ドライブを対象とします�
 本番ドメインは `ritsmceconomics.com`。本番専用Supabase ProとRenderの月額7ドル・1台構成を使用します。コードと設定例を [B24-02 / #102](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/102) で準備し、契約・DB適用・DNS接続・実配置・公開受け入れは別工程です。本番の会員・活動データは新規登録します。
 
 手順は [本番環境の設定と配置](docs/production-environment.md)、設定値の例は [.env.production.example](.env.production.example)、独立したBlueprintは [render.production.yaml](render.production.yaml) を参照してください。ビルド前と起動前に `npm run check:production` を実行します。実キーを設定例へ書き込まないでください。
+
+## CIとCD
+
+PR作成・更新とmainへのpushでCIを実行します。レビュー承認と `CI result` 成功を確認してマージすると、mainのCI成功後にRenderが共有検証へ自動配置します。本番はCI成功済みmainのコミットを運用担当者が手動で選択します。DB変更は自動適用しないため、DB変更を含むPRはマージ前に [CD手順](docs/continuous-delivery.md) を確認してください。
 
 ## 共有検証アプリの操作
 
@@ -366,7 +370,7 @@ Windowsのエクスプローラーで場所を見たい場合は、同じUbuntu�
 - **新しい作業ブランチは最新の`main`から作り、名前は`feature/<作業内容>`に統一する。** 機能追加・不具合修正・文書更新すべてが対象です。`main`へ直接コミット・pushしません。
 - **1つのPRは1つの目的に絞る。** 関係ない修正を混ぜず、同じファイルを他の人も変更する場合は先に分担を相談します。
 - **Issue・PRのタイトルと変更内容の説明は日本語で書く。** ブランチ名は短い英小文字・数字・ハイフンで表します。
-- **正式なレビュー承認・マージはYoshiharu23・vetagevleの2名が担当する。** 作成者以外の1名が承認し、2名自身のPRはもう一方が承認します。他の開発者のWrite権限は維持します。自動CI停止中は[ローカル検証の運用](docs/ci.md)に従い、対象コミットと結果をPRへ記録します。
+- **正式なレビュー承認・マージはYoshiharu23・vetagevleの2名が担当する。** 作成者以外の1名が承認し、2名自身のPRはもう一方が承認します。他の開発者のWrite権限は維持します。[CIの運用](docs/ci.md)に従い、ローカル検証結果と最新コミットのCI成功URLをPRへ記録します。
 - **秘密値や実在会員の個人情報をGitへ入れない。** `.env.local`・パスワード・APIキー・実データは、IssueやPRにも貼りません。
 
 ### 1. Issueに要件を書く
@@ -474,7 +478,7 @@ PRは変更のレビュー依頼なので、まだ終わっていない項目を
 
 ### 7. レビュー指摘と検証の失敗を直す
 
-自動CI停止中は、ローカル検証のコマンド・結果・OS・Node.js・npmと、`git rev-parse HEAD`および`git rev-parse origin/main`の結果をPRへ記載します。最新mainを作業ブランチへ取り込んでから検証し、mainが進んだ場合は取り込み・再検証します。失敗時は原因を修正して再実行します。全検証項目は[CIの運用](docs/ci.md)を参照してください。
+PRには最新コミットのCI成功URL、ローカル検証のコマンド・結果・OS・Node.js・npmと、`git rev-parse HEAD`および`git rev-parse origin/main`の結果をPRへ記載します。最新mainを作業ブランチへ取り込んでから検証し、mainが進んだ場合は取り込み・再検証します。失敗時は原因を修正して再実行します。全検証項目は[CIの運用](docs/ci.md)を参照してください。
 
 レビュー対応も、**同じ作業ブランチ**で修正・検証・`add`・`commit`・`push`します。同じPRへ自動で追加されるため、修正のたびにPRを新しく作る必要はありません。
 
@@ -537,7 +541,7 @@ npm run db:test:rollback
 npm run test:auth
 ```
 
-`test:auth`は架空アカウントの権限変更やコンテナの停止を伴うため、自分のローカル環境またはCI用の使い捨て環境で実行します。テスト間の競合を避け、順番に実行してください。現在は自動CIを一時停止しています。この一覧に加え、YAML構文・問い合わせ専用テスト・DB再構築などを含む[ローカル検証の全手順](docs/local-verification.md)を確認してください。[CIの停止・再開方法](docs/ci.md)も参照してください。
+`test:auth`は架空アカウントの権限変更やコンテナの停止を伴うため、自分のローカル環境またはCI用の使い捨て環境で実行します。テスト間の競合を避け、順番に実行してください。PR・main更新時には同じ検証をGitHub Actionsでも実行します。この一覧に加え、YAML構文・問い合わせ専用テスト・DB再構築などを含む[ローカル検証の全手順](docs/local-verification.md)を確認してください。[CIの運用](docs/ci.md)・[検証自動配置と本番手動配置](docs/continuous-delivery.md)も参照してください。
 
 ## 資料案内
 
@@ -556,6 +560,7 @@ npm run test:auth
 | [活動予定](docs/activity-scheduling.md) | 公開範囲、公開予定一覧、変更理由、同時編集への対応 |
 | [出席訂正](docs/attendance-corrections.md) | 本人取消、運用者による理由付き訂正、履歴、DB適用 |
 | [Slack問い合わせ](docs/contact-slack-dm.md) | 参加・DMへの案内、担当者名の非掲載、受付設定と確認 |
+| [CIとCDの配置手順](docs/continuous-delivery.md) | 検証のCI連動配置、本番の手動配置、DB変更時の停止と再開 |
 | [本番環境の設定と配置](docs/production-environment.md) | 本番接続・認証・Render・DNS・初回確認の手順 |
 | [共有検証環境](docs/staging-environment.md) | Render・Supabase・認証メールの設定、DB更新とアプリ配置 |
 | [資料メタデータ・分類](docs/material-metadata.md) | DB定義、分類と権限の分離、入力制約、論理削除、切り戻し検証 |

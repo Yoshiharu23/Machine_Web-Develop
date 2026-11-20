@@ -17,7 +17,7 @@ Macのターミナル、WindowsはWSLのUbuntuで、リポジトリのルート�
 
 ```bash
 npm run check:docs
-ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + ["render.yaml"]).each { |path| YAML.parse_file(path) }'
+ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + Dir.glob("render*.yaml")).each { |path| YAML.parse_file(path) }'
 git diff --check origin/main...HEAD
 ```
 
@@ -44,7 +44,7 @@ export CI=true
 export NEXT_TELEMETRY_DISABLED=1
 npm ci
 npm run check:docs
-ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + ["render.yaml"]).each { |path| YAML.parse_file(path) }'
+ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + Dir.glob("render*.yaml")).each { |path| YAML.parse_file(path) }'
 node scripts/check-app-scripts.mjs
 npm run typecheck
 npm run lint
@@ -52,9 +52,12 @@ npm run build
 npm run test:install
 npm run test:ci
 npx --no-install playwright test --config playwright.contact-dm.config.ts
+npm run test:production
 ```
 
 Ubuntuで初めて実行する場合は`npm run test:install`に代えて`npx --no-install playwright install --with-deps chromium`を使う。`CI=true`により通常の画面テストで一部テストだけの実行指定を拒否し、並列数をCIに合わせる。
+
+`test:production`は公開refと架空キーで本番ビルドと公開・認証入口の画面検証を行います。実DBログインや外部配送の受け入れとは別です。次のDB段階ではローカル設定で再ビルドします。
 
 ### 2. DBの再構築・権限・認証・問い合わせ
 

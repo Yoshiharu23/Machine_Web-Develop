@@ -1,3 +1,5 @@
+import { productionProjectRef } from "../deployment/production.ts";
+
 export type SupabasePublicConfig = { url: string; publishableKey: string };
 
 export function readSupabasePublicConfig(input: {
@@ -17,8 +19,9 @@ export function readSupabasePublicConfig(input: {
     && url.origin === `https://${input.projectRef}.supabase.co`;
   const staging = environment === "staging" && cloud;
   const localCloud = environment === "local" && cloud;
-  if ((!local && !staging && !localCloud) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
-    throw new Error("Supabase接続先が環境設定と一致しません。共有検証では専用project refとHTTPS URLを指定してください。");
+  const production = environment === "production" && cloud && input.projectRef === productionProjectRef;
+  if ((!local && !staging && !localCloud && !production) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("Supabase接続先が環境設定と一致しません。クラウド環境では専用project refとHTTPS URLを指定し、本番に検証DBを使用しないでください。");
   }
   const key = input.publishableKey;
   if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {

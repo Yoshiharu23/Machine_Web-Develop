@@ -1,3 +1,5 @@
+import { productionOrigin } from "../deployment/production.ts";
+
 export function validEmail(value: string) {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
@@ -16,7 +18,8 @@ export function callbackOrigin(origin: string | null, config = {
 }) {
   // 任意のHost・Preview URL・ワイルドカードを認証の戻り先に使わない。
   const allowed = config.environment === "local" ? ["http://localhost:3000", "http://127.0.0.1:3000", "http://127.0.0.1:3100"]
-    : config.environment === "staging" ? [stagingOrigin(config.appOrigin)] : [];
+    : config.environment === "staging" ? [stagingOrigin(config.appOrigin)]
+    : config.environment === "production" && config.appOrigin === productionOrigin ? [productionOrigin] : [];
   if (!origin || !allowed.includes(origin)) throw new Error("Invalid origin");
   return origin;
 }

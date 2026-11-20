@@ -33,7 +33,7 @@ jobs:
         run: node scripts/check-project.mjs
       - name: Validate GitHub YAML files
         run: |
-          ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + ["render.yaml"]).each { |path| YAML.parse_file(path); puts "Valid YAML - #{path}" }'
+          ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + Dir.glob("render*.yaml")).each { |path| YAML.parse_file(path); puts "Valid YAML - #{path}" }'
       - name: Detect application
         id: application
         shell: bash
@@ -80,6 +80,8 @@ jobs:
         run: npm run test:ci
       - name: Verify Slack DM guidance without external access
         run: npx --no-install playwright test --config playwright.contact-dm.config.ts
+      - name: Verify production configuration and browser guards with dummy credentials
+        run: npm run test:production
 
   supabase-checks:
     name: Supabase checks

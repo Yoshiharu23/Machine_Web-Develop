@@ -44,6 +44,12 @@ vetagevle・GOAT-masaのリポジトリWrite権限は確認済みです。Projec
 
 DriveはサークルのGoogle Workspace共有ドライブを対象とします。通常の検索では同期済みメタデータを使い、更新時に再同期します。OAuthの長期運用、実資料での受け入れ、Drive側の閲覧権限とサイトの権限の照合は[Drive連携の残課題](docs/b07-drive-search-plan.md)を確認してください。
 
+## 本番用設定
+
+本番ドメインは `ritsmceconomics.com`。本番専用Supabase ProとRenderの月額7ドル・1台構成を使用します。コードと設定例を [B24-02 / #102](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/102) で準備し、契約・DB適用・DNS接続・実配置・公開受け入れは別工程です。本番の会員・活動データは新規登録します。
+
+手順は [本番環境の設定と配置](docs/production-environment.md)、設定値の例は [.env.production.example](.env.production.example)、独立したBlueprintは [render.production.yaml](render.production.yaml) を参照してください。ビルド前と起動前に `npm run check:production` を実行します。実キーを設定例へ書き込まないでください。
+
 ## 共有検証アプリの操作
 
 活動の検証は[活動・出席](https://machine-web-staging.onrender.com/app/events)から行います。Yoshiharu23は「運用管理」→「活動管理」で3部門の活動を更新できます。検証用の未来3件・過去3件と、登録時に6時間の受付時間を設けた出席確認用1件を用意しました。時間の経過で受付中の活動も過去へ移るため、再検証時は日時を編集するか新しい活動を作ってください。詳細は[検証用活動](docs/attendance.md#共有検証環境で試す)を参照してください。
@@ -550,6 +556,7 @@ npm run test:auth
 | [活動予定](docs/activity-scheduling.md) | 公開範囲、公開予定一覧、変更理由、同時編集への対応 |
 | [出席訂正](docs/attendance-corrections.md) | 本人取消、運用者による理由付き訂正、履歴、DB適用 |
 | [Slack問い合わせ](docs/contact-slack-dm.md) | 参加・DMへの案内、担当者名の非掲載、受付設定と確認 |
+| [本番環境の設定と配置](docs/production-environment.md) | 本番接続・認証・Render・DNS・初回確認の手順 |
 | [共有検証環境](docs/staging-environment.md) | Render・Supabase・認証メールの設定、DB更新とアプリ配置 |
 | [資料メタデータ・分類](docs/material-metadata.md) | DB定義、分類と権限の分離、入力制約、論理削除、切り戻し検証 |
 | [認証・認可の実装と検証](docs/authentication.md) | 招待・再設定、RLS、開発者専用の権限付与・回収、テスト |

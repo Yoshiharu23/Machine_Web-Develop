@@ -20,7 +20,12 @@ test("基本情報を保存・再ログイン・消去し、所属部門は複�
     await form.getByRole("textbox", { name: "学部・研究科", exact: true }).fill("経済学部");
     await form.getByRole("textbox", { name: "学科・専攻", exact: true }).fill("経済学科");
     await form.getByRole("combobox", { name: "学年", exact: true }).selectOption("b2");
-    await form.getByRole("button", { name: "基本情報を保存" }).click();
+    // 保存後のRSC再取得を待ち、フォームの作り直しで成功表示が消えないことも確認する。
+    {
+      const refreshed = page.waitForResponse(response => new URL(response.url()).pathname === "/app/me" && response.request().headers()["rsc"] === "1");
+      await form.getByRole("button", { name: "基本情報を保存" }).click();
+      await (await refreshed).finished();
+    }
     await expect(form.getByRole("status")).toHaveText("基本情報を保存しました。");
     await expect(form.getByRole("textbox", { name: "所属大学", exact: true })).toHaveValue("検証大学");
     const departments = page.getByRole("region", { name: "所属部門", exact: true });
@@ -33,7 +38,12 @@ test("基本情報を保存・再ログイン・消去し、所属部門は複�
     await page.goto("/app/me"); await expect(form.getByRole("textbox", { name: "学科・専攻", exact: true })).toHaveValue("経済学科");
     for (const label of ["所属大学", "学部・研究科", "学科・専攻"]) await form.getByRole("textbox", { name: label, exact: true }).fill("");
     await form.getByRole("combobox", { name: "学年", exact: true }).selectOption("");
-    await form.getByRole("button", { name: "基本情報を保存" }).click();
+    // 保存後のRSC再取得を待ち、フォームの作り直しで成功表示が消えないことも確認する。
+    {
+      const refreshed = page.waitForResponse(response => new URL(response.url()).pathname === "/app/me" && response.request().headers()["rsc"] === "1");
+      await form.getByRole("button", { name: "基本情報を保存" }).click();
+      await (await refreshed).finished();
+    }
     await expect(form.getByRole("status")).toHaveText("基本情報を保存しました。");
     await page.reload(); await expect(form.getByRole("textbox", { name: "所属大学", exact: true })).toHaveValue("");
     await page.getByRole("button", { name: "ログアウト" }).click(); await login(page, "multi@example.test");

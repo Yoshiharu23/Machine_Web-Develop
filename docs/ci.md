@@ -2,36 +2,27 @@
 
 ワークフロー：[CI](../.github/workflows/ci.yml)。実行一覧は [GitHub Actions](https://github.com/Yoshiharu23/Machine_Web-Develop/actions/workflows/ci.yml)。
 
-## 一時停止中の運用（2026-10-21）
+## 自動CIの再開（2026-11-20）
 
-ユーザーの方針により、自動CIを一時停止する。GitHub側のCIワークフローは無効化し、このファイルでは`pull_request`・`push`トリガーを外して`workflow_dispatch`のみを残す。テストや検証ジョブは削除しない。無効化中は手動実行もできない。
+[#104](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/104) で2026-10-21の一時停止を終了する。`pull_request`（main向けPRの作成・更新・再オープン）と `push`（main）で実行し、`workflow_dispatch` も残す。作業ブランチへのpush単独では起動しないため、PR作成後の二重実行を避けられる。
 
-マージ条件は[ローカル検証](local-verification.md)の成功と、Yoshiharu23・vetagevleのうち作成者以外の1名による承認。マージ担当もこの2名に限定する。他の開発者のWrite権限は維持するため、これは運用規則であり技術的な操作制限ではない。
+マージ条件は、変更に応じた[ローカル検証](local-verification.md)、最新コミットの `CI result` 成功、Yoshiharu23・vetagevleのうち作成者以外の1名の承認。正式な承認・マージはこの2名に限定する。他の開発者のWrite権限は維持し、GitHubのブランチ保護による強制は未導入。mainが進んだ場合は取り込み・再検証する。
 
-停止前のCI失敗履歴は消えず、成功扱いにもならない。課金・利用上限による未実行と、実際のテスト失敗を区別する。停止前の実行が残っている場合、無効化だけではキャンセルされない。テストの失敗をローカル結果の記録なしで無視してマージしない。
+CI成功後の検証自動配置と本番手動配置は [CD手順](continuous-delivery.md) を参照する。CIの成功は配置や本番へのDB反映の完了を意味しない。
 
-## 手動実行・自動実行の再開
+## 有効化・手動実行・停止
 
-1. 本PRをmainへマージし、mainのトリガーが`workflow_dispatch`のみになったことを確認する。課金・利用上限の問題も所有者が確認する。
-2. CIを手動で使う場合、GitHub ActionsのCI画面でEnable workflowを選ぶ。CLIなら`gh workflow enable ci.yml`。再有効化は担当者の判断で実施する。
-3. ActionsのRun workflowで対象ブランチを選ぶ。CLIなら`gh workflow run ci.yml --ref main`。自動トリガーの残る古いブランチへのpushでは起動する可能性があるため、再有効化前に作業ブランチも最新mainへ更新する。
-4. 自動実行を戻す場合は別PRで下記トリガーを復元し、開発規則・READMEもCI必須へ戻す。定義の復元とGitHub側の再有効化の両方が必要。
+- 定義の変更をPRで反映することと、GitHub側の無効化解除は別。所有者が `gh workflow enable ci.yml` またはActions画面の **Enable workflow** を実行する。
+- 手動実行はActionsの **Run workflow** か `gh workflow run ci.yml --ref main`。PRの通常実行はPRとmainの統合結果を検証し、mainのpush実行は実際のマージコミットを検証する。
+- 停止が必要なときは、先にRenderの検証CDを **Off** にしてから `gh workflow disable ci.yml`。再開はCI有効化・対象mainの成功確認後、Renderを **After CI Checks Pass** に戻す。
+- 停止前の失敗履歴は消さない。課金・利用上限による未実行とテスト失敗を区別し、未実行・失敗を成功扱いにしない。停止中の緊急変更も検証記録と指定担当者の承認を必要とする。
 
-```yaml
-on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main, 'feature/**']
-  workflow_dispatch:
-```
-
-[GitHub公式の無効化・再有効化手順](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)。以下は保持する手動CIの検証内容。
+[GitHub公式の無効化・再有効化手順](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)。
 
 ## 現在のチェック
 
 - Markdownの相対ファイルリンク、行末空白、コードブロックの閉じ忘れ。
-- GitHubのworkflowとIssueテンプレートのYAML構文。
+- GitHubのworkflow・Issueテンプレート・検証／本番Render BlueprintのYAML構文。
 - 最終ジョブ `CI result` による文書・アプリ・Supabaseジョブの成功確認。
 
 外部URLの到達性、Markdownの見出しアンカー、YAMLの全GitHub仕様まではローカルチェック対象にしない。workflowの受理と実行はGitHub上でも確認する。
@@ -46,11 +37,13 @@ on:
 4. `npm run lint`。
 5. `npm run build`。
 6. PlaywrightのChromiumとOS依存をインストール。
-7. `npm run test:ci`（設定の単体テスト後、本番ビルドを起動しPC・スマートフォンの画面・導線を検証して終了）。
+7. `npm run test:ci`（単体テスト後、ビルドを起動しPC・スマートフォンの画面・導線を検証）。
+8. Slack DM案内を架空設定で検証。
+9. `npm run test:production` で本番用の架空キーを使って再ビルドし、公開ページの検索掲載・認証Origin・未認証拒否をPC／スマートフォンで検証。
 
 scriptの不足を `--if-present` で成功扱いにしない。アプリ検証が失敗した場合は最終ジョブも失敗する。以前のアプリ未作成時のスキップ分岐は残しているが、B01以降は適用されない。
 
-Node.jsは [.node-version](../.node-version) の24系に揃える。公式Actionは確認したリリースのコミットSHAに固定する。依存更新時も同じ検証をローカルで実施し、手動CIを使った場合はその結果も確認する。
+Node.jsは [.node-version](../.node-version) の24系に揃える。公式Actionは確認したリリースのコミットSHAに固定する。依存更新時も同じ検証をローカルで実施し、GitHub Actions上の結果も確認する。
 
 ## 権限と環境
 
@@ -69,7 +62,7 @@ ruby -e 'require "yaml"; Dir.glob(".github/**/*.{yml,yaml}").each { |path| YAML.
 
 `node scripts/check-app-scripts.mjs` と上記のnpmコマンドも実行する。初回のブラウザ取得とテストの前提は[開発手順](development.md)を参照する。
 
-停止中のマージ前確認は[ローカル検証](local-verification.md)を正本とする。GitHub設定によるCI成功・承認者の強制は未導入。
+手元での全検証手順は[ローカル検証](local-verification.md)を正本とする。GitHub設定によるCI成功・承認者の強制は未導入。
 
 B06では資料の制約・RLS・論理削除/復元をDBテストに含め、`db:test:rollback`で逆DDL・再適用をトランザクション内で検証する。最後にROLLBACKし、前後の資料・会員・ACL・監査のデータ指紋が同じことを確認する。手順は[資料メタデータ・分類](material-metadata.md)。
 

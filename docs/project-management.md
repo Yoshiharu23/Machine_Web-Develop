@@ -42,7 +42,7 @@ Project：[Machine_Web-Develop | 開発・運用管理](https://github.com/users
 | Blocked | 作業を進められない | 理由、必要な回答、次回確認日または再確認の条件をIssueに記録 |
 | Done | 完了 | 完了条件を満たした根拠を記録し、必要なPRがマージ済み |
 
-ReviewではYoshiharu23・vetagevleのうち作成者以外の1名が正式に承認する。レビュー担当はPRのReviewersに指定する。マージはこの2名のみが担当する。他の開発者のコメント・動作確認は承認の代替にしない。自動CI停止中は[ローカル検証](local-verification.md)の対象コミット・mainのコミット・結果を確認する。運用者の画面確認は開発レビューと分ける。Issueを「対応しない」で閉じた場合は完了扱いの誤解を避け、結論を明記する。
+ReviewではYoshiharu23・vetagevleのうち作成者以外の1名が正式に承認する。レビュー担当はPRのReviewersに指定する。マージはこの2名のみが担当する。他の開発者のコメント・動作確認は承認の代替にしない。[ローカル検証](local-verification.md)の対象コミット・mainのコミット・結果と、最新コミットの `CI result` 成功を確認する。DB変更がある場合は[CD手順](continuous-delivery.md)の事前適用・配置停止も確認する。運用者の画面確認は開発レビューと分ける。Issueを「対応しない」で閉じた場合は完了扱いの誤解を避け、結論を明記する。
 
 ## Projectsの項目
 

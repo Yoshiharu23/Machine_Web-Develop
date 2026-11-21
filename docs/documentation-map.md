@@ -13,6 +13,8 @@
 | [access-control.md](access-control.md) | アプリの役割、業務権限、開発・運用の境界 | 本番契約・請求・復旧の詳細 |
 | [g02-release-plan.md](g02-release-plan.md) | 初期版の期限案、検証順、課金判断の前提 | サービスごとの障害対応手順 |
 | [g03-production-operations-plan.md](g03-production-operations-plan.md) | 本番所有、費用、復旧、年度交代、運用担当タスク | SQLや機能の詳細仕様 |
+| [continuous-delivery.md](continuous-delivery.md) | 検証自動配置・本番手動配置・DB変更時の停止と再開 | DB構造や実サービスの配置履歴 |
+| [production-environment.md](production-environment.md) | 本番のコード設定・配置・認証・DNS・受け入れ手順 | 契約所有者や復旧目標の意思決定 |
 | [staging-environment.md](staging-environment.md) | 共有検証環境の実体、配備履歴、無料枠の状態 | 本番の所有・費用方針 |
 | [b07-drive-search-plan.md](b07-drive-search-plan.md) | Drive検索・同期の機能範囲、設定、実装・検証状態 | 運用担当者の責任分担 |
 | [material-management.md](material-management.md) | 資料登録・編集・非表示・監査の機能仕様 | 本番契約や年度交代 |

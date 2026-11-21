@@ -27,7 +27,7 @@ export default function MyPage() {
       <p>サークルで使う名前や大学の情報を設定し、登録されている所属部門を確認できます。</p>
     </header>
     <UsernameForm initialName={workspace.displayName} />
-    {!profile || profile.error ? <StatePanel title="基本情報を読み込めません"><p>時間をおいて再読み込みしてください。保存済みの内容は変更していません。</p></StatePanel> : <ProfileForm key={JSON.stringify(profile.data)} initial={profile.data ?? emptyProfile} />}
+    {!auth.ok || !profile || profile.error ? <StatePanel title="基本情報を読み込めません"><p>時間をおいて再読み込みしてください。保存済みの内容は変更していません。</p></StatePanel> : <ProfileForm key={auth.member.id} initial={profile.data ?? emptyProfile} />}
     <section className={profileStyles.card} aria-labelledby="my-departments-title"><h2 id="my-departments-title">所属部門</h2>
       {workspace.memberships.length ? <ul className={profileStyles.departments}>{departments.filter((d) => workspace.memberships.includes(d.id)).map((d) => <li key={d.id}>{d.name}</li>)}</ul> : <p>所属部門はまだ登録されていません。</p>}
       <p>登録済みの所属部門です。追加・変更を希望する場合は運用担当者へ依頼してください。資料・活動の閲覧権限に関わるため、この画面では変更できません。</p>

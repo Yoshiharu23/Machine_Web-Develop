@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Machine Economics | 学びを、つなぐ。", template: "%s | Machine Economics" },
   description: "マシンエコノミクスのサークルWebアプリ。ファイナンス、AI・データ、アプリ開発の学びをつなぎます。",
-  // 認証・正式公開前の雛形。アクセス制御の代替にはしない。
+  // 既定は非掲載。公開ページは本番に限り専用layoutで上書きする。アクセス制御の代替にはしない。
   robots: { index: false, follow: false },
 };
 

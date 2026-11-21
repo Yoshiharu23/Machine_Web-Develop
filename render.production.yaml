@@ -1,0 +1,40 @@
+# 本番専用Blueprint。既存の検証Blueprintはrender.yamlのまま維持する。
+# 新規Blueprint作成時にこのパスを指定。同期すると有料サービスを作成する。
+# WorkspaceはHobby（操作1名）、computeは月額7ドル・1台。DBは別のSupabase Pro。
+previews:
+  generation: "off"
+services:
+  - type: web
+    name: machine-web-production
+    runtime: node
+    plan: 0.5c-512mb
+    numInstances: 1
+    region: singapore
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run check:production && npm run build
+    startCommand: npm run check:production && npm run start -- --hostname 0.0.0.0 --port $PORT
+    healthCheckPath: /login
+    domains:
+      - ritsmceconomics.com
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_APP_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: APP_ORIGIN
+        value: https://ritsmceconomics.com
+      - key: NEXT_PUBLIC_SUPABASE_PROJECT_REF
+        value: glvbcpbwtzwbbahjshwo
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://glvbcpbwtzwbbahjshwo.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+# Slack DM / Driveは.env.production.exampleに従い、必要時にEnvironmentへ追加する。
+# 省略した既存環境変数はBlueprint同期で削除されない。検証用変数を継承させない。

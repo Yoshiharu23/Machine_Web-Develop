@@ -1,6 +1,6 @@
-# 自動CI停止中のローカル検証
+# CIと共通のローカル検証
 
-2026-10-21からの一時運用。テスト結果をPRへ記録し、Yoshiharu23・vetagevleのうち作成者以外が承認する。マージ担当もこの2名とする。2名自身のPRはもう一方の承認が必要。他の開発者のWrite権限は変更しない。
+2026-11-20に自動CIを再開する方針へ変更。ローカルの結果と最新コミットの `CI result` 成功URLをPRへ記録し、Yoshiharu23・vetagevleのうち作成者以外が承認する。マージ担当もこの2名とする。2名自身のPRはもう一方の承認が必要。他の開発者のWrite権限は変更しない。
 
 ## マージ前の手順
 
@@ -8,7 +8,7 @@
 2. 作業ブランチで`git fetch origin`、`git merge origin/main`を実行する。競合を解消した場合もコミットする。
 3. 下記の該当する検証を実施する。エラーが出たら後続へ進まず修正する。テスト後にコードを変えた場合は再検証する。
 4. `git rev-parse HEAD`と`git rev-parse origin/main`、OS・Node.js・npm、実行コマンド・結果・未実施理由をPRへ記録する。秘密値を含むログは貼らない。
-5. push後のPRの最新コミットが検証対象と一致することを確認し、指定担当者へ承認を依頼する。
+5. push後のPRの最新コミットが検証対象と一致し、GitHub Actionsの `CI result` が成功したことを確認して、指定担当者へ承認を依頼する。
 6. マージ担当は直前にmainが進んでいないか再確認する。進んだ場合は取り込み・再検証する。PRを1件ずつマージし、同時マージを避ける。
 
 ## 文書・CI定義のみの変更
@@ -17,7 +17,7 @@ Macのターミナル、WindowsはWSLのUbuntuで、リポジトリのルート�
 
 ```bash
 npm run check:docs
-ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + ["render.yaml"]).each { |path| YAML.parse_file(path) }'
+ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + Dir.glob("render*.yaml")).each { |path| YAML.parse_file(path) }'
 git diff --check origin/main...HEAD
 ```
 
@@ -44,7 +44,7 @@ export CI=true
 export NEXT_TELEMETRY_DISABLED=1
 npm ci
 npm run check:docs
-ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + ["render.yaml"]).each { |path| YAML.parse_file(path) }'
+ruby -e 'require "yaml"; (Dir.glob(".github/**/*.{yml,yaml}") + Dir.glob("render*.yaml")).each { |path| YAML.parse_file(path) }'
 node scripts/check-app-scripts.mjs
 npm run typecheck
 npm run lint
@@ -52,9 +52,12 @@ npm run build
 npm run test:install
 npm run test:ci
 npx --no-install playwright test --config playwright.contact-dm.config.ts
+npm run test:production
 ```
 
 Ubuntuで初めて実行する場合は`npm run test:install`に代えて`npx --no-install playwright install --with-deps chromium`を使う。`CI=true`により通常の画面テストで一部テストだけの実行指定を拒否し、並列数をCIに合わせる。
+
+`test:production`は公開refと架空キーで本番ビルドと公開・認証入口の画面検証を行います。実DBログインや外部配送の受け入れとは別です。次のDB段階ではローカル設定で再ビルドします。
 
 ### 2. DBの再構築・権限・認証・問い合わせ
 

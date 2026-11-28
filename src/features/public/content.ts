@@ -30,12 +30,12 @@ const details = {
     connection: "経済やマーケティングのデータ分析から、画像認識を活かしたアプリのアイデアまで。ファイナンスやアプリ開発の分野ともつながりながら、学んだ手法をどんな課題に使えるか考えます。",
   },
   "app-development": {
-    lead: "Webやアプリを、自分たちの手でつくる。",
+    lead: "Webやアプリを、自分たちの手でつくる。このwebサイトも、サークルのメンバーが制作しています。",
     description: "Webサイトやアプリを、手を動かしながらつくる。実用的なプログラミングを学び、興味や課題を自分たちの制作につなげます。",
     topics: ["Web制作", "プログラミング", "データベース", "アプリ開発"],
     question: "自分たちのアイデアを、どうすれば使えるものにできるだろう？",
     steps: ["Webとプログラミングの基礎を学ぶ", "データの保存や画面の仕組みを知る", "小さなアプリをつくり、改善する"],
-    connection: "分析結果を見せるWebアプリや、学びを支える仕組みへ。経済学とAI・データの知見を、触れて使えるものにする分野です。",
+    connection: "分析結果を見せるWebアプリや、学びを支える仕組みへ。経済学とAI・データの知見を、触れて使えるものにする分野です。ファイナンス部門やAI・データ部門の学びを、アプリやWebで表現しています。",
   },
 } satisfies Record<DepartmentId, { lead: string; description: string; topics: string[]; question: string; steps: string[]; connection: string }>;
 export const publicDepartments = departments.map((department) => ({ ...department, ...details[department.id] }));

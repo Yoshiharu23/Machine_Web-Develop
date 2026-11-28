@@ -4,8 +4,8 @@ import { departments, type DepartmentId } from "@/features/departments/data";
 export const circleFacts = { members: 45, year: 5, confirmedAt: "2026年10月1日時点" } as const;
 export const activityVenue = "アクロスウィング アドバンスラーニングルーム";
 export const currentActivities = [
-  { departmentId: "ai-data", name: "AI・データ部門", day: "月曜", periods: "5限・6限", topic: "機械学習の数理", description: "機械学習を支える数学を学びながら、深層学習や、画像を扱うコンピュータビジョンにも取り組んでいます。" },
-  { departmentId: "finance", name: "ファイナンス部門", day: "木曜", periods: "5限・6限", topic: "企業価値評価" },
+  { departmentId: "ai-data", name: "AI・データ部門", day: "月曜", periods: "5限・6限", topic: "機械学習の数理", description: "機械学習を支える数学を学んでいます。AI時代に学生が学ぶべきことは何なのかを話しあい、このテーマに決めました。" },
+  { departmentId: "finance", name: "ファイナンス部門", day: "木曜", periods: "5限・6限", topic: "企業価値評価" , description: "財務三表を読み解き、企業の価値を評価する方法を学んでいます。自分で企業の価値を分析し、議論する能力を育てます。" },
 ] as const;
 export const instagramUrl = "https://www.instagram.com/bkc_mceconomics/";
 export const universityArticles = [

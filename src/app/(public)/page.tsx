@@ -17,8 +17,8 @@ export default function HomePage() {
     <section className={styles.hero} aria-labelledby="hero-title">
       <div>
         <p className={styles.eyebrow}>創設{circleFacts.year}年目の学術サークル</p>
-        <h1 id="hero-title">経済を読む。<br />データで試す。<br /><span className={styles.underlined}>自分でつくる。</span></h1>
-        <p className={styles.lead}>マシンエコノミクスは、経済学・AI・プログラミングを学ぶ45人が集まる、若く勢いのあるサークルです。研究も制作も地域との活動も、自分たちで広げています。</p>
+        <h1 id="hero-title">経済を読む。<br />モデルを理解する。<br /><span className={styles.underlined}>自分でつくる。</span></h1>
+        <p className={styles.lead}>マシンエコノミクスは、経済学・AI(機械学習)・プログラミングを学ぶ45人が集まる、若く勢いのあるサークルです。研究も制作も地域との活動も、自分たちで広げています。</p>
         <Link href="/circle" className={styles.primaryLink}>私たちについて <span aria-hidden="true">→</span></Link>
       </div>
       <ResearchDesk />
@@ -26,11 +26,11 @@ export default function HomePage() {
     <section className={styles.facts} aria-label="サークルの現在"><div><span className={styles.factLabel}>サークルの仲間</span><strong>{circleFacts.members}<small>人</small></strong><span className={styles.factDate}>{circleFacts.confirmedAt}</span></div><div><span className={styles.factLabel}>興味を深める</span><strong>3<small>部門</small></strong><span className={styles.factDate}>ファイナンス / AI・データ / アプリ開発</span></div><div className={styles.factCommunity}><span className={styles.factLabel}>学びのフィールド</span><strong>大学から、地域へ。</strong><span className={styles.factDate}>立命の家・草津市キャンパスツアーなどに参加</span></div></section>
     <CurrentActivities />
     <section className={styles.section} aria-labelledby="about-title">
-      <div className={styles.sectionHeading}><p className={styles.eyebrow}>私たちの学び方</p><div><h2 id="about-title">ひとりで調べる。<br />集まって、話してみる。</h2><p>自分の「知りたい」を持ち寄る、開かれた学びのコミュニティ。<br />主体性と知的好奇心を大切に、学問と実践をつなぎます。</p></div></div>
+      <div className={styles.sectionHeading}><p className={styles.eyebrow}>私たちの学び方</p><div><h2 id="about-title">みんなで学ぶ。<br />話してみる。</h2><p>自分の「知りたい」「やりたい」を持ち寄る、開かれた学びのコミュニティ。<br />主体性と知的好奇心を大切に、学問と実践をつなぎます。</p></div></div>
       <div className={styles.values}>{values.map((value) => <article key={value.number}><span className={styles.number}>{value.number}</span><h3>{value.title}</h3><p>{value.text}</p></article>)}</div>
     </section>
     <section id="departments" className={`${styles.section} ${styles.departmentsSection}`} aria-labelledby="departments-title">
-      <div className={styles.sectionHeading}><p className={styles.eyebrow}>研究と制作</p><div><h2 id="departments-title">何を研究しよう。<br />何をつくろう。</h2><p>ファイナンス、AI・データ、アプリ開発。<br />それぞれの専門性を育てながら、分野の境界を越えていく。</p></div></div>
+      <div className={styles.sectionHeading}><p className={styles.eyebrow}>研究と制作</p><div><h2 id="departments-title">何を勉強しよう。<br />何をつくろう。</h2><p>ファイナンス、AI・データ、アプリ開発。<br />それぞれの専門性を育てながら、分野の境界を越えていく。</p></div></div>
       <div className={styles.departmentGrid}>{publicDepartments.map((department) => <article key={department.id} className={styles.department} data-field={department.id}>
         <div className={styles.departmentArt}><div><span>{department.number}</span><span aria-hidden="true">↗</span></div><FieldGraphic field={department.id} /></div>
         <div className={styles.departmentBody}><h3>{department.name}</h3><p className={styles.departmentLead}>{department.lead}</p><p>{department.description}</p><Link href={`/departments/${department.id}`} className={styles.textLink}>{department.name}を知る <span aria-hidden="true">↗</span></Link></div>

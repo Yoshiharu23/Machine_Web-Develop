@@ -3,7 +3,7 @@ import { productionProjectRef } from "../../src/lib/deployment/production.ts";
 const ref = productionProjectRef;
 export const productionSmokeEnv = {
   NODE_ENV: "production", NEXT_PUBLIC_APP_ENV: "production", NEXT_TELEMETRY_DISABLED: "1",
-  APP_ORIGIN: "https://ritsmceconomics.com", NEXT_PUBLIC_SUPABASE_PROJECT_REF: ref,
+  APP_ORIGIN: "https://mceconomics.com", NEXT_PUBLIC_SUPABASE_PROJECT_REF: ref,
   NEXT_PUBLIC_SUPABASE_URL: `https://${ref}.supabase.co`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_production_smoke_only",
   SUPABASE_SERVICE_ROLE_KEY: `e30.${Buffer.from(JSON.stringify({ role: "service_role", ref })).toString("base64url")}.signature`,
   CONTACT_SLACK_DM_ENABLED: "1", CONTACT_SLACK_INVITE_URL: "https://join.slack.com/t/example/shared_invite/zt-smoke",

@@ -4,7 +4,7 @@
 
 ## 本番構成
 
-- 本番ドメインは `https://mceconomics.com`（2026-12-01のユーザー指定）。
+- 本番ドメインは `https://ritseconomics.com`（2026-12-04のユーザー指定）。
 - `NEXT_PUBLIC_APP_ENV=production` の接続・認証と `npm run check:production` を追加した。
 - [render.production.yaml](../render.production.yaml) はRender Hobby（管理操作1名）で有料compute `0.5c-512mb` 1台、自動配置OFF。検証用 [render.yaml](../render.yaml) は別管理し、mainのCI成功後に自動配置する（[CD手順](continuous-delivery.md)）。
 - 本番専用Supabase Pro / Micro 1プロジェクトに、承認済みのDB構造と部門マスターだけを適用する。会員・活動は新規登録し、検証データは移行しない。
@@ -14,9 +14,22 @@
 
 ## 1. リリースするコードを確定する
 
-### 2026-12-01：ドメイン変更の反映状況
+### 2026-12-04：ritseconomics.comへの変更
 
-[B24-03 / #107](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/107) で追跡する。現在は次の状態まで進んでいる。
+[B24-03 / #107](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/107) で追跡する。コード・設定例・手順書を新ドメインへ変更した。Render・Supabase・DNSの変更は今回実施していない。以下をそろえてから本番へ再配置する。
+
+1. 本PRのレビュー・マージと、配置対象mainのCI成功・SHAを確認する。
+2. 本番SupabaseのSite URLを `https://ritseconomics.com`、Redirect URLsを `https://ritseconomics.com/auth/callback` に変更し、旧ドメインの許可URLを除去する。
+3. Render本番のCustom Domainsを `ritseconomics.com` と `www.ritseconomics.com`（本体へ転送）へ変更し、Environmentの `APP_ORIGIN=https://ritseconomics.com` を保存する。Auto Deploy・BlueprintのAuto SyncはOFFを維持する。
+4. 新ドメインの権威DNS・管理サービスを確認してDNSを設定し、RenderのVerifyとHTTPS証明書の発行を確認する。旧ドメインの管理サービスと同じとは限らない。
+5. Driveを利用する場合はGoogle CloudのリダイレクトURIも本書の新URLへ変更する。
+6. 対象mainを本番設定で再ビルド・手動配置し、本人の招待・再設定・ログイン・ログアウトを確認する。旧URLのメールは必要に応じて再発行する。
+
+新コードは旧ドメインの `APP_ORIGIN` を拒否する。先にコードだけを配置しても起動チェックで失敗するため、環境変数と配置コードを一致させる。今回の変更にDBマイグレーションは不要。
+
+### 参考：2026-12-01時点の旧ドメイン設定記録
+
+以下は `mceconomics.com` を使用していた時点の履歴であり、`ritseconomics.com` の設定完了を示すものではない。
 
 - 管理画面で本番Supabase組織のProを確認。DBマイグレーション・3部門の登録はユーザーより手動適用完了の報告あり。SMTPも保存済み。実DBの履歴と実メール配送は今回再検証していない。
 - SupabaseのSite URLを `https://mceconomics.com`、Redirect URLを `https://mceconomics.com/auth/callback` の1件へ変更し、旧URLを除去済み。
@@ -46,7 +59,7 @@ DBマイグレーションをRenderのbuild/startへ入れない。アプリの�
 | `NODE_VERSION` | `24`（npm 11、依存はnpm ciで固定） |
 | `NODE_ENV` | `production`（Next.jsの実行モード） |
 | `NEXT_PUBLIC_APP_ENV` | `production`（このアプリの環境区分） |
-| `APP_ORIGIN` | `https://mceconomics.com`。末尾スラッシュなし |
+| `APP_ORIGIN` | `https://ritseconomics.com`。末尾スラッシュなし |
 | `NEXT_PUBLIC_SUPABASE_PROJECT_REF` | `glvbcpbwtzwbbahjshwo`（ユーザー指定） |
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://glvbcpbwtzwbbahjshwo.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 同じ本番プロジェクトの公開キー |
@@ -71,14 +84,14 @@ DBマイグレーションをRenderのbuild/startへ入れない。アプリの�
 
 接続を後回しにする場合は `GOOGLE_DRIVE_*` の5項目をすべて未設定にする。利用時はclient ID・client secret・state秘密値・共有ドライブID・フォルダーIDをすべて設定する。対象は運用担当と照合する。
 
-Google Cloudの承認済みリダイレクトURIを `https://mceconomics.com/api/google-drive/callback` とする。state秘密値は本番専用に32バイト以上の暗号学的乱数をbase64形式で生成し、client secretや検証用の値を流用しない。本番管理者がサイトから再接続し、資料の取得・閲覧権限を確認する。
+Google Cloudの承認済みリダイレクトURIを `https://ritseconomics.com/api/google-drive/callback` とする。state秘密値は本番専用に32バイト以上の暗号学的乱数をbase64形式で生成し、client secretや検証用の値を流用しない。本番管理者がサイトから再接続し、資料の取得・閲覧権限を確認する。
 
 ## 4. 本番用Supabase Auth
 
 | 設定 | 値 |
 | --- | --- |
-| Site URL | `https://mceconomics.com` |
-| Redirect URLs | `https://mceconomics.com/auth/callback` |
+| Site URL | `https://ritseconomics.com` |
+| Redirect URLs | `https://ritseconomics.com/auth/callback` |
 | Emailプロバイダー | 有効 |
 | 一般の自己登録・匿名登録 | 現在の招待制に合わせて無効 |
 | 最小パスワード長 | 12 |
@@ -101,7 +114,7 @@ Pro契約だけでは会員向けSMTPは設定されない。送信元ドメイ�
 | Build Command | `npm ci --include=dev && npm run check:production && npm run build` |
 | Start Command | `npm run check:production && npm run start -- --hostname 0.0.0.0 --port $PORT` |
 | Health Check Path | `/login` |
-| Custom Domain | `mceconomics.com` |
+| Custom Domain | `ritseconomics.com` |
 
 料金・作成先を確認して作成する。作成操作で初回のbuild/deployと課金が開始される。Auto DeployがOffでも初回配置は行われる。Blueprintの同期操作も配置を伴うことがあるため、設定変更時は差分を確認する。DB・disk・workerはこのBlueprintには追加していない。
 
@@ -109,11 +122,11 @@ Blueprintの **Auto SyncもOFF** にする。サービスのAuto Deployとは別
 
 `sync: false` は初回作成時に値を入力するための指定で、既存サービスでは後からEnvironmentへ登録する。Blueprintに書かれていない既存の変数は同期時に消えない。検証用Environment Groupを接続しない。
 
-## 6. さくらのDNSとHTTPS
+## 6. DNSとHTTPS
 
-Renderへドメインを追加してから、現在の権威DNSを確認し、さくらのゾーン編集でドメイン本体のAレコードをRender指定IPv4へ、wwwのCNAMEを本番のonrender.comホストへ設定する。対象ホストの競合するAAAAレコードを確認し、メール用MX/TXTは保持する。RenderのVerifyと証明書の発行完了を確認する。
+Renderへドメインを追加してから、現在の権威DNSを確認し、その管理サービスのDNS編集画面でドメイン本体のAレコードをRender指定IPv4へ、wwwのCNAMEを本番のonrender.comホストへ設定する。新ドメインのDNS管理先は未確認のため、さくら・Squarespace等のどの管理画面を使用するかは権威DNSを確認して判断する。対象ホストの競合するAAAAレコードを確認し、メール用MX/TXTは保持する。RenderのVerifyと証明書の発行完了を確認する。
 
-認証・プロフィール更新の許可Originは `https://mceconomics.com` のみ。wwwはRenderで本体へ転送する。onrender.comや検証URLで本番の認証操作を試さない。`/login`の200だけではDB疎通・ログインの成功とは扱わない。
+認証・プロフィール更新の許可Originは `https://ritseconomics.com` のみ。wwwはRenderで本体へ転送する。onrender.comや検証URLで本番の認証操作を試さない。`/login`の200だけではDB疎通・ログインの成功とは扱わない。
 
 ## 7. 公開前・再配置・戻し方
 

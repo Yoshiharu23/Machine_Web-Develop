@@ -6,9 +6,9 @@
 
 文書の責務と完了状況の一覧は[ドキュメントの役割と完了状況](documentation-map.md)を参照する。共有検証環境の実体・配備履歴は[共有検証環境](staging-environment.md)、アプリ内の権限仕様は[権限管理](access-control.md)、Drive同期の機能仕様は[B07 Drive検索計画](b07-drive-search-plan.md)を正本とし、この文書へ重複して転記しない。
 
-## 2026-11-20時点の本番準備方針（ドメインは2026-12-01更新）
+## 2026-11-20時点の本番準備方針（ドメインは2026-12-04更新）
 
-ユーザー指定：本番ドメインは `mceconomics.com`（2026-12-01指定）。Supabase Proの本番対象は `glvbcpbwtzwbbahjshwo`（作成済みとの申告、管理APIによる状態確認は未完了）。RenderはHobby Workspaceで操作担当1名、有料compute月額7ドルを1台とする。2名へ操作権限を増やす契約は別判断。会員・活動データは新規登録し、検証データを本番へ移行しない。
+ユーザー指定：本番ドメインは `ritseconomics.com`（2026-12-04指定、切り替えは #107 で追跡）。Supabase Proの本番対象は `glvbcpbwtzwbbahjshwo`（作成済みとの申告、管理APIによる状態確認は未完了）。RenderはHobby Workspaceで操作担当1名、有料compute月額7ドルを1台とする。2名へ操作権限を増やす契約は別判断。会員・活動データは新規登録し、検証データを本番へ移行しない。
 
 コード・配置設定は [B24-02 / #102](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/102) と [本番配置手順](production-environment.md) に分離する。この準備だけで有料契約・DNS・DB適用・本番公開を完了扱いにはしない。契約名義・請求メール・実運用担当者・復旧窓口の未確定項目は引き続き本課題で管理する。下記の過去の状態・責任分担案と区別する。
 

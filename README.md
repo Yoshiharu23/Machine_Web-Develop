@@ -46,7 +46,7 @@ DriveはサークルのGoogle Workspace共有ドライブを対象とします�
 
 ## 本番用設定
 
-本番ドメインは `mceconomics.com`。本番専用Supabase ProとRenderの月額7ドル・1台構成を使用します。コードと設定例を [B24-02 / #102](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/102) で準備し、契約・DB適用・DNS接続・実配置・公開受け入れは別工程です。本番の会員・活動データは新規登録します。
+本番ドメインは `ritseconomics.com`（2026-12-04指定）。本番専用Supabase ProとRenderの月額7ドル・1台構成を使用します。コードと設定例を [B24-02 / #102](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/102) で準備し、ドメイン変更を [B24-03 / #107](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/107) で追跡します。新ドメインへのRender・Supabase設定変更、DNS接続、再配置、公開受け入れは未完了です。本番の会員・活動データは新規登録します。
 
 手順は [本番環境の設定と配置](docs/production-environment.md)、設定値の例は [.env.production.example](.env.production.example)、独立したBlueprintは [render.production.yaml](render.production.yaml) を参照してください。ビルド前と起動前に `npm run check:production` を実行します。実キーを設定例へ書き込まないでください。
 

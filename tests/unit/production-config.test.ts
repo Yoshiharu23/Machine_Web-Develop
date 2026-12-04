@@ -36,15 +36,17 @@ test("本番は指定された独立DBを受け入れ、検証DB・ローカル�
 
 test("本番認証は固定ドメインだけを許可し検証・preview・Host由来の戻り先を拒否する", () => {
   const config = { environment: "production", appOrigin: productionOrigin };
-  assert.equal(productionOrigin, "https://mceconomics.com");
+  assert.equal(productionOrigin, "https://ritseconomics.com");
   assert.equal(callbackOrigin(productionOrigin, config), productionOrigin);
-  assert.throws(() => callbackOrigin("https://ritsmceconomics.com", config));
-  assert.throws(() => callbackOrigin(productionOrigin, { ...config, appOrigin: "https://ritsmceconomics.com" }));
-  assert.throws(() => checkProduction({ ...base, APP_ORIGIN: "https://ritsmceconomics.com" }));
-  for (const origin of [null, "http://localhost:3000", "https://machine-web-staging.onrender.com", "https://machine-web-production.onrender.com", "https://www.mceconomics.com", productionOrigin + "/", productionOrigin + ".evil.test", "http://mceconomics.com", productionOrigin + ":443"]) {
+  for (const oldOrigin of ["https://mceconomics.com", "https://ritsmceconomics.com"]) {
+    assert.throws(() => callbackOrigin(oldOrigin, config));
+    assert.throws(() => callbackOrigin(productionOrigin, { ...config, appOrigin: oldOrigin }));
+    assert.throws(() => checkProduction({ ...base, APP_ORIGIN: oldOrigin }));
+  }
+  for (const origin of [null, "http://localhost:3000", "https://machine-web-staging.onrender.com", "https://machine-web-production.onrender.com", "https://www.ritseconomics.com", productionOrigin + "/", productionOrigin + ".evil.test", "http://ritseconomics.com", productionOrigin + ":443"]) {
     assert.throws(() => callbackOrigin(origin, config));
   }
-  for (const appOrigin of [undefined, "", productionOrigin + "/", "https://evil.test", "https://*.mceconomics.com"]) {
+  for (const appOrigin of [undefined, "", productionOrigin + "/", "https://evil.test", "https://*.ritseconomics.com"]) {
     assert.throws(() => callbackOrigin(productionOrigin, { ...config, appOrigin }));
   }
 });

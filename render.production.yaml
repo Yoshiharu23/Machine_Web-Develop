@@ -1,4 +1,5 @@
 # 本番専用Blueprint。既存の検証Blueprintはrender.yamlのまま維持する。
+# Terraform移管はdocs/terraform.md参照。移管完了後は参照専用とし再同期しない。
 # 新規Blueprint作成時にこのパスを指定。同期すると有料サービスを作成する。
 # WorkspaceはHobby（操作1名）、computeは月額7ドル・1台。DBは別のSupabase Pro。
 previews:

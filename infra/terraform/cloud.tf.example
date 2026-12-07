@@ -1,0 +1,10 @@
+# 実環境操作前に保管先と権限を確認する。stagingとproductionに別workspaceを使う。
+# 各環境のcloud.tfへコピーし、名称を置き換える。Execution ModeはLocal。
+terraform {
+  cloud {
+    organization = "YOUR_ORGANIZATION"
+    workspaces {
+      name = "machine-web-staging"
+    }
+  }
+}

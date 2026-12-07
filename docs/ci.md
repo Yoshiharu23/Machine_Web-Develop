@@ -23,7 +23,8 @@ CI成功後の検証自動配置と本番手動配置は [CD手順](continuous-d
 
 - Markdownの相対ファイルリンク、行末空白、コードブロックの閉じ忘れ。
 - GitHubのworkflow・Issueテンプレート・検証／本番Render BlueprintのYAML構文。
-- 最終ジョブ `CI result` による文書・アプリ・Supabaseジョブの成功確認。
+- Terraformのfmt・検証/本番/共通モジュールのvalidate・mock Providerによる環境分離テスト。実環境の認証・plan・applyは行わない（[Terraform手順](terraform.md)）。
+- 最終ジョブ `CI result` による文書・アプリ・Supabase・Terraformジョブの成功確認。
 
 外部URLの到達性、Markdownの見出しアンカー、YAMLの全GitHub仕様まではローカルチェック対象にしない。workflowの受理と実行はGitHub上でも確認する。
 

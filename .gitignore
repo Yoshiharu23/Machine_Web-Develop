@@ -23,3 +23,23 @@ test-results/
 # Supabase local CLI state
 supabase/.temp/
 supabase/.branches/
+
+# Terraform: state/plan can contain provider-read secrets, even with ignore_changes.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+infra/terraform/**/cloud.tf
+infra/terraform/**/backend.tf
+# Commit .terraform.lock.hcl; it contains versions and checksums, not credentials.

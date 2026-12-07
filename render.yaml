@@ -1,4 +1,5 @@
 # 共有検証専用。DBは別サービスのSupabase Freeを使用する。
+# Terraform移管はdocs/terraform.md参照。移管完了後は参照専用とし再同期しない。
 services:
   - type: web
     name: machine-web-staging

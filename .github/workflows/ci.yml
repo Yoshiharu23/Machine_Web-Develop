@@ -136,16 +136,46 @@ jobs:
         if: always()
         run: npm run db:stop
 
+  terraform-checks:
+    name: Terraform checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TF_IN_AUTOMATION: 'true'
+      TF_INPUT: 'false'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Check formatting
+        run: terraform fmt -check -recursive infra/terraform
+      - name: Validate both environments and shared module without credentials
+        shell: bash
+        run: |
+          for dir in staging production modules/environment; do
+            terraform -chdir="infra/terraform/$dir" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="infra/terraform/$dir" validate
+          done
+      - name: Test environment separation with mock providers
+        run: terraform -chdir=infra/terraform/modules/environment test
+
   ci-result:
     name: CI result
     if: always()
-    needs: [repository-checks, application-checks, supabase-checks]
+    needs: [repository-checks, application-checks, supabase-checks, terraform-checks]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     env:
       REPOSITORY_RESULT: ${{ needs.repository-checks.result }}
       APPLICATION_RESULT: ${{ needs.application-checks.result }}
       SUPABASE_RESULT: ${{ needs.supabase-checks.result }}
+      TERRAFORM_RESULT: ${{ needs.terraform-checks.result }}
       HAS_APP: ${{ needs.repository-checks.outputs.has_app }}
     steps:
       - name: Check required results
@@ -153,6 +183,7 @@ jobs:
         run: |
           test "$REPOSITORY_RESULT" = success
           test "$SUPABASE_RESULT" = success
+          test "$TERRAFORM_RESULT" = success
           if [ "$HAS_APP" = true ]; then
             test "$APPLICATION_RESULT" = success
           else

@@ -16,7 +16,7 @@
 | 共有検証 | `machine-web-staging` / `main` | After CI Checks Pass (`checksPass`) | mainのCI成功後に自動 |
 | 本番 | `machine-web-production` / `main` | Off | 運用担当者が成功済みコミットを選ぶ |
 
-検証設定の正本は [render.yaml](../render.yaml)、本番は [render.production.yaml](../render.production.yaml)。既存サービスがBlueprint管理外の場合、ファイルをマージするだけでは設定は変わらないため、RenderのSettingsにも同じ値を設定する。
+Terraformへの管理移管前は検証設定の正本は [render.yaml](../render.yaml)、本番は [render.production.yaml](../render.production.yaml)。既存サービスがBlueprint管理外の場合、ファイルをマージするだけでは設定は変わらないため、RenderのSettingsにも同じ値を設定する。[Terraform手順](terraform.md)で環境ごとの移管を完了した後はTerraformを正本とし、Blueprintを再同期しない。アプリの配置条件は従来どおり維持する。
 
 CDはRender標準のGitHub CI連携で行う。追加のGitHubデプロイworkflowやDeploy Hook、Render APIキーは不要。Supabaseの本番管理キーやDrive・SMTPの秘密値をCIへ渡さない。
 

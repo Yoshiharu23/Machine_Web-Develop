@@ -22,10 +22,10 @@ locals {
       service_name = "machine-web-production"
       service_id   = "srv-dc7ap0mtlv9c73dtcilg"
       project_ref  = "glvbcpbwtzwbbahjshwo"
-      origin       = "https://ritseconomics.com"
+      origin       = "https://ritsmceconomics.com"
       plan         = "0.5c-512mb"
       auto_deploy  = "off"
-      domains      = [{ name = "ritseconomics.com" }]
+      domains      = [{ name = "ritsmceconomics.com" }]
     }
   }
   config = local.environments[var.environment]

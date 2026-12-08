@@ -9,7 +9,7 @@ Terraformは「どのサービスをどの設定で動かすか」をコード�
 | 対象 | 今回の管理 |
 | --- | --- |
 | Render検証・本番 | サービス名、プラン、リージョン、1台構成、main、ビルド・起動コマンド、ヘルスチェック、PRプレビュー、自動配置条件 |
-| Render本番ドメイン | ritseconomics.com。wwwから本体への転送はRenderが自動生成 |
+| Render本番ドメイン | ritsmceconomics.com。wwwから本体への転送はRenderが自動生成 |
 | Supabase既存プロジェクト | AuthのSite URLとRedirect URLsだけを部分更新 |
 | Render環境変数・Secret Files | 管理画面で維持。APP_ORIGINを含めTerraformのignore_changes対象 |
 | Supabase DB・RLS・Storageポリシー | 既存のsupabase/migrations。TerraformはSQLを実行しない |
@@ -126,7 +126,7 @@ terraform -chdir=infra/terraform/production import module.environment.render_web
 terraform -chdir=infra/terraform/production import module.environment.supabase_settings.auth glvbcpbwtzwbbahjshwo
 ```
 
-本番Supabase IDは **glvbcpbwtzwbbahjshwo**。取り込み後のplan・チェック・applyはstagingをproductionへ置き換える。本番Auth URLとドメインはritseconomics.comになるため、[本番配置手順](production-environment.md)に従い、RenderのAPP_ORIGINと配置コード、Google OAuthのcallback、DNS、HTTPSもそろえる。TerraformはAPP_ORIGINやアプリの配置を自動変更しない。
+本番Supabase IDは **glvbcpbwtzwbbahjshwo**。取り込み後のplan・チェック・applyはstagingをproductionへ置き換える。本番Auth URLとドメインはritsmceconomics.comになるため、[本番配置手順](production-environment.md)に従い、RenderのAPP_ORIGINと配置コード、Google OAuthのcallback、DNS、HTTPSもそろえる。TerraformはAPP_ORIGINやアプリの配置を自動変更しない。
 
 DNS指定値は本体Aの216.24.57.1と、www CNAMEのmachine-web-production.onrender.com。MX/TXTを維持し、RenderでVerify・証明書発行を確認する。最新のドメイン切り替え状況は[#107](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/107)に記録する。
 

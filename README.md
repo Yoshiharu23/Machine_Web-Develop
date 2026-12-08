@@ -48,7 +48,7 @@ DriveはサークルのGoogle Workspace共有ドライブを対象とします�
 
 インフラをTerraformで管理する定義を追加しました。検証・本番の取り込み、stateと秘密値の保管、Windows/macOSでの検証は [Terraform手順](docs/terraform.md) を参照してください。現時点では実環境のimport・管理移管は未完了です。PRのCIでは構文とmockテストを確認し、クラウドへのapplyは行いません。
 
-本番ドメインは `ritseconomics.com`（2026-12-04指定）。本番専用Supabase ProとRenderの月額7ドル・1台構成を使用します。コードと設定例を [B24-02 / #102](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/102) で準備し、ドメイン変更を [B24-03 / #107](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/107) で追跡します。新ドメインへのRender・Supabase設定変更、DNS接続、再配置、公開受け入れは未完了です。本番の会員・活動データは新規登録します。
+本番ドメインは `ritsmceconomics.com`（2026-12-08訂正）。本番専用Supabase ProとRenderの月額7ドル・1台構成を使用します。コードと設定例を [B24-02 / #102](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/102) で準備し、ドメイン変更を [B24-03 / #107](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/107) で追跡します。本番URLのHTTPS応答とSupabase認証URLの設定は確認済みです。ドメイン不一致によるプロフィール保存の修正・再配置と公開受け入れは未完了です。本番の会員・活動データは新規登録します。
 
 手順は [本番環境の設定と配置](docs/production-environment.md)、設定値の例は [.env.production.example](.env.production.example)、独立したBlueprintは [render.production.yaml](render.production.yaml) を参照してください。ビルド前と起動前に `npm run check:production` を実行します。実キーを設定例へ書き込まないでください。
 

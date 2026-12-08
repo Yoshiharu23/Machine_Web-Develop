@@ -17,7 +17,7 @@ services:
     startCommand: npm run check:production && npm run start -- --hostname 0.0.0.0 --port $PORT
     healthCheckPath: /login
     domains:
-      - ritseconomics.com
+      - ritsmceconomics.com
     envVars:
       - key: NODE_VERSION
         value: "24"
@@ -28,7 +28,7 @@ services:
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
       - key: APP_ORIGIN
-        value: https://ritseconomics.com
+        value: https://ritsmceconomics.com
       - key: NEXT_PUBLIC_SUPABASE_PROJECT_REF
         value: glvbcpbwtzwbbahjshwo
       - key: NEXT_PUBLIC_SUPABASE_URL

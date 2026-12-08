@@ -38,11 +38,11 @@ run "production" {
     error_message = "本番は手動配置を維持する。"
   }
   assert {
-    condition     = one(render_web_service.app.custom_domains).name == "ritseconomics.com" && supabase_settings.auth.project_ref == "glvbcpbwtzwbbahjshwo"
+    condition     = one(render_web_service.app.custom_domains).name == "ritsmceconomics.com" && supabase_settings.auth.project_ref == "glvbcpbwtzwbbahjshwo"
     error_message = "本番ドメイン・DBが一致しない。"
   }
   assert {
-    condition     = jsondecode(supabase_settings.auth.auth).uri_allow_list == "https://ritseconomics.com/auth/callback"
+    condition     = jsondecode(supabase_settings.auth.auth).uri_allow_list == "https://ritsmceconomics.com/auth/callback"
     error_message = "本番callbackに別ドメインやwildcardを許可しない。"
   }
   assert {

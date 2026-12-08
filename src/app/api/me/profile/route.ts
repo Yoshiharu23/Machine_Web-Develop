@@ -7,7 +7,7 @@ export async function PATCH(request: Request) {
   try {
     const origin = callbackOrigin(request.headers.get("origin"));
     if (new URL(origin).host !== request.headers.get("host")) throw new Error("Origin mismatch");
-  } catch { return reply({ error: "不正なリクエストです。" }, 403); }
+  } catch { return reply({ error: "不正なリクエストです。", code: "INVALID_ORIGIN" }, 403); }
   const auth = await currentMember();
   if (!auth.ok) return reply({ error: "アクセスできません。" }, auth.status);
   let value: unknown;

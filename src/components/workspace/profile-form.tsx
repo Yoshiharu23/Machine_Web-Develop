@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { profileForbiddenMessage } from "@/features/profile/save-error";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { parseProfile, studyYears, type BasicProfile } from "@/features/profile/validation";
@@ -26,7 +27,7 @@ export function ProfileForm({ initial }: { initial: BasicProfile }) {
     try {
       const response = await fetch("/api/me/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile), signal: AbortSignal.timeout(10_000) });
       if (response.status === 401) { setLogin(true); setError("ログインの有効期限が切れました。再度ログインしてから保存してください。"); return; }
-      if (response.status === 403) { setError("現在このアカウントでは変更できません。会員資格をご確認ください。"); return; }
+      if (response.status === 403) { setError(profileForbiddenMessage(await response.json().catch(() => null))); return; }
       if (!response.ok) throw new Error("Save failed");
       const result = parseProfile(await response.json());
       if (!result) throw new Error("Invalid response");

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { profileForbiddenMessage } from "@/features/profile/save-error";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./username-form.module.css";
@@ -43,7 +44,7 @@ export function UsernameForm({ initialName }: { initialName: string }) {
         return;
       }
       if (response.status === 403) {
-        setError("現在このアカウントでは変更できません。会員資格をご確認ください。");
+        setError(profileForbiddenMessage(await response.json().catch(() => null)));
         return;
       }
       if (!response.ok) throw new Error("Save failed");

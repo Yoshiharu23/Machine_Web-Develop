@@ -29,3 +29,21 @@ test("本番ではローカルOriginから再設定メールを送信しない",
   await page.getByRole("button", { name: /送信/ }).click();
   await expect(page).toHaveURL(/message=send/);
 });
+
+// 実DB・会員データ・メールを使わず、本番Originが認証段階まで進むことを確認する。
+test("正しい本番URLの保存要求はOrigin検証を通り、旧URLとHost不一致は拒否する", async ({ request }) => {
+  const origin = "https://ritsmceconomics.com";
+  for (const path of ["/api/me", "/api/me/profile"]) {
+    const allowed = await request.patch(path, { headers: { origin, host: "ritsmceconomics.com" }, data: {} });
+    expect(allowed.status()).toBe(401); // Cookieなしなので認証で停止する。Origin拒否の403ではない。
+    for (const headers of [
+      { origin: "https://mceconomics.com", host: "ritsmceconomics.com" },
+      { origin: "https://ritseconomics.com", host: "ritsmceconomics.com" },
+      { origin, host: "evil.test" },
+    ]) {
+      const rejected = await request.patch(path, { headers, data: {} });
+      expect(rejected.status()).toBe(403);
+      expect((await rejected.json()).code).toBe("INVALID_ORIGIN");
+    }
+  }
+});

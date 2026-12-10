@@ -1,0 +1,16 @@
+.art { position: relative; isolation: isolate; width: 100%; height: 100%; min-height: 580px; }
+.person { position: absolute; height: 100%; width: 100%; object-fit: contain; object-position: bottom; z-index: 2; }
+.symbols { position: absolute; inset: 0; overflow: hidden; }
+.symbols span { position: absolute; display: block; line-height: 1; }
+.sum { top: 2%; left: 12%; color: #a33c2d; font: italic 180px Georgia, serif; transform: rotate(-18deg); }
+.asterisk { top: 12%; right: 2%; color: #b28833; font-size: 190px; transform: rotate(15deg); }
+.braces { top: 45%; left: 0; color: #3d6867; font: 140px Georgia, serif; transform: rotate(15deg); }
+.infinity { bottom: 8%; right: 0; color: #a33c2d; font: 180px Georgia, serif; transform: rotate(-25deg); }
+.disc { width: 280px; height: 280px; border: 45px solid #cac7a6; border-radius: 50%; left: 22%; top: 25%; }
+.stripes { width: 130px; height: 110px; background: repeating-linear-gradient(0deg,#596346 0 18px,transparent 18px 30px); bottom: 4%; left: 0; transform: rotate(-16deg); }
+.line { position: absolute; inset: 10% 0 0 12%; width: 83%; height: 80%; color: #c69368; transform: rotate(15deg); }
+.dataLabel, .makeLabel { position: absolute; z-index: 3; margin: 0; font-family: var(--public-serif); font-size: 1.25rem; line-height: 1.7; }
+.dataLabel { left: 0; top: 36%; transform: rotate(-8deg); background: #e6dfc8; padding: 12px 18px; }
+.dataLabel span { font-family: sans-serif; font-size: .875rem; }
+.makeLabel { right: 0; bottom: 15%; background: #b3422d; color: #fff9eb; padding: 15px 22px; transform: rotate(8deg); }
+@media(max-width:760px) { .art { min-height: 440px; } .sum { font-size: 120px; } .asterisk { font-size: 120px; } .braces { font-size: 105px; } .infinity { font-size: 130px; } .disc { width: 180px; height: 180px; border-width: 28px; } .dataLabel,.makeLabel { font-size: 1rem; padding: 9px 12px; } .dataLabel { top: 42%; } .makeLabel { bottom: 13%; } .stripes { width: 90px; height: 80px; } }

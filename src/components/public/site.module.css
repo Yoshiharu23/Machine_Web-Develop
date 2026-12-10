@@ -220,3 +220,66 @@
 
 .venue span { display: block; }
 .currentRow > div > .currentDetail { font-family: inherit; font-size: 1.125rem; font-weight: 400; line-height: 2; color: var(--public-muted); margin-top: 14px; max-width: 40em; }
+
+/* Editorial public design: shared typography stays scoped to PublicShell. */
+.posterHero { max-width: 1440px; margin: auto; padding: 24px 5% 64px; }
+.posterWordmark { margin: 0; text-align: center; font: clamp(3rem, 8.8vw, 8.4rem)/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.065em; color: #24281b; }
+.posterStage { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 650px; padding-top: 24px; }
+.posterCopy { position: relative; z-index: 4; align-self: start; margin-top: 75px; }
+.posterCopy .eyebrow { margin-bottom: 24px; letter-spacing: .1em; }
+.posterCopy h1 { font-size: clamp(2rem, 4vw, 4rem); line-height: 1.65; letter-spacing: -.05em; margin: 0; font-weight: 600; }
+.posterCopy h1 span { color: #a13e2d; }
+.posterStage > div:nth-child(2) { align-self: stretch; margin-left: -12%; width: 112%; }
+.posterNote { position: absolute; left: 12%; bottom: 16px; transform: rotate(-7deg); border: 1px solid #85856b; border-radius: 50%; padding: 28px 38px; text-align: center; }
+.posterNote span { font-size: .9rem; }
+.posterNote p { font-family: var(--public-serif); font-size: 1.3rem; margin: 8px 0 0; line-height: 1.7; }
+.posterBottom { display: flex; justify-content: space-between; align-items: end; gap: 48px; border-top: 1px solid #34392260; padding-top: 32px; }
+.posterBottom .lead { margin: 0; max-width: 43em; }
+.posterBottom > div { flex: 0 0 330px; }
+.posterCaption { font-size: 1rem; margin-bottom: 12px; }
+.posterBottom .primaryLink { width: 100%; }
+.homePage .primaryLink { background: transparent; color: var(--public-navy); border-radius: 100px; padding: 17px 30px; }
+.homePage .primaryLink:hover { background: var(--public-navy); color: var(--public-paper); }
+.homePage .facts { border-block-width: 1px; padding-block: 38px; }
+.homePage .facts strong { font-size: 5.25rem; }
+.homePage .facts .factCommunity strong { font-size: 1.75rem; }
+.homePage .aboutEditorial { background: #42472b; color: #f4efdf; max-width: none; padding: 100px max(6%, calc((100% - 1260px) / 2)); }
+.aboutEditorial .eyebrow, .aboutEditorial .number { color: #e4c790; }
+.aboutEditorial .sectionHeading p:not(.eyebrow), .aboutEditorial .values p { color: #ede9db; }
+.aboutEditorial .values article { border-top-color: #f4efdf65; }
+.photoSpread { display: grid; grid-template-columns: 1.5fr 1fr; gap: 6%; align-items: center; margin: 60px 0 80px; }
+.photoSpread img { width: 100%; height: auto; object-fit: cover; aspect-ratio: 4 / 3; }
+.photoSpread img:first-child { transform: rotate(-3deg); }
+.photoSpread img:last-child { transform: rotate(5deg); margin-top: 70px; }
+.homePage .departmentsSection { background: #e8e0cc; }
+.homePage .departmentArt { background: transparent; border: 1px solid #77765a; border-radius: 50% 50% 0 0; padding: 38px 24px; }
+.homePage .department { gap: 8%; padding-block: 60px; }
+.homePage .department h3 { font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 500; }
+.homePage .community { background: #eee9dc; }
+.communityPhoto { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 38px; }
+.homePage .vision { background: #42472b; padding-block: 100px; }
+.homePage .vision h2 { font-size: clamp(2.7rem, 5vw, 4.5rem); font-weight: 500; }
+.homePage .join { background: #d9ceb1; }
+@media(min-width: 761px) { .homePage .section h2, .homePage .community h2 { font-weight: 500; font-size: clamp(2rem,3.6vw,3.4rem); } }
+@media(max-width: 1050px) { .posterStage { min-height: 590px; } .posterCopy h1 { font-size: clamp(2rem, 4vw, 3rem); } .posterBottom > div { flex-basis: 280px; } .posterNote { left: 5%; } }
+@media(max-width: 760px) {
+  .posterHero { padding: 26px 6% 44px; }
+  .posterWordmark { font-size: clamp(2.1rem,8.5vw,4rem); letter-spacing: -.06em; }
+  .posterStage { display: flex; flex-direction: column; min-height: 0; padding-top: 32px; }
+  .posterCopy { align-self: start; margin-top: 0; }
+  .posterCopy .eyebrow { font-size: .9375rem; margin-bottom: 16px; }
+  .posterCopy h1 { font-size: clamp(1.85rem, 7.4vw, 3.7rem); line-height: 1.6; }
+  .posterStage > div:nth-child(2) { width: 100%; margin: 12px 0 0; height: 490px; }
+  .posterNote { position: static; align-self: center; margin: 24px 0; padding: 20px 32px; }
+  .posterBottom { display: block; padding-top: 26px; }
+  .posterBottom > div { margin-top: 24px; }
+  .posterCaption { font-size: .9375rem; }
+  .homePage .facts strong { font-size: 3.5rem; }
+  .homePage .aboutEditorial { padding: 60px 6%; }
+  .photoSpread { grid-template-columns: 1fr; margin: 36px 0 45px; gap: 26px; }
+  .photoSpread img:first-child { width: 94%; }
+  .photoSpread img:last-child { width: 74%; justify-self: end; margin: 0; }
+  .homePage .department { padding-block: 36px; }
+  .homePage .vision { padding-block: 60px; }
+}
+@media(max-width:380px) { .posterStage > div:nth-child(2) { height: 440px; } }

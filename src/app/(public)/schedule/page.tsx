@@ -14,7 +14,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const result = await publicSchedule(past, page), now = Date.now();
   const href = (n: number) => `/schedule?past=${past ? 1 : 0}&page=${n}`;
   return <main id="main-content" tabIndex={-1}>
-    <header className={styles.pageHeader}>
+    <header data-reveal className={styles.pageHeader}>
       <nav aria-label="パンくず" className={styles.breadcrumb}><Link href="/activities">活動と実績</Link><span>/</span><span>公開の活動予定</span></nav>
       <p className={styles.eyebrow}>これから、ここで。</p><h1>公開の活動予定</h1>
       <p className={styles.intro}>一般公開している活動の日時・場所をご案内します。会員向けの案内や出席の記録は、ログイン後の「活動・出席」からご確認ください。</p>

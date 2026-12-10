@@ -1,20 +1,20 @@
-.panel { max-width: 44rem; margin: 2rem auto; padding: clamp(1rem, 4vw, 2rem); background: #fff; border: 1px solid #ccd7df; border-radius: 1rem; color: #172d3d; }
+.panel { max-width: 62rem; margin: 2rem auto; padding: clamp(1rem, 4vw, 2rem); background: #fff; border: 1px solid var(--line, #ccd7df); border-radius: 1rem; color: var(--public-navy, #172d3d); }
 .panel h2 { margin-bottom: 1rem; }
 .panel p { line-height: 1.8; }
 .form { display: grid; gap: .5rem; margin-top: 1.5rem; }
 .form label { font-weight: 700; margin-top: .7rem; }
 .form input, .form select, .form textarea { box-sizing: border-box; width: 100%; min-width: 0; padding: .8rem; font: inherit; color: inherit; background: white; border: 1px solid #637583; border-radius: .4rem; }
 .form textarea { resize: vertical; }
-.form button { padding: .9rem 1rem; font: inherit; font-weight: 700; background: #173d51; color: white; border: none; border-radius: .4rem; cursor: pointer; }
-.form :focus-visible { outline: 3px solid #2879b5; outline-offset: 3px; }
+.form button { padding: .9rem 1rem; font: inherit; font-weight: 700; background: var(--public-accent, #173d51); color: white; border: none; border-radius: .4rem; cursor: pointer; }
+.form :focus-visible { outline: 3px solid var(--public-accent, #2879b5); outline-offset: 3px; }
 .error { color: #a6192e; font-size: .9rem; }
 .form [aria-invalid="true"] { border-color: #a6192e; }
 .panel h1 { font-size: clamp(1.6rem, 4vw, 2rem); margin-bottom: 1rem; }
 .panel h2 { margin-top: 1.5rem; }
-.panel > button, .panel li button, .panel section > button { min-height: 44px; padding: .65rem .9rem; border: 1px solid #637583; border-radius: .4rem; background: #f4f7f8; color: #173d51; font: inherit; cursor: pointer; }
+.panel > button, .panel li button, .panel section > button { min-height: 44px; padding: .65rem .9rem; border: 1px solid #637583; border-radius: .4rem; background: var(--public-soft, #f4f7f8); color: var(--public-accent, #173d51); font: inherit; cursor: pointer; }
 .panel ul { list-style: none; padding: 0; display: grid; gap: .6rem; margin-top: 1rem; }
 .panel li button { width: 100%; text-align: left; }
-.panel article { margin: 1rem 0; padding: 1rem; border-left: 3px solid #698894; background: #f4f7f8; border-radius: .3rem; }
-.panel article h3 { font-size: .9rem; color: #425f6c; }
+.panel article { margin: 1rem 0; padding: 1rem; border-left: 3px solid var(--public-accent, #698894); background: var(--public-soft, #f4f7f8); border-radius: .3rem; }
+.panel article h3 { font-size: .9rem; color: var(--public-muted, #425f6c); }
 .panel button:disabled { opacity: .6; cursor: default; }
-.panel button:focus-visible { outline: 3px solid #2879b5; outline-offset: 3px; }
+.panel button:focus-visible { outline: 3px solid var(--public-accent, #2879b5); outline-offset: 3px; }

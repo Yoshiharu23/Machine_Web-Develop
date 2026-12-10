@@ -32,6 +32,7 @@
     "test:auth": "playwright test --config playwright.auth.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-jp": "5.3.2",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.117.2",
     "next": "16.3.6",

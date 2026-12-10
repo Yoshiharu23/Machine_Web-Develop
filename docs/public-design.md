@@ -1,6 +1,6 @@
 # 公開サイトのデザインと写真
 
-[B15-02 / #114](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/114) で、[参考サイト](https://nbgcp.com/) の人物中心の構成、生成りとオリーブの配色、大きな文字を参考に刷新。参照先の写真・ロゴ・コピーは使用しない。既存の紹介文とリンクは維持する。
+[B15-02 / #114](https://github.com/Yoshiharu23/Machine_Web-Develop/issues/114) で、[参考サイト](https://koga-all.co.jp/) の太いゴシック体、人物・写真中心の構成とスクロール演出を参考に刷新。配色はユーザー指定に合わせ、赤紫（主色 #8d285f）・白・淡いピンクを基調とする。参照先の写真・ロゴ・コピーは使用しない。文字の大きさは [KOGA LOGISTICS](https://koga-log.co.jp/) も参考に、全公開ページの見出し・本文を拡大。既存の紹介文とリンクは維持する。
 
 ## 素材
 
@@ -17,8 +17,18 @@
 
 ## 更新方法
 
-- トップの構成は `src/app/(public)/page.tsx`、人物と図形は `src/components/public/people-poster.tsx` と `poster.module.css`。
+- トップの構成は `src/app/(public)/page.tsx`、人物と図形は `src/components/public/people-visual.tsx` と `people-visual.module.css`。
 - 公開ページの色は `public-shell.module.css`、ページ別スタイルは `site.module.css`。会員ページのグローバルCSSは変更しない。
 - 写真を差し替える際は画像の寸法と代替テキストを更新する。人物の透過素材はアルファチャンネルを維持する。
 - PC・スマートフォン、320px幅、キーボードでのFAQ操作、部門と問い合わせへのリンクを確認する。
 - DB変更や環境変数の追加は不要。通常のPRレビュー・CI確認・デプロイ手順に従う。
+
+## フォントと動き
+
+- Noto Sans JP Variable（@fontsource-variable/noto-sans-jp 5.3.2、OFL-1.1）を公開レイアウトで読み込み、サイト自身から配信する。閲覧時のGoogle Fontsへの接続は不要。会員画面のフォントは変更しない。
+- トップの人物・写真・見出しは約1秒以内に順番に登場する。見出し・写真・部門紹介はスクロールで一度だけ、650msで表示する。リンクの矢印と写真にはホバー時の動きを付ける。
+- スクロール量や速度を上書きせず、繰り返し続けるアニメーションは設けない。
+- OSの「視差効果を減らす」（prefers-reduced-motion）ではCSSとJavaScript両方の演出を停止し、設定の切り替え時にも進行中のスクロール演出を取り消す。キーボードでフォーカスしたときも表示演出を取り消す。
+- 本文は最初から表示されるHTMLとして出力する。JavaScript無効時・アニメーションAPI非対応時も本文とリンクを利用できる。
+
+- トップ、サークル紹介、3部門、活動紹介、公開予定、お問い合わせは公開シェルの色・文字サイズを共有する。見出しは画面幅に応じて拡縮し、本文は18〜22pxを基準とする。

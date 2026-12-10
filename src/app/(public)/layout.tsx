@@ -1,3 +1,4 @@
+import "@fontsource-variable/noto-sans-jp";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PublicShell } from "@/components/public-shell";

@@ -169,7 +169,7 @@
   .values { grid-template-columns: 1fr; gap: 30px; }
   .values h3 { margin-top: 12px; }
   .department { grid-template-columns: 1fr; gap: 28px; }
-  .departmentArt { width: 80%; max-width: 320px; }
+  .departmentArt { width: 100%; max-width: none; }
   .departmentArt svg { height: 105px; margin-top: 8px; }
   .department h3 { font-size: 2rem; }
   .departmentBody { display: block; }

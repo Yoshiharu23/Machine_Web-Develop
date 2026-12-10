@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { activities, circleFacts, communityActivities, faqs, publicDepartments, universityArticles, values } from "@/features/public/content";
-import { FieldGraphic } from "@/components/public/research-diagram";
+import { activities, circleFacts, faqs, publicDepartments, universityArticles, values } from "@/features/public/content";
+import { CommunityStories } from "@/components/public/community-stories";
+import { PhotoStory, departmentPhotos } from "@/components/public/photo-story";
+import photoStyles from "@/components/public/photo-story.module.css";
+import { FieldGraphic } from "@/components/public/field-graphic";
 import { PeopleVisual } from "@/components/public/people-visual";
 import { CurrentActivities } from "@/components/public/current-activities";
 import { JoinBanner } from "@/components/public/join-banner";
@@ -40,12 +43,13 @@ export default function HomePage() {
     </section>
     <section id="departments" className={`${styles.section} ${styles.departmentsSection}`} aria-labelledby="departments-title">
       <div data-reveal className={styles.sectionHeading}><p className={styles.eyebrow}>研究と制作</p><div><h2 id="departments-title">何を勉強しよう。<br />何をつくろう。</h2><p>ファイナンス、AI・データ、アプリ開発。<br />それぞれの専門性を育てながら、分野の境界を越えていく。</p></div></div>
-      <div className={styles.departmentGrid}>{publicDepartments.map((department) => <article data-reveal key={department.id} className={styles.department} data-field={department.id}>
-        <div className={styles.departmentArt}><div><span>{department.number}</span><span aria-hidden="true">↗</span></div><FieldGraphic field={department.id} /></div>
-        <div className={styles.departmentBody}><h3>{department.name}</h3><p className={styles.departmentLead}>{department.lead}</p><p>{department.description}</p><Link href={`/departments/${department.id}`} className={styles.textLink}>{department.name}を知る <span aria-hidden="true">↗</span></Link></div>
+      <div className={photoStyles.stack}>{publicDepartments.map((department) => <article data-reveal key={department.id}>
+        <PhotoStory photo={departmentPhotos[department.id]} title={department.name} eyebrow={`FIELD ${department.number} / ${department.english}`}>
+          <div className={photoStyles.description}><div className={photoStyles.graphic}><FieldGraphic field={department.id} /></div><div className={photoStyles.copy}><p className={styles.departmentLead}>{department.lead}</p><p>{department.description}</p><Link href={`/departments/${department.id}`} className={styles.textLink}>{department.name}を知る <span aria-hidden="true">↗</span></Link></div></div>
+        </PhotoStory>
       </article>)}</div>
     </section>
-    <section className={styles.community} aria-labelledby="community-title"><div data-reveal className={styles.communityIntro}><Image className={styles.communityPhoto} src="/photos/community.webp" width={1477} height={1108} sizes="(max-width: 760px) 88vw, 40vw" alt="2026年度の立命の家で参加者が集まった様子" /><p className={styles.eyebrow}>大学・地域とのつながり</p><h2 id="community-title">学んだことを、<br />地域の体験に。</h2><p>立命館大学とのつながりを深め、<br />大学と地域をつなぐ活動にも取り組んでいます。</p><Link href="/activities#community" className={styles.textLink}>大学・地域との活動を知る <span aria-hidden="true">↗</span></Link></div><div className={styles.communityList}>{communityActivities.map((activity,index) => <article key={activity.id}><span className={styles.number}>0{index+1}</span><h3>{activity.title}</h3><p>{activity.text}</p></article>)}</div></section>
+    <section className={styles.section} aria-labelledby="community-title"><div data-reveal className={styles.sectionHeading}><p className={styles.eyebrow}>大学・地域とのつながり</p><div><h2 id="community-title">学んだことを、<br />地域の体験に。</h2><p>立命館大学とのつながりを深め、<br />大学と地域をつなぐ活動にも取り組んでいます。</p><Link href="/activities#community" className={styles.textLink}>大学・地域との活動を知る <span aria-hidden="true">↗</span></Link></div></div><CommunityStories /></section>
     <section className={styles.section} aria-labelledby="activities-title">
       <div data-reveal className={styles.sectionHeading}><p className={styles.eyebrow}>活動の記録</p><div><h2 id="activities-title">コンペも、講演会も。</h2><p>コンテスト、講演会、自主ゼミ。これまでの活動の一部をご紹介します。</p></div></div>
       <article data-reveal className={styles.achievement}><div className={styles.awardNumber} aria-hidden="true">日本大会<br /><strong>優勝</strong></div><div><p className={styles.eyebrow}>企業分析への挑戦</p><h3>{universityArticles[0].title}</h3><p>{universityArticles[0].description}</p><p className={styles.articleDate}>大学記事掲載日 <time dateTime="2024-01-11">2024.01.11</time></p><Link href="/activities#cfa" className={styles.textLink}>実績と大学の紹介記事を見る <span aria-hidden="true">↗</span></Link></div></article>

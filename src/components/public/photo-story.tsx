@@ -9,9 +9,11 @@ export const departmentPhotos: Record<DepartmentId, ActivityPhoto> = {
   "ai-data": { src: "/photos/discussion-session.webp", alt: "パソコンや資料を開いて話を聞くサークルの仲間", caption: "写真：サークルの学習・交流風景", position: "center 60%" },
   "app-development": { src: "/photos/programming-session.webp", alt: "パソコンを持ち寄って学ぶサークルの活動風景", caption: "写真：サークルの学習・交流風景" },
 };
+export const valuationPhoto: ActivityPhoto = { src: "/photos/finance-valuation.webp", alt: "企業価値評価の活動で、発表者の話を聞きながら学ぶサークルの仲間", caption: "写真：企業価値評価の活動風景", position: "70% 30%" };
+
 export const communityPhotos: Record<string, ActivityPhoto> = {
   "ritsumei-no-ie": { src: "/photos/community-workshop.webp", alt: "2026年度の立命の家で子どもたちが机を囲んで体験企画に取り組む様子", caption: "写真：2026年度の立命の家（本文の2025年度の開催報告とは異なります）" },
-  "kusatsu-tour": { src: "/photos/study-session.webp", alt: "サークルの仲間が教室で交流する活動風景", caption: "写真：サークルの活動風景（キャンパスツアー当日の写真ではありません）" },
+  "kusatsu-tour": { src: "/photos/kusatsu-tour-workshop.webp", alt: "草津市キャンパスツアーで、参加者が教室の机を囲み体験企画の説明を聞く様子", caption: "写真：草津市キャンパスツアーの活動風景", position: "center 65%" },
 };
 
 export function PhotoStory({ photo, title, eyebrow, heading: Heading = "h3", titleId, children }: {

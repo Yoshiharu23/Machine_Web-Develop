@@ -5,8 +5,8 @@ import styles from "./photo-story.module.css";
 
 export type ActivityPhoto = { src: string; alt: string; caption: string; position?: string };
 export const departmentPhotos: Record<DepartmentId, ActivityPhoto> = {
-  finance: { src: "/photos/study-session.webp", alt: "机を囲んで資料を読み、意見を交わすサークルの仲間", caption: "写真：サークルの学習・交流風景" },
-  "ai-data": { src: "/photos/discussion-session.webp", alt: "パソコンや資料を開いて話を聞くサークルの仲間", caption: "写真：サークルの学習・交流風景", position: "center 60%" },
+  finance: { src: "/photos/finance-department.webp", alt: "教室の机を囲み、資料を見ながら話し合うファイナンス部門の仲間", caption: "写真：ファイナンス部門の活動風景", position: "center 65%" },
+  "ai-data": { src: "/photos/ai-department.webp", alt: "パソコンを広げて机を囲み、一緒に学ぶAI・データ部門の仲間", caption: "写真：AI・データ部門の活動風景", position: "center 50%" },
   "app-development": { src: "/photos/programming-session.webp", alt: "パソコンを持ち寄って学ぶサークルの活動風景", caption: "写真：サークルの学習・交流風景" },
 };
 export const valuationPhoto: ActivityPhoto = { src: "/photos/finance-valuation.webp", alt: "企業価値評価の活動で、発表者の話を聞きながら学ぶサークルの仲間", caption: "写真：企業価値評価の活動風景", position: "70% 30%" };

@@ -1,6 +1,6 @@
-.stage { position: relative; isolation: isolate; overflow: clip; min-height: max(900px, 100svh); display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: auto 1fr auto; background: #f6edf2; color: #3f2335; padding: 136px 6% 32px; }
+.stage { position: relative; isolation: isolate; overflow: clip; min-height: max(900px, 100svh); display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: auto 1fr auto; background: #eef4f8; color: #173247; padding: 136px 6% 32px; }
 .backdrop { position: absolute; z-index: -2; inset: 0; background: var(--public-accent); clip-path: polygon(87% 0, 100% 0, 100% 100%, 40% 100%); }
-.masthead { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; position: relative; z-index: 3; padding-bottom: 24px; border-bottom: 1px solid #3f233530; font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.masthead { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; position: relative; z-index: 3; padding-bottom: 24px; border-bottom: 1px solid #17324730; font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
 .masthead span:last-child { color: white; }
 .copy { position: relative; z-index: 2; min-width: 0; align-self: center; padding: 44px 0 60px; }
 .kicker { font-size: clamp(.875rem, 1.4vw, 1.25rem); font-weight: 700; margin: 0 0 24px; }
@@ -8,7 +8,7 @@
 .copy h2 span { display: block; white-space: nowrap; }
 .accent { color: var(--public-accent); }
 .description { font-size: clamp(1rem, 1.3vw, 1.25rem); line-height: 2; max-width: 30em; margin: 32px 0; }
-.link { display: inline-flex; align-items: center; gap: 32px; min-height: 52px; color: #3f2335; text-decoration: none; font-weight: 800; font-size: 1rem; }
+.link { display: inline-flex; align-items: center; gap: 32px; min-height: 52px; color: #173247; text-decoration: none; font-weight: 800; font-size: 1rem; }
 .link span { display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; width: 52px; height: 52px; }
 .link:hover { text-decoration: underline; text-underline-offset: 6px; }
 .portrait { position: absolute; z-index: 1; width: 68%; height: calc(100% - 110px); bottom: 0; right: -12%; pointer-events: none; }
@@ -32,3 +32,14 @@
   .outlineWord { top: 15%; right: 18%; font-size: 24vw; }
   .footer { color: white; position: relative; gap: 12px; font-size: .6rem; background: var(--public-accent); margin: 0 -6.82% -24px; padding: 24px 6.82%; }
 }
+
+@media (min-width: 761px) {
+ .stage { min-height: 100svh; padding: 125px 6% 24px; }
+ .copy { padding: 12px 0; }
+ .stage .copy h2 { font-size: clamp(36px, min(5.3vw, 8svh), 76px); line-height: 1.25; }
+ .kicker { font-size: 16px; margin-bottom: 16px; }
+ .description { font-size: 16px; line-height: 1.8; margin-block: 20px; }
+ .masthead { padding-bottom: 16px; }
+ .portrait { height: calc(100% - 120px); }
+}
+@media (min-width: 761px) and (max-width: 1050px) { .stage { padding-top: 185px; } }

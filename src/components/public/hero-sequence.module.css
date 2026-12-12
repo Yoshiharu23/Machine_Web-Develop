@@ -9,3 +9,5 @@
 }
 @media (max-width: 1050px) { .sequence { margin-top: -160px; } }
 @media (max-width: 760px) { .sequence { margin-top: 0; } }
+
+@media (min-width: 761px) { .scrollCue { padding-bottom: 16px; height: 48px; box-sizing: border-box; } }

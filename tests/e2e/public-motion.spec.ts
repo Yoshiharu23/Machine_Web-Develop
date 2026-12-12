@@ -105,3 +105,56 @@ test("コンテストと講演会の5枚をボタン・横スクロール・キ�
   await expect(page.locator("#cfa-2026-title")).toHaveText("CFA協会リサーチ・チャレンジ 2026");
   await expect.poll(() => page.locator("#cfa-2026 img").evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 });
+
+
+test("地域活動の写真は重ならず、スクロールで上へ動き、逆方向にも追従する", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const route of ["/", "/activities"]) {
+    await page.goto(route);
+    for (const id of ["ritsumei-no-ie", "kusatsu-tour"]) {
+      const scene = page.locator(`#${id}`);
+      const photos = scene.locator("[data-community-photo]");
+      await expect(photos).toHaveCount(3);
+      const start = await scene.evaluate(e => window.scrollY + e.getBoundingClientRect().top);
+      const offset = () => photos.first().evaluate(e => e.getBoundingClientRect().top - e.closest("article")!.getBoundingClientRect().top);
+      await page.evaluate(y => window.scrollTo(0, y), start);
+      await expect.poll(() => scene.evaluate(e => e.style.getPropertyValue("--photo-shift"))).not.toBe("");
+      const before = await offset();
+      await page.evaluate(y => window.scrollTo(0, y + 240), start);
+      await expect.poll(offset).toBeLessThan(before - 15);
+      await page.evaluate(y => window.scrollTo(0, y), start);
+      await expect.poll(async () => Math.abs(await offset() - before)).toBeLessThan(3);
+      const height = await scene.evaluate(e => e.getBoundingClientRect().height);
+      for (const progress of [0, 0.25, 0.5, 0.75, 1]) {
+        await page.evaluate(y => window.scrollTo(0, y), start + progress * height);
+        await expect.poll(() => photos.evaluateAll(elements => {
+          const boxes = elements.map(e => e.getBoundingClientRect());
+          return boxes.every((a, i) => boxes.slice(i + 1).every(b => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
+        })).toBe(true);
+      }
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      for (const photo of await photos.all()) await expect(photo).toHaveCSS("transform", "none");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+    }
+  }
+});
+
+
+test("PCの冒頭と各紹介が1画面の高さに収まる", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "PC専用のレイアウト検証");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    for (const selector of ["[data-hero-first]", "#challenge"]) {
+      expect((await page.locator(selector).boundingBox())!.height, selector).toBeLessThanOrEqual(viewport.height + 1);
+    }
+    const units = page.locator('#current-activities article, #departments article, [data-community-scene]');
+    for (const unit of await units.all()) expect((await unit.boundingBox())!.height).toBeLessThanOrEqual(viewport.height - 110);
+    expect(await page.locator('#about-title').evaluate(e => e.closest('section')!.getBoundingClientRect().height)).toBeLessThanOrEqual(viewport.height - 110);
+    await page.goto('/activities#ritsumei-no-ie');
+    for (const unit of await page.locator('[data-community-scene]').all()) expect((await unit.boundingBox())!.height).toBeLessThanOrEqual(viewport.height - 110);
+    await expect.poll(async () => ((await page.locator('#ritsumei-no-ie').boundingBox())!.y + (await page.locator('#ritsumei-no-ie').boundingBox())!.height)).toBeLessThanOrEqual(viewport.height);
+  }
+});

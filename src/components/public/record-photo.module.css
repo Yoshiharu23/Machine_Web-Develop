@@ -1,0 +1,3 @@
+.photo { grid-column: 1 / -1; margin: 0 0 28px; width: 100%; background: var(--public-soft); border-radius: 24px; overflow: hidden; }
+.photo img { display: block; width: 100%; height: auto; max-height: 720px; object-fit: contain; }
+@media (max-width: 760px) { .photo { border-radius: 16px; margin-bottom: 20px; } }

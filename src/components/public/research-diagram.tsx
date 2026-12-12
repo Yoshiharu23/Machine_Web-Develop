@@ -15,12 +15,3 @@ export function ResearchDiagram() {
     <g fill="#e6bc61"><circle cx="260" cy="49" r="4" /><circle cx="69" cy="348" r="4" /><circle cx="451" cy="348" r="4" /></g>
   </svg>;
 }
-export function FieldGraphic({ field }: { field: string }) {
-  return <svg viewBox="0 0 320 130" fill="none" aria-hidden="true">
-    <path d="M30 110H290M30 20V110" stroke="currentColor" opacity=".2" />
-    {field === "finance" ? <><path d="M55 108V87M93 108V69M131 108V80M169 108V50M207 108V37M245 108V19" stroke="currentColor" strokeWidth="16" opacity=".18" /><path d="M42 93L90 73L130 79L170 46L213 43L274 16" stroke="currentColor" strokeWidth="2" /><circle cx="274" cy="16" r="4" fill="currentColor" /></> : field === "ai-data" ? <>
-      <path d="M63 34L155 23L257 63L167 106L63 34L59 98L257 63M155 23L167 106M63 34L257 63M59 98L155 23" stroke="currentColor" opacity=".35" />
-      {[[63,34],[155,23],[257,63],[167,106],[59,98]].map(([cx,cy],i) => <circle key={i} cx={cx} cy={cy} r={i===2?9:6} fill="currentColor" />)}
-    </> : <><rect x="59" y="17" width="201" height="96" rx="4" stroke="currentColor" opacity=".6" /><path d="M59 38H260M104 59L84 75L104 91M216 59L236 75L216 91M175 52L151 97" stroke="currentColor" strokeWidth="2" /><circle cx="73" cy="28" r="2" fill="currentColor" /><circle cx="82" cy="28" r="2" fill="currentColor" /><circle cx="91" cy="28" r="2" fill="currentColor" /></>}
-  </svg>;
-}

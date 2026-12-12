@@ -95,3 +95,11 @@ WebPへ変換してEXIFを除去し、縦横比と写真全体を保って表示
 トップの活動の記録は、マーケティング分析、過去のCFA日本大会優勝、2026年のCFA、日経STOCKリーグ、講演会の5枚を横スクロールで紹介する。2026年の写真はユーザー指定の `IMG_4779.jpg` を `cfa-2026.webp` として追加。参加年はユーザーの確認によるもので、順位・受賞内容は追加しない。STOCKリーグは財務三表の概念図、講演会はDATA SCIENCEの文字を中心としたパネルで紹介する。いずれも当日の写真として代替写真を掲載しない。
 
 スクロールスナップ、スワイプ、左右ボタン、矢印・Home・Endキーに対応。自動再生は行わず、縦スクロールを横移動へ変換しない。JavaScript無効時も横スクロールとリンクを利用できる。動きを減らす設定ではボタンによる移動を即時にする。詳細ページの本文・出典リンクを維持し、2026年CFAの項目を別に設ける。
+
+### 冒頭の学び合う4人（2026-12-12）
+
+1画面目のマイクを持つ人物と右上の枠付き写真を取り除き、ユーザー指定の IMG_0148.jpeg から作った透過素材 learning-group.webp に差し替え。ユーザーの訂正に従って元写真の一番左のチェック柄の人物のみを外し、右側の4人を残す。見出しの3行と順番に登場する演出、3つの説明を維持。横長の人物が小さくならないよう、見出しの下に横幅を広く使って配置する。2画面目と活動紹介の元写真は維持する。
+
+組み込み imagegen の編集モードを使用。透明背景を維持して WebP に変換し、表示時のみモノクロにする。最終編集プロンプト：
+
+> Use case: precise-object-edit. Edit target: supplied transparent cutout of five classroom participants. Remove ONLY the far-left seated person wearing glasses and a brown plaid shirt, including their entire hand. Keep all the other FOUR people: the light-shirt seated person, the person raising a hand to write, and BOTH standing observers on the right. Preserve those four people's identities, faces, hair, clothing, exact poses, photographic texture, colors and relative sizes. Keep genuine transparent alpha everywhere around and between the people. No new anatomy, no furniture, no background, no extra objects, no text. Fit the remaining four-person group in a landscape canvas with minimal transparent outer margins. Do not remove the rightmost person.

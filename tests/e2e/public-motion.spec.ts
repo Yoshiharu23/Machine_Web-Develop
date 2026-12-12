@@ -6,7 +6,7 @@ test("動きを減らす設定で、写真と本文を演出なしで閲覧で�
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("経済を読む。モデルを理解する。自分でつくる。");
   await expect(page.locator("[data-hero-first]")).toHaveCSS("position", "relative");
   await expect(page.locator("#challenge-title")).toHaveText("その熱量が、次の挑戦を動かす。");
-  const photo = page.getByRole("img", { name: "マイクを手に話すサークルのメンバー" });
+  const photo = page.getByRole("img", { name: "学び合う4人のサークルメンバー" });
   await expect(photo).toBeVisible();
   await expect.poll(() => photo.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await page.locator("#departments-title").scrollIntoViewIfNeeded();
@@ -42,7 +42,11 @@ test("冒頭の2画面をスクロールで往復し、その後の活動へ進�
   const second = page.locator("[data-hero-second]");
   await expect(first).toHaveCSS("position", "sticky");
   // At two points during the transition the first scene stays in place while the second advances.
-  const start = await second.evaluate(element => element.getBoundingClientRect().top + window.scrollY - window.innerHeight + 120);
+  // Begin after the first scene reaches its sticky position, even when it is shorter than the viewport.
+  const start = await first.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return window.scrollY + rect.top + Math.max(0, rect.height - window.innerHeight) + 120;
+  });
   await page.evaluate(y => window.scrollTo(0, y), start);
   const firstTop = (await first.boundingBox())!.y;
   const secondTop = (await second.boundingBox())!.y;

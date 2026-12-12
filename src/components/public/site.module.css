@@ -223,12 +223,12 @@
 
 /* KOGA-inspired public design: red-purple, geometric layouts and bold sans typography. */
 .posterHero { overflow: clip; background: var(--public-accent); color: white; margin-top: -108px; padding: 140px 0 0; }
-.posterStage { width: min(1480px, 94%); margin: auto; display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 2%; }
-.posterCopy { --public-title: clamp(2.75rem,6.15vw,6.5rem); min-width: 0; grid-column: 2; grid-row: 1; position: relative; z-index: 2; }
+.posterStage { width: min(1480px, 94%); margin: auto; display: grid; grid-template-columns: 1fr; align-items: center; gap: 20px; }
+.posterCopy { --public-title: clamp(2.75rem,6.15vw,6.5rem); min-width: 0; grid-column: 1; grid-row: 1; position: relative; z-index: 2; }
 .posterCopy .eyebrow { color: white; font-size: var(--public-body); margin-bottom: 30px; }
 .posterHero .posterCopy h1 { font: 900 var(--public-title)/1.4 var(--public-serif); letter-spacing: -.055em; margin: 0; }
 .posterCopy h1 span { display: block; white-space: nowrap; }
-.posterStage > div:nth-child(2) { grid-column: 1; grid-row: 1; }
+.posterStage > div:nth-child(2) { grid-column: 1; grid-row: 2; }
 .heroWordmark { padding: 20px 3% 35px; font: 900 clamp(3rem,10.5vw,10rem)/1.1 var(--public-serif); letter-spacing: -.07em; white-space: nowrap; color: #ffffff24; }
 .posterBottom { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8%; padding: 64px max(6%,calc((100% - 1260px)/2)); background: #fff; color: var(--public-navy); align-items: center; }
 .posterBottom .lead { max-width: 42em; margin: 0; font-size: var(--public-body); }

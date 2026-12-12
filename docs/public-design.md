@@ -103,3 +103,7 @@ WebPへ変換してEXIFを除去し、縦横比と写真全体を保って表示
 組み込み imagegen の編集モードを使用。透明背景を維持して WebP に変換し、表示時のみモノクロにする。最終編集プロンプト：
 
 > Use case: precise-object-edit. Edit target: supplied transparent cutout of five classroom participants. Remove ONLY the far-left seated person wearing glasses and a brown plaid shirt, including their entire hand. Keep all the other FOUR people: the light-shirt seated person, the person raising a hand to write, and BOTH standing observers on the right. Preserve those four people's identities, faces, hair, clothing, exact poses, photographic texture, colors and relative sizes. Keep genuine transparent alpha everywhere around and between the people. No new anatomy, no furniture, no background, no extra objects, no text. Fit the remaining four-person group in a landscape canvas with minimal transparent outer margins. Do not remove the rightmost person.
+
+### 学び方の小さい写真（2026-12-12）
+
+「みんなで学ぶ。話してみる。」の2枚目をユーザー指定の IMG_9410.HEIC に変更。campus-exchange.webp（1600×1200）として保存し、EXIFを除去。角丸・配置・本文は維持する。冒頭の4人の切り抜きは変更しない。

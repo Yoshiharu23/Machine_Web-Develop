@@ -41,7 +41,7 @@ export default function HomePage() {
     <CurrentActivities />
     <section className={`${styles.section} ${styles.aboutEditorial}`} aria-labelledby="about-title">
       <div data-reveal className={styles.sectionHeading}><p className={styles.eyebrow}>私たちの学び方</p><div><h2 id="about-title">みんなで学ぶ。<br />話してみる。</h2><p>自分の「知りたい」「やりたい」を持ち寄る、開かれた学びのコミュニティ。<br />主体性と知的好奇心を大切に、学問と実践をつなぎます。</p></div></div>
-      <div data-reveal className={styles.photoSpread}><Image src="/photos/learning-together.webp" width={1179} height={1089} sizes="(max-width: 760px) 88vw, 55vw" alt="パソコンを持ち寄り、机を囲んで一緒に学ぶサークルの仲間" /><Image src="/photos/learning-dialogue.webp" width={1179} height={864} sizes="(max-width: 760px) 72vw, 32vw" alt="ホワイトボードに図を描きながら、考えを話し合うサークルの仲間" /></div>
+      <div data-reveal className={styles.photoSpread}><Image src="/photos/learning-together.webp" width={1179} height={1089} sizes="(max-width: 760px) 88vw, 55vw" alt="パソコンを持ち寄り、机を囲んで一緒に学ぶサークルの仲間" /><Image src="/photos/campus-exchange.webp" width={1600} height={1200} sizes="(max-width: 760px) 72vw, 32vw" alt="キャンパスの屋外で、資料やパソコンを囲んで交流する様子" /></div>
       <div className={styles.values}>{values.map((value) => <article data-reveal key={value.number}><span className={styles.number}>{value.number}</span><h3>{value.title}</h3><p>{value.text}</p></article>)}</div>
     </section>
     <section id="departments" className={`${styles.section} ${styles.departmentsSection}`} aria-labelledby="departments-title">

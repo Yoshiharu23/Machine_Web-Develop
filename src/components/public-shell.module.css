@@ -1,8 +1,8 @@
 .site {
-  --public-navy: #3f2335;
-  --public-accent: #8d285f;
-  --public-accent-dark: #6d1747;
-  --public-soft: #f4e8ef;
+  --public-navy: #173247;
+  --public-accent: #165e83;
+  --public-accent-dark: #103f5a;
+  --public-soft: #eaf1f6;
   --public-body: clamp(1.125rem, 1.6vw, 1.375rem);
   --public-title: clamp(2.5rem, 7.5vw, 7.5rem);
   --public-heading: clamp(2rem, 4.7vw, 4.75rem);
@@ -10,11 +10,11 @@
   --green-soft: var(--public-soft);
   --ink: var(--public-navy);
   --muted: var(--public-muted);
-  --line: #d8c3cf;
+  --line: #c4d4e0;
   --surface: #fff;
-  --public-muted: #69515f;
+  --public-muted: #4f6575;
   --public-gold: var(--public-accent);
-  --public-paper: #fcf8fa;
+  --public-paper: #f7fafc;
   --public-serif: "Noto Sans JP Variable", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
   font-family: var(--public-serif);
   color: var(--public-navy);
@@ -35,11 +35,11 @@
 .navigation .login:hover { background: var(--public-navy); color: white; }
 .footer { background: var(--public-accent-dark); color: #fff; padding: 64px max(5%, calc((100% - 1280px) / 2)); display: grid; grid-template-columns: 1fr auto; gap: 40px; font-size: 1rem; }
 .footerBrand { font-family: var(--public-serif); font-weight: 900; font-size: 2.25rem; margin-bottom: 12px; }
-.footerBrand span { color: #f3bbda; }
+.footerBrand span { color: #b7d8eb; }
 .footerLinks { display: grid; gap: 8px; }
 .footerLinks a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .footerLinks a:hover { text-decoration: underline; }
-.footerBottom { grid-column: 1 / -1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; border-top: 1px solid #ffffff50; color: #f0dce7; font-size: .875rem; }
+.footerBottom { grid-column: 1 / -1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; border-top: 1px solid #ffffff50; color: #dceaf3; font-size: .875rem; }
 @media(max-width: 1100px) { .header { flex-wrap: wrap; } .navigation { width: 100%; justify-content: space-between; } }
 @media(max-width: 600px) {
   .header { padding: 20px 6%; }

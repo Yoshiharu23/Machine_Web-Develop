@@ -22,7 +22,7 @@ export function PhotoStory({ photo, title, eyebrow, heading: Heading = "h3", tit
   return <div className={styles.story}>
     <figure className={styles.figure}>
       <div className={styles.scene}>
-        <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 760px) 88vw, 90vw" style={{ objectPosition: photo.position }} />
+        <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 760px) 88vw, 44vw" style={{ objectPosition: photo.position }} />
         <div className={styles.overlay}><p className={styles.kicker}>{eyebrow}</p><Heading id={titleId} className={styles.title}>{title}</Heading></div>
       </div>
       <figcaption className={styles.caption}>{photo.caption}</figcaption>

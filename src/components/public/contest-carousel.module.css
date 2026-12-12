@@ -7,7 +7,7 @@
 .controls button:disabled { opacity: .35; cursor: default; }
 .track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 28px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 4px 0 24px; scrollbar-color: var(--public-accent) var(--public-soft); }
 .slide { min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.slide article { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; background: white; border: 1px solid #62334e30; border-radius: 24px; overflow: hidden; }
+.slide article { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; background: white; border: 1px solid #244b6530; border-radius: 24px; overflow: hidden; }
 .slide figure { grid-column: auto; border-radius: 0; margin: 0; height: clamp(280px, 42vw, 540px); }
 .slide figure img { height: 100%; max-height: none; object-fit: contain; }
 .copy { padding: clamp(24px, 3.5vw, 48px); }
@@ -28,3 +28,11 @@
 .lecture span { font-size: .9rem; letter-spacing: .12em; }
 .lecture strong { font-size: clamp(2.4rem, 5vw, 5.5rem); line-height: 1.05; letter-spacing: -.04em; }
 @media (max-width: 760px) { .lecture { height: 300px; } }
+
+@media (min-width: 761px) {
+ .slide figure, .graphic, .lecture { height: clamp(280px, 48svh, 440px); }
+ .copy { padding: 24px; }
+ .copy h3 { font-size: clamp(24px, 2.5vw, 36px); margin: 12px 0 18px; }
+ .copy p, .copy a { font-size: 16px; line-height: 1.8; }
+ .lecture strong { font-size: 56px; }
+}

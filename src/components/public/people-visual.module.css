@@ -13,3 +13,11 @@
  .notes p { padding: 10px 8px; font-size: .75rem; }
  .notes p span { font-size: .625rem; }
 }
+
+@media (min-width: 761px) {
+ .art { margin: 0 auto; }
+ .person { max-height: 45svh; object-fit: contain; }
+ .notes { gap: 6px; }
+ .notes p { padding: 10px; font-size: 12px; }
+ .notes p span { font-size: 11px; }
+}

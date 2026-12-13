@@ -1,14 +1,15 @@
-.art { position: relative; isolation: isolate; min-width: 0; width: min(1120px, 100%); margin: 20px auto 0; }
-.angle { position: absolute; z-index: -1; inset: 8% -4% 60px; background: var(--public-gradient); clip-path: polygon(0 40%,80% 0,100% 100%,0 100%,10% 66%); opacity: .95; }
+.art { min-width: 0; width: min(1120px, 100%); margin: 20px auto 0; }
+.visual { position: relative; isolation: isolate; }
+.angle { position: absolute; z-index: -1; inset: 8% -4% 0; background: var(--public-gradient); clip-path: polygon(0 40%,80% 0,100% 100%,0 100%,10% 66%); opacity: .95; }
 .person { display: block; width: 100%; height: auto; filter: grayscale(1); }
 .notes { position: relative; color: white; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .notes p { margin: 0; background: var(--public-gradient); padding: 12px 18px; border-radius: 8px; font-size: 1rem; font-weight: 700; }
 .notes p span { display: block; font-size: .875rem; font-weight: 500; }
 @media(prefers-reduced-motion:no-preference) { .person { animation: enter 900ms cubic-bezier(.2,.7,.2,1) both; animation-play-state: var(--poster-play, running); } }
-@keyframes enter { from { opacity: 0; translate: 0 35px; } to { opacity: 1; translate: 0 0; } }
+@keyframes enter { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 @media(max-width:760px) {
  .art { margin-top: 0; }
- .angle { inset: 0 -4% 70px; }
+ .angle { inset: 0 -4%; }
  .notes { gap: 6px; margin-top: 12px; }
  .notes p { padding: 10px 8px; font-size: .75rem; }
  .notes p span { font-size: .625rem; }

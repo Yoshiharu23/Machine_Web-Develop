@@ -10,6 +10,14 @@ test("動きを減らす設定で、写真と本文を演出なしで閲覧で�
   const photo = page.getByRole("img", { name: "学び合う4人のサークルメンバー" });
   await photo.scrollIntoViewIfNeeded();
   await expect(photo).toBeVisible();
+  const poster = page.locator('section[aria-labelledby="learning-title"]');
+  const cards = poster.locator("p:has(span)");
+  await expect(cards).toHaveCount(3);
+  const background = poster.locator("[aria-hidden=true]:has(+ img)");
+  const photoBottom = await photo.evaluate(element => element.getBoundingClientRect().bottom);
+  const backgroundBottom = await background.evaluate(element => element.getBoundingClientRect().bottom);
+  const cardsTop = await cards.evaluateAll(items => Math.min(...items.map(item => item.getBoundingClientRect().top)));
+  expect(cardsTop - Math.max(photoBottom, backgroundBottom)).toBeGreaterThanOrEqual(12);
   await expect.poll(() => photo.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await page.locator("#departments-title").scrollIntoViewIfNeeded();
   await expect(page.locator("#departments-title")).toBeVisible();
@@ -93,9 +101,9 @@ test("コンテストと講演会の5枚をボタン・横スクロール・キ�
       return Math.abs(article - (await rail.boundingBox())!.x);
     }).toBeLessThan(3);
   };
-  await aligned("マーケティング分析コンテスト");
+  await aligned("CFA協会リサーチ・チャレンジ 日本大会優勝");
   await expect(previous).toBeDisabled();
-  for (const title of ["CFA協会リサーチ・チャレンジ 日本大会優勝", "CFA協会リサーチ・チャレンジ 2026", "日経STOCKリーグ", "講演会「データサイエンティストという職業」"]) {
+  for (const title of ["マーケティング分析コンテスト", "CFA協会リサーチ・チャレンジ 2026", "日経STOCKリーグ", "講演会「データサイエンティストという職業」"]) {
     await next.click();
     await aligned(title);
   }
@@ -103,9 +111,9 @@ test("コンテストと講演会の5枚をボタン・横スクロール・キ�
   await expect(rail.getByRole("heading", { name: "CFA協会リサーチ・チャレンジ 日本大会優勝", exact: true })).not.toBeInViewport();
   await rail.focus();
   await page.keyboard.press("Home");
-  await aligned("マーケティング分析コンテスト");
-  await page.keyboard.press("ArrowRight");
   await aligned("CFA協会リサーチ・チャレンジ 日本大会優勝");
+  await page.keyboard.press("ArrowRight");
+  await aligned("マーケティング分析コンテスト");
   const beforeWheel = await rail.evaluate(element => element.scrollLeft);
   await rail.hover();
   await page.mouse.wheel(900, 0);

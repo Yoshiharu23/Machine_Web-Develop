@@ -222,14 +222,14 @@
 .currentRow > div > .currentDetail { font-family: inherit; font-size: var(--public-body); font-weight: 400; line-height: 2; color: var(--public-muted); margin-top: 14px; max-width: 40em; }
 
 /* KOGA-inspired public design: indigo, geometric layouts and bold sans typography. */
-.posterHero { overflow: clip; background: var(--public-accent); color: white; margin-top: -108px; padding: 140px 0 0; }
+.posterHero { overflow: clip; background: white; color: var(--public-accent); margin-top: -108px; padding: 140px 0 0; }
 .posterStage { width: min(1480px, 94%); margin: auto; display: grid; grid-template-columns: 1fr; align-items: center; gap: 20px; }
 .posterCopy { --public-title: clamp(2.75rem,6.15vw,6.5rem); min-width: 0; grid-column: 1; grid-row: 1; position: relative; z-index: 2; }
-.posterCopy .eyebrow { color: white; font-size: var(--public-body); margin-bottom: 30px; }
+.posterCopy .eyebrow { color: var(--public-accent); font-size: var(--public-body); margin-bottom: 30px; }
 .posterHero .posterCopy h1 { font: 900 var(--public-title)/1.4 var(--public-serif); letter-spacing: -.055em; margin: 0; }
 .posterCopy h1 span { display: block; white-space: nowrap; }
 .posterStage > div:nth-child(2) { grid-column: 1; grid-row: 2; }
-.heroWordmark { padding: 20px 3% 35px; font: 900 clamp(3rem,10.5vw,10rem)/1.1 var(--public-serif); letter-spacing: -.07em; white-space: nowrap; color: #ffffff24; }
+.heroWordmark { padding: 20px 3% 35px; font: 900 clamp(3rem,10.5vw,10rem)/1.1 var(--public-serif); letter-spacing: -.07em; white-space: nowrap; color: #165e8324; }
 .posterBottom { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8%; padding: 64px max(6%,calc((100% - 1260px)/2)); background: #fff; color: var(--public-navy); align-items: center; }
 .posterBottom .lead { max-width: 42em; margin: 0; font-size: var(--public-body); }
 .posterCaption { font-size: 1rem; margin-bottom: 20px; }
@@ -249,7 +249,7 @@
 .photoSpread { display: grid; grid-template-columns: 1.6fr 1fr; gap: 30px; align-items: center; margin: 65px 0; }
 .photoSpread img { width: 100%; height: auto; object-fit: cover; aspect-ratio: 4/3; border-radius: 22px; }
 .photoSpread img:last-child { margin-top: 120px; }
-.homePage .values article { padding: 30px; border: none; border-radius: 18px; background: #f0f5f9; }
+.homePage .values article { padding: 30px; border: none; border-radius: 18px; background: var(--public-accent); color: white; --public-muted: #eaf1f6; --public-gold: white; }
 .homePage .number { font-family: var(--public-serif); font-style: normal; font-weight: 800; }
 .homePage .departmentsSection { background: var(--public-soft); }
 .homePage .department { grid-template-columns: 1fr 2fr; gap: 9%; padding-block: 58px; border-color: #c4d4e0; }
@@ -261,8 +261,8 @@
 .homePage .communityList { padding-top: 80px; }
 .homePage .communityList article { border-color: #c4d4e0; padding-block: 36px; }
 .homePage .communityList h3 { font-weight: 800; }
-.homePage .vision { background: var(--public-accent); padding-block: 110px; }
-.homePage .vision h2, .homePage .vision p, .homePage .vision a { color: white; }
+.homePage .vision { background: white; padding-block: 110px; }
+.homePage .vision h2, .homePage .vision p, .homePage .vision a { color: var(--public-accent); }
 .homePage .join { background: var(--public-soft); padding-block: 80px; }
 .homePage .awardNumber { font-family: var(--public-serif); font-weight: 800; transform: none; border-color: var(--public-accent); }
 @media(prefers-reduced-motion:no-preference) {
@@ -309,8 +309,8 @@
 .split { gap: 6%; }
 .split h2 { font-size: clamp(2rem, 3.8vw, 3.8rem); }
 .primaryLink { background: var(--public-accent); border-color: var(--public-accent); border-radius: 50px; }
-.vision { background: var(--public-accent); }
-.vision h2, .vision p, .vision a { color: white; }
+.vision { background: white; }
+.vision h2, .vision p, .vision a { color: var(--public-accent); }
 .department { --field-color: var(--public-accent); }
 .departmentArt { border-radius: 18px; }
 .contact { max-width: 1160px; }

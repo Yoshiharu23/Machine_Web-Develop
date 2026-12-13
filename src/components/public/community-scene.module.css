@@ -3,13 +3,13 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #165e83;
-  color: white;
+  background: white;
+  color: var(--public-accent);
   border-radius: 32px;
   padding: 270px 6% 330px;
   scroll-margin-top: 12px;
 }
-.scene:nth-child(2) { background: #124a68; }
+.scene:nth-child(2) { background: white; }
 .photos { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
 .photo { position: absolute; margin: 0; width: 34%; max-width: 430px; transform: translateY(var(--photo-shift, 0px)); }
 .photo img { display: block; width: 100%; height: auto; border-radius: 28px; }
@@ -17,16 +17,16 @@
 .photo:nth-child(2) { top: 45%; left: 1.5%; transform: translateY(calc(var(--photo-shift, 0px) * 1.35)); }
 .photo:nth-child(3) { bottom: 8%; right: 2%; width: 38%; transform: translateY(calc(var(--photo-shift, 0px) * 0.8)); }
 /* A soft backdrop follows the text, without turning the photos into a flat background. */
-.copy { position: relative; max-width: 650px; margin-inline: auto; text-shadow: 0 2px 14px #0b2538; }
-.copy::before { content: ""; position: absolute; inset: -40px -45px; z-index: -1; background: radial-gradient(ellipse, #103e58d9 20%, #103e5899 55%, transparent 73%); pointer-events: none; }
+.copy { position: relative; max-width: 650px; margin-inline: auto; text-shadow: 0 2px 14px white; }
+.copy::before { content: ""; position: absolute; inset: -40px -45px; z-index: -1; background: radial-gradient(ellipse, #fffffff2 20%, #ffffffd9 55%, transparent 73%); pointer-events: none; }
 .eyebrow { font-size: 15px; letter-spacing: .12em; font-weight: 700; text-align: center; margin: 0 0 24px; }
 .scene .copy h3 { font-size: clamp(36px, 4.8vw, 68px); font-weight: 900; line-height: 1.35; text-align: center; letter-spacing: -.04em; margin: 0 0 64px; overflow-wrap: anywhere; }
 .lead { font-size: clamp(23px, 2.6vw, 34px); font-weight: 800; line-height: 1.85; margin: 0; }
 .details { margin-top: 36px; font-size: 18px; line-height: 2; }
 .details p { margin: 0 0 20px; }
 .details .date, .details .note { font-size: 14px; }
-.source { display: inline-flex; gap: 16px; align-items: center; min-height: 48px; color: white; text-underline-offset: 6px; margin-bottom: 16px; }
-.source:focus-visible { outline: 3px solid white; outline-offset: 6px; }
+.source { display: inline-flex; gap: 16px; align-items: center; min-height: 48px; color: var(--public-accent); text-underline-offset: 6px; margin-bottom: 16px; }
+.source:focus-visible { outline: 3px solid var(--public-accent); outline-offset: 6px; }
 .caption { position: absolute; bottom: 26px; left: 6%; right: 6%; font-size: 12px; line-height: 1.8; margin: 0; }
 @media (max-width: 760px) {
   .stack { gap: 20px; }

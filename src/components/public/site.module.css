@@ -222,12 +222,12 @@
 .currentRow > div > .currentDetail { font-family: inherit; font-size: var(--public-body); font-weight: 400; line-height: 2; color: var(--public-muted); margin-top: 14px; max-width: 40em; }
 
 /* KOGA-inspired public design: indigo, geometric layouts and bold sans typography. */
-.posterHero { overflow: clip; background: white; color: var(--public-accent); margin-top: -108px; padding: 140px 0 0; }
+.posterHero { overflow: clip; background: white; color: var(--public-accent); padding: 140px 0 0; }
 .posterStage { width: min(1480px, 94%); margin: auto; display: grid; grid-template-columns: 1fr; align-items: center; gap: 20px; }
 .posterCopy { --public-title: clamp(2.75rem,6.15vw,6.5rem); min-width: 0; grid-column: 1; grid-row: 1; position: relative; z-index: 2; }
 .posterCopy .eyebrow { color: var(--public-accent); font-size: var(--public-body); margin-bottom: 30px; }
-.posterHero .posterCopy h1 { font: 900 var(--public-title)/1.4 var(--public-serif); letter-spacing: -.055em; margin: 0; }
-.posterCopy h1 span { display: block; white-space: nowrap; }
+.posterHero .posterCopy h2 { font: 900 var(--public-title)/1.4 var(--public-serif); letter-spacing: -.055em; margin: 0; }
+.posterCopy h2 span { display: block; white-space: nowrap; }
 .posterStage > div:nth-child(2) { grid-column: 1; grid-row: 2; }
 .heroWordmark { padding: 20px 3% 35px; font: 900 clamp(3rem,10.5vw,10rem)/1.1 var(--public-serif); letter-spacing: -.07em; white-space: nowrap; color: #8d285f24; }
 .posterBottom { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8%; padding: 64px max(6%,calc((100% - 1260px)/2)); background: #fff; color: var(--public-navy); align-items: center; }
@@ -266,18 +266,18 @@
 .homePage .join { background: var(--public-gradient-soft); padding-block: 80px; }
 .homePage .awardNumber { font-family: var(--public-serif); font-weight: 800; transform: none; border-color: var(--public-accent); }
 @media(prefers-reduced-motion:no-preference) {
- .posterCopy h1 span { animation: headlineIn 600ms cubic-bezier(.2,.7,.2,1) both; }
- .posterCopy h1 span:nth-child(2) { animation-delay: 700ms; }
- .posterCopy h1 span:nth-child(3) { animation-delay: 1400ms; }
+ .posterCopy h2 span { animation: headlineIn 600ms cubic-bezier(.2,.7,.2,1) both; animation-play-state: var(--poster-play, running); }
+ .posterCopy h2 span:nth-child(2) { animation-delay: 700ms; }
+ .posterCopy h2 span:nth-child(3) { animation-delay: 1400ms; }
  .homePage a > span { transition: transform .25s; }
  .homePage a:hover > span { transform: translateX(5px); }
  .photoSpread img { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
  .photoSpread img:hover { transform: translateY(-8px); }
 }
 @keyframes headlineIn { from { opacity: 0; translate: 0 .55em; } to { opacity: 1; translate: 0 0; } }
-@media(max-width:1050px) { .posterHero { margin-top: -160px; padding-top: 195px; } .posterBottom { gap: 5%; } }
+@media(max-width:1050px) { .posterHero { padding-top: 195px; } .posterBottom { gap: 5%; } }
 @media(max-width:760px) {
- .posterHero { margin-top: 0; padding-top: 34px; }
+ .posterHero { padding-top: 34px; }
  .posterStage { display: flex; flex-direction: column; width: 88%; gap: 26px; }
  .posterCopy { width: 100%; }
  .posterCopy .eyebrow { font-size: 1rem; margin-bottom: 18px; }

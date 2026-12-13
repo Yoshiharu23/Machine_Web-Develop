@@ -1,11 +1,11 @@
 .sequence { position: relative; isolation: isolate; margin-top: -108px; }
-.sequence .first > section { margin-top: 0; }
+.third { position: relative; z-index: 2; min-height: 100svh; background: white; }
 .first { position: relative; background: white; }
 .second { position: relative; z-index: 1; background: var(--public-gradient-soft); }
 .scrollCue { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 0; padding: 0 24px 32px; color: var(--public-accent); font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
 .scrollCue span:last-child { font-size: 1.5rem; }
 @media (prefers-reduced-motion: no-preference) {
-  .sequence[data-ready="true"] > .first { position: sticky; top: var(--first-top, 0px); }
+  .sequence[data-ready="true"] > [data-sticky-scene] { position: sticky; top: var(--scene-top, 0px); }
 }
 @media (max-width: 1050px) { .sequence { margin-top: -160px; } }
 @media (max-width: 760px) { .sequence { margin-top: 0; } }

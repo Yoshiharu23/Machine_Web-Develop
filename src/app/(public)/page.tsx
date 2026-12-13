@@ -7,6 +7,7 @@ import { CommunityStories } from "@/components/public/community-stories";
 import { PhotoStory, departmentPhotos } from "@/components/public/photo-story";
 import photoStyles from "@/components/public/photo-story.module.css";
 import { FieldGraphic } from "@/components/public/field-graphic";
+import { OpeningHero } from "@/components/public/opening-hero";
 import { HeroSequence } from "@/components/public/hero-sequence";
 import { ChallengeHero } from "@/components/public/challenge-hero";
 import { PeopleVisual } from "@/components/public/people-visual";
@@ -21,18 +22,18 @@ export const metadata: Metadata = {
 };
 export default function HomePage() {
   return <main id="main-content" tabIndex={-1} className={styles.homePage}>
-    <HeroSequence first={<section className={styles.posterHero} aria-labelledby="hero-title">
-
-      <div className={styles.posterStage}>
-        <div className={styles.posterCopy}>
-          <p className={styles.eyebrow}>創設{circleFacts.year}年目の学術サークル</p>
-          <h1 id="hero-title"><span>経済を読む。</span><span>モデルを理解する。</span><span>自分でつくる。</span></h1>
+    <HeroSequence first={<OpeningHero />} second={<ChallengeHero />}>
+      <section className={styles.posterHero} aria-labelledby="learning-title">
+        <div className={styles.posterStage}>
+          <div className={styles.posterCopy}>
+            <p className={styles.eyebrow}>創設{circleFacts.year}年目の学術サークル</p>
+            <h2 id="learning-title"><span>経済を読む。</span><span>モデルを理解する。</span><span>自分でつくる。</span></h2>
+          </div>
+          <PeopleVisual />
         </div>
-        <PeopleVisual />
-
-      </div>
-      <div className={styles.heroWordmark} aria-hidden="true">Machine Economics</div>
-    </section>}><ChallengeHero /></HeroSequence>
+        <div className={styles.heroWordmark} aria-hidden="true">Machine Economics</div>
+      </section>
+    </HeroSequence>
       <div className={styles.posterBottom}>
         <p className={styles.lead}>マシンエコノミクスは、経済学・AI(機械学習)・プログラミングを学ぶ45人が集まる、若く勢いのあるサークルです。研究も制作も地域との活動も、自分たちで広げています。</p>
         <div><p className={styles.posterCaption}>経済学も、コードも。興味のあるところから。</p><Link href="/circle" className={styles.primaryLink}>私たちについて <span aria-hidden="true">↗</span></Link></div>

@@ -4,7 +4,7 @@ import styles from "./challenge-hero.module.css";
 export function ChallengeHero() {
   return <section id="challenge" className={styles.stage} aria-labelledby="challenge-title">
     <div className={styles.backdrop} aria-hidden="true" />
-    <div className={styles.masthead}><span>MACHINE ECONOMICS</span><span>02 / 02 — OUR ENERGY</span></div>
+    <div className={styles.masthead}><span>MACHINE ECONOMICS</span><span>02 / 03 — OUR ENERGY</span></div>
     <div className={styles.copy}>
       <p className={styles.kicker}>ひとりの「やってみたい」から。</p>
       <h2 id="challenge-title"><span>その熱量が、</span><span>次の挑戦を</span><span className={styles.accent}>動かす。</span></h2>

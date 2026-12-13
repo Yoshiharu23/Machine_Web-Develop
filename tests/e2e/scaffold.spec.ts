@@ -6,7 +6,7 @@ test("公開入口からログインへ移動し、ホームへ戻れる", async
   await page.goto("/");
   await expect(page).toHaveTitle(/Machine Economics/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("経済を読む。");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("一緒にコーヒーを飲もう");
   await page.getByRole("link", { name: "会員ログイン" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("heading", { name: "会員ログイン" })).toBeVisible();

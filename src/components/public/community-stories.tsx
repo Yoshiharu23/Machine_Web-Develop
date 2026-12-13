@@ -15,6 +15,11 @@ const galleries = {
     { src: "/photos/kusatsu-tour-members-1.webp", width: 1000, height: 1333, alt: "草津市キャンパスツアーの教室で集まったサークルメンバー" },
     { src: "/photos/kusatsu-tour-members-2.webp", width: 1200, height: 900, alt: "体験企画の道具を囲む草津市キャンパスツアーのメンバー" },
   ],
+  "bkc-festival": [
+    { src: "/photos/bkc-festival-classroom.webp", width: 1280, height: 720, alt: "BKC学園祭で仮想投資ゲームのグラフをスクリーンに映した教室" },
+    { src: "/photos/bkc-festival-display.webp", width: 1280, height: 720, alt: "ゲーム画面を表示した大型モニターと、教室の机を囲む来場者" },
+    { src: "/photos/bkc-festival-game.webp", width: 1280, height: 720, alt: "参加者と一緒にパソコンをのぞき込むマシンエコノミクスのメンバー" },
+  ],
 };
 
 export function CommunityStories({ detailed = false }: { detailed?: boolean }) {
@@ -38,7 +43,7 @@ export function CommunityStories({ detailed = false }: { detailed?: boolean }) {
           <p className={styles.note}>{activity.sourceNote}</p>
         </div>}
       </div>
-      <p className={styles.caption}>{activity.id === "ritsumei-no-ie" ? "写真：2026年度の立命の家／本文は2025年度の開催報告" : "写真：草津市キャンパスツアーの活動風景"}</p>
+      <p className={styles.caption}>{activity.caption}</p>
     </CommunityScene>
   ))}</div>;
 }

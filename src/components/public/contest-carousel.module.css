@@ -3,17 +3,17 @@
 .toolbar p { font-size: 1rem; font-weight: 700; margin: 0; color: var(--public-accent); }
 .controls { display: none; align-items: center; gap: 16px; white-space: nowrap; font-weight: 800; color: var(--public-accent); }
 .carousel[data-ready="true"] .controls { display: flex; }
-.controls button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--public-accent); background: var(--public-accent); color: white; font: inherit; font-size: 1.5rem; cursor: pointer; }
+.controls button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--public-accent); background: var(--public-gradient); color: white; font: inherit; font-size: 1.5rem; cursor: pointer; }
 .controls button:disabled { opacity: .35; cursor: default; }
 .track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 28px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 4px 0 24px; scrollbar-color: var(--public-accent) var(--public-soft); }
 .slide { min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.slide article { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; background: white; border: 1px solid #244b6530; border-radius: 24px; overflow: hidden; }
+.slide article { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; background: var(--public-gradient); color: white; border: 1px solid #71405c30; border-radius: 24px; overflow: hidden; }
 .slide figure { grid-column: auto; border-radius: 0; margin: 0; height: clamp(280px, 42vw, 540px); }
 .slide figure img { height: 100%; max-height: none; object-fit: contain; }
-.copy { padding: clamp(24px, 3.5vw, 48px); }
+.copy { --public-accent: white; --public-navy: white; --public-muted: #f7edf3; --public-gold: white; padding: clamp(24px, 3.5vw, 48px); }
 .copy h3 { font-size: clamp(1.7rem, 3.2vw, 3.25rem); line-height: 1.45; margin: 16px 0 24px; }
 .copy p { line-height: 1.9; }
-.graphic { height: clamp(280px, 42vw, 540px); display: grid; place-items: center; background: var(--public-soft); padding: 32px; }
+.graphic { height: clamp(280px, 42vw, 540px); display: grid; place-items: center; background: var(--public-gradient-soft); padding: 32px; }
 .graphic > * { width: min(100%, 420px); }
 @media (max-width: 760px) {
  .toolbar { align-items: start; flex-direction: column; gap: 12px; }
@@ -24,7 +24,7 @@
  .slide article { display: flex; flex-direction: column; align-items: stretch; border-radius: 16px; }
  .slide figure, .graphic { height: 300px; }
 }
-.lecture { height: clamp(280px, 42vw, 540px); display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 28px; padding: clamp(24px, 4vw, 56px); color: white; background: var(--public-accent); }
+.lecture { height: clamp(280px, 42vw, 540px); display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 28px; padding: clamp(24px, 4vw, 56px); color: var(--public-accent); background: white; }
 .lecture span { font-size: .9rem; letter-spacing: .12em; }
 .lecture strong { font-size: clamp(2.4rem, 5vw, 5.5rem); line-height: 1.05; letter-spacing: -.04em; }
 @media (max-width: 760px) { .lecture { height: 300px; } }
@@ -36,3 +36,6 @@
  .copy p, .copy a { font-size: 16px; line-height: 1.8; }
  .lecture strong { font-size: 56px; }
 }
+
+.carousel .slide .copy a > span { background: white; color: #8d285f; }
+.carousel .copy a:focus-visible { outline-color: white; }

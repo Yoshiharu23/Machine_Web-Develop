@@ -122,6 +122,7 @@ test("地域活動の写真は重ならず、スクロールで上へ動き、�
   await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const route of ["/", "/activities"]) {
     await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
     for (const id of ["ritsumei-no-ie", "kusatsu-tour"]) {
       const scene = page.locator(`#${id}`);
       const photos = scene.locator("[data-community-photo]");
@@ -130,6 +131,9 @@ test("地域活動の写真は重ならず、スクロールで上へ動き、�
       const offset = () => photos.first().evaluate(e => e.getBoundingClientRect().top - e.closest("article")!.getBoundingClientRect().top);
       await page.evaluate(y => window.scrollTo(0, y), start);
       await expect.poll(() => scene.evaluate(e => e.style.getPropertyValue("--photo-shift"))).not.toBe("");
+      // The motion preference change can set --photo-shift before the scroll frame runs.
+      await page.evaluate(() => new Promise<void>(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
       const before = await offset();
       await page.evaluate(y => window.scrollTo(0, y + 240), start);
       await expect.poll(offset).toBeLessThan(before - 15);

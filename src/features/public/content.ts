@@ -45,8 +45,21 @@ export const values = [
   { number: "03", title: "分析や制作で試してみる。", text: "知識を身につけるだけでなく、分析・制作・発表へ。学びを実践につなげていきます。" },
 ] as const;
 export const communityActivities = [
-  { id: "ritsumei-no-ie", title: "立命の家", text: "地域の小学生が大学生と学ぶ体験型の交流企画。2025年夏、マシンエコノミクスは「お金の使い方大研究 〜投資すごろく〜」を担当しました。", detail: "2025年8月22・23日にBKCで開催。学生団体が専門分野を活かした7つの体験教室を開き、地域の小学生と交流しました。経済の学びを、子どもたちが楽しみながら体験できる企画につなげています。", sourceLabel: "立命館大学の開催報告", href: "https://www.ritsumei.ac.jp/sports-culture/culture/topics/detail/?id=925", date: "2025-09-18", dateLabel: "2025年9月18日", dateType: "記事掲載日", sourceNote: "大学の開催報告にサークル名と担当企画が掲載されています。" },
-  { id: "kusatsu-tour", title: "草津市キャンパスツアー", text: "草津市の中学生がBKCで大学の学びに触れる「立命館大学キャンパス体験ツアー」に参加しています。地域の子どもたちと大学をつなぐ活動です。", detail: "草津市の2025年度報告では、市内6中学校の1年生を対象に、SDGsのパネルディスカッションと、大学教員・学生団体による12の体験プログラムを実施。将来の進路や、地域と世界の課題を考える機会として紹介されています。", sourceLabel: "草津市の事業紹介", href: "https://www.city.kusatsu.shiga.jp/kosodate/kyoiku/kyoiku/report/r7/kyoikusomu180.html", date: "2025-09-12", dateLabel: "2025年9月12日", dateType: "記事更新日", sourceNote: "リンク先は事業全体の紹介です。サークルの参加は運営者確認によるものです。" },
+  { id: "ritsumei-no-ie", title: "立命の家", caption: "写真：2026年度の立命の家／本文は2025年度の開催報告", text: "地域の小学生が大学生と学ぶ体験型の交流企画。2025年夏、マシンエコノミクスは「お金の使い方大研究 〜投資すごろく〜」を担当しました。", detail: "2025年8月22・23日にBKCで開催。学生団体が専門分野を活かした7つの体験教室を開き、地域の小学生と交流しました。経済の学びを、子どもたちが楽しみながら体験できる企画につなげています。", sourceLabel: "立命館大学の開催報告", href: "https://www.ritsumei.ac.jp/sports-culture/culture/topics/detail/?id=925", date: "2025-09-18", dateLabel: "2025年9月18日", dateType: "記事掲載日", sourceNote: "大学の開催報告にサークル名と担当企画が掲載されています。" },
+  { id: "kusatsu-tour", title: "草津市キャンパスツアー", caption: "写真：草津市キャンパスツアーの活動風景", text: "草津市の中学生がBKCで大学の学びに触れる「立命館大学キャンパス体験ツアー」に参加しています。地域の子どもたちと大学をつなぐ活動です。", detail: "草津市の2025年度報告では、市内6中学校の1年生を対象に、SDGsのパネルディスカッションと、大学教員・学生団体による12の体験プログラムを実施。将来の進路や、地域と世界の課題を考える機会として紹介されています。", sourceLabel: "草津市の事業紹介", href: "https://www.city.kusatsu.shiga.jp/kosodate/kyoiku/kyoiku/report/r7/kyoikusomu180.html", date: "2025-09-12", dateLabel: "2025年9月12日", dateType: "記事更新日", sourceNote: "リンク先は事業全体の紹介です。サークルの参加は運営者確認によるものです。" },
+  {
+    id: "bkc-festival",
+    title: "BKC学園祭",
+    text: "2026年のBKC学園祭では、子どもも楽しめる仮想投資ゲームを作りました。性別を問わず幅広い世代の方が、ニュースを手がかりに投資先を選び、AIと対決しました。",
+    detail: "ノーマルモードでは、短いニュースを読んで、仮想の100万円を5社の株と現金に25万円ずつ振り分けます。20営業日後の実際の株価をもとに、自分とAIのどちらの資産が多いかを比べます。",
+    href: "https://quant-royale-2026.rits-itsuki0709.chatgpt.site/",
+    sourceLabel: "100万円投資バトル2026で遊ぶ",
+    sourceNote: "参加コードなしで1問練習できます。",
+    date: "2026",
+    dateLabel: "2026年",
+    dateType: "開催年",
+    caption: "写真：2026年の立命館大学BKC学園祭での仮想投資ゲーム体験",
+  },
 ] as const;
 export const activities = [
   { id: "stock-league", category: "ファイナンス", title: "日経STOCKリーグ", description: "経済や株式投資について学び、企業を調べ、社会への理解を深める金融・経済学習コンテスト。ファイナンス部門の過去の活動例として紹介されています。", source: "2025年のサークル紹介資料に掲載", field: "finance" },

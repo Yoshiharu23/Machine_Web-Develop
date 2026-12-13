@@ -33,6 +33,13 @@ test("活動の出典・日付・外部リンクを示し、現在と過去を�
   await expect(lecture.getByRole("link")).toHaveAttribute("href", "https://www.ritsumei.ac.jp/ec/info/detail/?id=364");
   await expect(page.locator("#community")).toContainText("立命の家");
   await expect(page.locator("#community")).toContainText("草津市キャンパスツアー");
+  const festival = page.locator("#community #bkc-festival");
+  await expect(festival.getByRole("heading")).toHaveText("BKC学園祭");
+  await expect(festival).toContainText("子どもも楽しめる仮想投資ゲーム");
+  await expect(festival).toContainText("性別を問わず幅広い世代");
+  await expect(festival).toContainText("20営業日後の実際の株価");
+  await expect(festival.getByRole("link", { name: /100万円投資バトル2026で遊ぶ/ })).toHaveAttribute("href", "https://quant-royale-2026.rits-itsuki0709.chatgpt.site/");
+  await expect(festival.locator("time")).toHaveAttribute("datetime", "2026");
   await expect(page.locator("#past")).toContainText("過去の取り組み");
   await expect(page.locator("#ritsumei-no-ie")).toContainText("投資すごろく");
   await expect(page.locator("#ritsumei-no-ie time")).toHaveAttribute("datetime", "2025-09-18");

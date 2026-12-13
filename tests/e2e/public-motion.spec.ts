@@ -123,7 +123,9 @@ test("地域活動の写真は重ならず、スクロールで上へ動き、�
   for (const route of ["/", "/activities"]) {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
-    for (const id of ["ritsumei-no-ie", "kusatsu-tour"]) {
+    const ids = ["ritsumei-no-ie", "kusatsu-tour", "bkc-festival"];
+    expect(await page.locator("[data-community-scene]").evaluateAll(scenes => scenes.map(s => s.id))).toEqual(ids);
+    for (const id of ids) {
       const scene = page.locator(`#${id}`);
       const photos = scene.locator("[data-community-photo]");
       await expect(photos).toHaveCount(3);
@@ -134,6 +136,8 @@ test("地域活動の写真は重ならず、スクロールで上へ動き、�
       // The motion preference change can set --photo-shift before the scroll frame runs.
       await page.evaluate(() => new Promise<void>(resolve =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      await expect.poll(() => photos.locator("img").evaluateAll(images =>
+        images.filter(image => (image as HTMLImageElement).naturalWidth > 0).length)).toBe(3);
       const before = await offset();
       await page.evaluate(y => window.scrollTo(0, y + 240), start);
       await expect.poll(offset).toBeLessThan(before - 15);

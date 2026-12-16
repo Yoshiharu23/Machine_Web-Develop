@@ -29,22 +29,45 @@
 .source:focus-visible { outline: 3px solid var(--public-accent); outline-offset: 6px; }
 .caption { position: absolute; bottom: 26px; left: 6%; right: 6%; font-size: 12px; line-height: 1.8; margin: 0; }
 @media (max-width: 760px) {
-  .stack { gap: 20px; }
-  .scene { border-radius: 22px; padding: 240px 7% 310px; }
-  .photo { width: 50%; }
-  .photo img { border-radius: 18px; }
-  .photo:nth-child(1) { top: 6%; left: 48%; }
-  .photo:nth-child(2) { top: 42%; left: 2%; width: 44%; }
-  .photo:nth-child(3) { bottom: 7%; right: 2%; width: 50%; }
-  .eyebrow { font-size: 11px; letter-spacing: .06em; }
-  .scene .copy h3 { font-size: clamp(28px, 7.5vw, 50px); margin-bottom: 40px; }
-  .lead { font-size: 23px; line-height: 1.9; }
-  .details { font-size: 16px; }
-  .copy::before { inset: -25px -20px; }
-  .caption { font-size: 10px; }
+  .scene {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "main main" "copy copy" "left right" "caption caption";
+    column-gap: 10px;
+    width: min(100%, 540px);
+    margin-inline: auto;
+    border-radius: 0;
+    padding: 40px 0 0;
+  }
+  /* Keep the portrait and landscape photos at equal height without cropping. */
+  .scene[id="kusatsu-tour"] { grid-template-columns: 9fr 16fr; }
+  .photos { display: contents; }
+  .scene .photo {
+    position: static;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    transform: translateY(calc(var(--photo-shift, 0px) * .16));
+  }
+  .photo img { border-radius: 14px; }
+  .photo:nth-child(1) {
+    grid-area: main;
+    margin-bottom: 40px;
+    transform: translateY(clamp(-40px, var(--photo-shift, 0px), 20px));
+  }
+  .photo:nth-child(2) { grid-area: left; }
+  .photo:nth-child(3) { grid-area: right; }
+  .copy { grid-area: copy; text-shadow: none; margin: 0 0 36px; }
+  .copy::before { content: none; }
+  .eyebrow { font-size: 12px; letter-spacing: .06em; margin-bottom: 10px; }
+  .scene .copy h3 { font-size: clamp(30px, 8.6vw, 44px); margin-bottom: 18px; }
+  .lead { font-size: clamp(17px, 4.6vw, 21px); font-weight: 700; line-height: 1.85; }
+  .details { margin-top: 20px; font-size: 16px; line-height: 1.85; color: var(--public-navy); }
+  .details p:last-child { margin-bottom: 0; }
+  .caption { grid-area: caption; position: static; margin-top: 26px; color: var(--public-muted); font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .photo, .photo:nth-child(2), .photo:nth-child(3) { transform: none; }
+  .scene .photo:nth-child(n) { transform: none; }
 }
 
 @media (min-width: 761px) {

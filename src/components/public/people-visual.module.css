@@ -5,7 +5,7 @@
 .notes { position: relative; color: white; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .notes p { margin: 0; background: var(--public-gradient); padding: 12px 18px; border-radius: 8px; font-size: 1rem; font-weight: 700; }
 .notes p span { display: block; font-size: .875rem; font-weight: 500; }
-@media(prefers-reduced-motion:no-preference) { .person { animation: enter 900ms cubic-bezier(.2,.7,.2,1) both; animation-play-state: var(--poster-play, running); } }
+@media(prefers-reduced-motion:no-preference) { .person { animation: enter 900ms cubic-bezier(.2,.7,.2,1) both; } }
 @keyframes enter { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 @media(max-width:760px) {
  .art { margin-top: 0; }
@@ -16,8 +16,7 @@
 }
 
 @media (min-width: 761px) {
- .art { margin: 0 auto; }
- .person { max-height: 45svh; object-fit: contain; }
+ .art { grid-area: 1 / 1; place-self: end; width: min(69%, 104svh, 1120px); margin: 0; }
  .notes { gap: 6px; }
  .notes p { padding: 10px; font-size: 12px; }
  .notes p span { font-size: 11px; }

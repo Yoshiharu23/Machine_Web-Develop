@@ -3,8 +3,7 @@ import { expect, test } from "@playwright/test";
 test("動きを減らす設定で、写真と本文を演出なしで閲覧できる", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("一緒にコーヒーを飲もう");
-  await expect(page.locator("#learning-title")).toHaveText("経済を読む。モデルを理解する。自分でつくる。");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("経済を読む。モデルを理解する。自分でつくる。");
   await expect(page.locator("[data-hero-first]")).toHaveCSS("position", "relative");
   await expect(page.locator("#challenge-title")).toHaveText("その熱量が、次の挑戦を動かす。");
   const photo = page.getByRole("img", { name: "学び合う4人のサークルメンバー" });
@@ -19,8 +18,9 @@ test("動きを減らす設定で、写真と本文を演出なしで閲覧で�
   const cardsTop = await cards.evaluateAll(items => Math.min(...items.map(item => item.getBoundingClientRect().top)));
   expect(cardsTop - Math.max(photoBottom, backgroundBottom)).toBeGreaterThanOrEqual(12);
   await expect.poll(() => photo.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await page.locator("#departments-title").scrollIntoViewIfNeeded();
-  await expect(page.locator("#departments-title")).toBeVisible();
+  await page.getByRole("link", { name: "3つの部門", exact: true }).click();
+  await expect(page).toHaveURL(/#departments$/);
+  await expect(page.locator("#departments-title")).toBeInViewport();
   expect(await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === "running").length)).toBe(0);
   await expect(page.getByRole("link", { name: "ファイナンスを知る" })).toBeVisible();
 });
@@ -30,7 +30,6 @@ test("JavaScriptを無効にしても公開の本文と部門リンクが使え�
   try {
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.locator("#hero-title")).toBeVisible();
     await expect(page.locator("#learning-title")).toBeVisible();
     await expect(page.locator("#challenge-title")).toBeVisible();
     await expect(page.locator("[data-hero-first]")).toHaveCSS("position", "relative");
@@ -46,34 +45,34 @@ test("JavaScriptを無効にしても公開の本文と部門リンクが使え�
 });
 
 
-test("冒頭の3画面をスクロールで往復し、その後の活動へ進める", async ({ page }) => {
+test("冒頭の2画面をスクロールで往復し、その後の活動へ進める", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const first = page.locator("[data-hero-first]");
   const second = page.locator("[data-hero-second]");
-  const third = page.locator("[data-hero-third]");
-  await expect(first.locator("h1")).toHaveText("一緒にコーヒーを飲もう");
+  await expect(first.locator("h1")).toHaveText("経済を読む。モデルを理解する。自分でつくる。");
   await expect(second.locator("h2")).toHaveText("その熱量が、次の挑戦を動かす。");
-  await expect(third.locator("h2")).toHaveText("経済を読む。モデルを理解する。自分でつくる。");
   await expect.poll(() => first.locator("img").evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  for (const [current, next] of [[first, second], [second, third]]) {
-    await expect(current).toHaveCSS("position", "sticky");
-    // A short scene pins only once its own top reaches the viewport top.
-    const start = await current.evaluate(element => {
-      const rect = element.getBoundingClientRect();
-      return window.scrollY + rect.top + Math.max(0, rect.height - window.innerHeight) + 120;
-    });
-    await page.evaluate(y => window.scrollTo(0, y), start);
-    const pinned = (await current.boundingBox())!.y;
-    const before = (await next.boundingBox())!.y;
-    await page.evaluate(y => window.scrollTo(0, y + 180), start);
-    await expect.poll(async () => (await next.boundingBox())!.y).toBeLessThan(before - 150);
-    expect(Math.abs((await current.boundingBox())!.y - pinned)).toBeLessThan(3);
-    await expect.poll(() => next.locator("img").evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  }
-  await third.locator("h2").scrollIntoViewIfNeeded();
-  await expect(third.locator("h2 span").last()).toHaveCSS("opacity", "1");
+  await expect(second).toContainText("02 / 02");
+  await expect(page.locator("[data-hero-third]")).toHaveCount(0);
+  await expect(first.locator("h1")).toHaveCSS("color", "rgb(141, 40, 95)");
+  await expect(first).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(first).toHaveCSS("position", "sticky");
+  // A short scene pins only once its own top reaches the viewport top.
+  const start = await first.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return window.scrollY + rect.top + Math.max(0, rect.height - window.innerHeight) + 120;
+  });
+  await page.evaluate(y => window.scrollTo(0, y), start);
+  const pinned = (await first.boundingBox())!.y;
+  const before = (await second.boundingBox())!.y;
+  await page.evaluate(y => window.scrollTo(0, y + 180), start);
+  await expect.poll(async () => (await second.boundingBox())!.y).toBeLessThan(before - 150);
+  expect(Math.abs((await first.boundingBox())!.y - pinned)).toBeLessThan(3);
+  await expect.poll(() => second.locator("img").evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await second.locator("h2").scrollIntoViewIfNeeded();
+  await expect(second.locator("h2")).toBeInViewport();
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(first.locator("h1")).toBeInViewport();
   await expect(second).not.toBeInViewport();
@@ -137,6 +136,12 @@ test("地域活動の写真は重ならず、スクロールで上へ動き、�
       const scene = page.locator(`#${id}`);
       const photos = scene.locator("[data-community-photo]");
       await expect(photos).toHaveCount(3);
+      const mobile = await page.evaluate(() => matchMedia("(max-width: 760px)").matches);
+      if (mobile) {
+        const overlay = await scene.locator("h3").evaluate(title =>
+          getComputedStyle(title.parentElement!, "::before").content);
+        expect(overlay).toBe("none");
+      }
       const start = await scene.evaluate(e => window.scrollY + e.getBoundingClientRect().top);
       const offset = () => photos.first().evaluate(e => e.getBoundingClientRect().top - e.closest("article")!.getBoundingClientRect().top);
       await page.evaluate(y => window.scrollTo(0, y), start);
@@ -154,10 +159,15 @@ test("地域活動の写真は重ならず、スクロールで上へ動き、�
       const height = await scene.evaluate(e => e.getBoundingClientRect().height);
       for (const progress of [0, 0.25, 0.5, 0.75, 1]) {
         await page.evaluate(y => window.scrollTo(0, y), start + progress * height);
-        await expect.poll(() => photos.evaluateAll(elements => {
+        await expect.poll(() => scene.evaluate((article, mobile) => {
+          const elements = Array.from(article.querySelectorAll("[data-community-photo]"));
+          if (mobile) {
+            const copy = article.querySelector("h3")!.parentElement!;
+            elements.push(copy, article.lastElementChild!);
+          }
           const boxes = elements.map(e => e.getBoundingClientRect());
           return boxes.every((a, i) => boxes.slice(i + 1).every(b => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
-        })).toBe(true);
+        }, mobile)).toBe(true);
       }
       await page.emulateMedia({ reducedMotion: "reduce" });
       for (const photo of await photos.all()) await expect(photo).toHaveCSS("transform", "none");
@@ -174,7 +184,7 @@ test("PCの冒頭と各紹介が1画面の高さに収まる", async ({ page }, 
     await page.setViewportSize(viewport);
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    for (const selector of ["[data-hero-first]", "#challenge", "[data-hero-third]"]) {
+    for (const selector of ["[data-hero-first]", "#challenge"]) {
       expect((await page.locator(selector).boundingBox())!.height, selector).toBeLessThanOrEqual(viewport.height + 1);
     }
     const units = page.locator('#current-activities article, #departments article, [data-community-scene]');

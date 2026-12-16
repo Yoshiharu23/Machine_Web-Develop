@@ -136,6 +136,12 @@ test("地域活動の写真は重ならず、スクロールで上へ動き、�
       const scene = page.locator(`#${id}`);
       const photos = scene.locator("[data-community-photo]");
       await expect(photos).toHaveCount(3);
+      const mobile = await page.evaluate(() => matchMedia("(max-width: 760px)").matches);
+      if (mobile) {
+        const overlay = await scene.locator("h3").evaluate(title =>
+          getComputedStyle(title.parentElement!, "::before").content);
+        expect(overlay).toBe("none");
+      }
       const start = await scene.evaluate(e => window.scrollY + e.getBoundingClientRect().top);
       const offset = () => photos.first().evaluate(e => e.getBoundingClientRect().top - e.closest("article")!.getBoundingClientRect().top);
       await page.evaluate(y => window.scrollTo(0, y), start);
@@ -153,10 +159,15 @@ test("地域活動の写真は重ならず、スクロールで上へ動き、�
       const height = await scene.evaluate(e => e.getBoundingClientRect().height);
       for (const progress of [0, 0.25, 0.5, 0.75, 1]) {
         await page.evaluate(y => window.scrollTo(0, y), start + progress * height);
-        await expect.poll(() => photos.evaluateAll(elements => {
+        await expect.poll(() => scene.evaluate((article, mobile) => {
+          const elements = Array.from(article.querySelectorAll("[data-community-photo]"));
+          if (mobile) {
+            const copy = article.querySelector("h3")!.parentElement!;
+            elements.push(copy, article.lastElementChild!);
+          }
           const boxes = elements.map(e => e.getBoundingClientRect());
           return boxes.every((a, i) => boxes.slice(i + 1).every(b => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
-        })).toBe(true);
+        }, mobile)).toBe(true);
       }
       await page.emulateMedia({ reducedMotion: "reduce" });
       for (const photo of await photos.all()) await expect(photo).toHaveCSS("transform", "none");

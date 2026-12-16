@@ -28,7 +28,9 @@ export function CommunityStories({ detailed = false }: { detailed?: boolean }) {
       <div className={styles.photos}>
         {galleries[activity.id].map((photo, photoIndex) => (
           <figure key={photo.src} className={styles.photo} data-community-photo={photoIndex + 1}>
-            <Image {...photo} alt={photo.alt} sizes="(max-width: 760px) 55vw, 32vw" />
+            <Image {...photo} alt={photo.alt} sizes={photoIndex === 0
+              ? "(max-width: 760px) min(88vw, 540px), 32vw"
+              : "(max-width: 760px) min(57vw, 350px), 32vw"} />
           </figure>
         ))}
       </div>

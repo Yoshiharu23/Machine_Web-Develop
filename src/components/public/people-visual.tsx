@@ -5,7 +5,7 @@ export function PeopleVisual() {
   return <div className={styles.art}>
     <div className={styles.visual}>
       <div className={styles.angle} aria-hidden="true" />
-      <Image className={styles.person} src="/photos/learning-group.webp" alt="学び合う4人のサークルメンバー" width={1949} height={807} sizes="(max-width: 760px) 88vw, 48vw" />
+      <Image className={styles.person} src="/photos/learning-group.webp" alt="学び合う4人のサークルメンバー" width={1949} height={807} sizes="(max-width: 760px) 88vw, 66vw" fetchPriority="high" loading="eager" />
     </div>
     <div className={styles.notes}>
       <p>データから学ぶ<span>仮説 → 分析 → 発見</span></p>

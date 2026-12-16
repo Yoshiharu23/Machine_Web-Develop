@@ -77,3 +77,9 @@
 @media(max-width:760px) { .site { --public-title: clamp(2.5rem, 9vw, 4.5rem); --public-heading: clamp(2rem, 7.5vw, 3.25rem); } }
 
 .header :focus-visible { outline-color: white; }
+
+/* Keep the white navigation over the rest of the homepage. */
+.site:has([data-past-first]) .header { background: #fff9fcf5; color: var(--public-navy); }
+.site:has([data-past-first]) .navigation .login { background: var(--public-gradient); color: white; border-color: transparent; }
+.site:has([data-past-first]) .navigation a:hover { border-bottom-color: currentColor; }
+.site:has([data-past-first]) .header :focus-visible { outline-color: var(--public-accent); }

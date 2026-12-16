@@ -30,7 +30,9 @@
 @media (max-width: 760px) { .lecture { height: 300px; } }
 
 @media (min-width: 761px) {
- .slide figure, .graphic, .lecture { height: clamp(280px, 48svh, 440px); }
+ .graphic, .lecture { height: clamp(280px, 48svh, 440px); }
+ /* Fill the card without letting a portrait photo determine the row height. */
+ .slide figure { align-self: stretch; height: auto; contain: size; }
  .copy { padding: 24px; }
  .copy h3 { font-size: clamp(24px, 2.5vw, 36px); margin: 12px 0 18px; }
  .copy p, .copy a { font-size: 16px; line-height: 1.8; }

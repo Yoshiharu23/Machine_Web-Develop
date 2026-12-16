@@ -187,6 +187,20 @@ test("PCの冒頭と各紹介が1画面の高さに収まる", async ({ page }, 
     for (const selector of ["[data-hero-first]", "#challenge"]) {
       expect((await page.locator(selector).boundingBox())!.height, selector).toBeLessThanOrEqual(viewport.height + 1);
     }
+    const rail = page.getByRole("region", { name: "コンテストへの挑戦" });
+    const photos = rail.locator("article figure img");
+    await expect(photos).toHaveCount(3);
+    for (const photo of await photos.all()) {
+      const gap = await photo.evaluate(image => {
+        const article = image.closest("article")!;
+        const card = article.getBoundingClientRect();
+        const rect = image.getBoundingClientRect();
+        return Math.max(Math.abs(rect.top - card.top - article.clientTop),
+          Math.abs(card.bottom - rect.bottom - article.clientTop));
+      });
+      expect(gap, `${viewport.width}pxでの写真上下の余白`).toBeLessThan(1);
+      await expect(photo).toHaveCSS("object-fit", "contain");
+    }
     const units = page.locator('#current-activities article, #departments article, [data-community-scene]');
     for (const unit of await units.all()) expect((await unit.boundingBox())!.height).toBeLessThanOrEqual(viewport.height - 110);
     expect(await page.locator('#about-title').evaluate(e => e.closest('section')!.getBoundingClientRect().height)).toBeLessThanOrEqual(viewport.height - 110);
